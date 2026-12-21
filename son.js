@@ -11,7 +11,8 @@ const AMB = {
 const Son = {
   ctx: null, coupe: localStorage.getItem('gaspard-son') === 'non', ambiance: 'Menu', motif: [],
   demarrer() {
-    if (this.ctx) return this.ctx.resume();
+    if (navigator.audioSession) navigator.audioSession.type = 'playback'; // iPhone : ignore le bouton silencieux
+    if (this.ctx) { if (this.ctx.state !== 'running') this.ctx.resume(); return; }
     const C = window.AudioContext || window.webkitAudioContext;
     if (!C) return;
     this.ctx = new C();
@@ -19,6 +20,11 @@ const Son = {
     this.musique = this.ctx.createGain(); this.musique.gain.value = 0.3; this.musique.connect(this.sortie);
     const n = this.ctx.sampleRate / 2; this.souffle = this.ctx.createBuffer(1, n, this.ctx.sampleRate);
     const d = this.souffle.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    // iPhone : jouer tout de suite un son vide débloque l'audio
+    const vide = this.ctx.createBufferSource(); vide.buffer = this.ctx.createBuffer(1, 1, 22050);
+    vide.connect(this.ctx.destination); vide.start(0); this.ctx.resume();
+    // iPhone en mode silencieux (anciens iOS) : un petit son muet en boucle laisse passer la musique
+    const muet = new Audio(silence()); muet.loop = true; muet.setAttribute('playsinline', ''); muet.play().catch(() => {});
     this.pas = 0; this.prochain = this.ctx.currentTime + 0.1; this.changer(this.ambiance);
     setInterval(() => this.planifier(), 50);
   },
@@ -76,5 +82,16 @@ const Son = {
   }
 };
 
-addEventListener('pointerdown', () => Son.demarrer());
+// Fichier WAV silencieux fabriqué en code
+function silence() {
+  const n = 4000, b = new Uint8Array(44 + n), v = new DataView(b.buffer);
+  const ecrire = (o, t) => [...t].forEach((c, i) => (b[o + i] = c.charCodeAt(0)));
+  ecrire(0, 'RIFF'); v.setUint32(4, 36 + n, true); ecrire(8, 'WAVEfmt '); v.setUint32(16, 16, true);
+  v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true);
+  v.setUint16(32, 1, true); v.setUint16(34, 8, true); ecrire(36, 'data'); v.setUint32(40, n, true); b.fill(128, 44);
+  return URL.createObjectURL(new Blob([b], { type: 'audio/wav' }));
+}
+
+// Sur iPhone, le son ne peut démarrer que lorsqu'on lève le doigt (touchend)
+for (const e of ['pointerdown', 'touchend', 'click']) addEventListener(e, () => Son.demarrer(), true);
 addEventListener('keydown', e => { Son.demarrer(); if (e.key === 'm' || e.key === 'M') Son.basculer(); });

@@ -1,0 +1,9 @@
+{
+  "name": "Gaspard, gardien du guêpier",
+  "short_name": "Gaspard",
+  "start_url": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#e9c07a",
+  "theme_color": "#e9c07a"
+}

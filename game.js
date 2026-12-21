@@ -1,5 +1,6 @@
 // Gaspard, gardien du guêpier
-const W = 800, H = 600, CX = W / 2, CY = H / 2;
+// La largeur s'adapte à l'écran (paysage de téléphone, écran large) pour remplir tout l'écran
+const H = 600, CY = H / 2, W = Math.round(Math.min(1300, Math.max(800, H * innerWidth / innerHeight))), CX = W / 2;
 const Z = 2; // finesse de l'image : tout est dessiné 2 fois plus grand
 const CLE = 'gaspard-meilleur-score';
 const meilleur = () => +localStorage.getItem(CLE) || 0;
@@ -50,14 +51,14 @@ function dragon([c1, c2, c3], f) {
 
 function fond() {
   let d = '', p = '', c = '', r = '';
-  for (let i = 0; i < 6; i++) { const y = 30 + i * 110; d += `<path d="M-20 ${y} Q200 ${y - 45} 420 ${y} T860 ${y} L860 ${y + 34} Q420 ${y + 12} -20 ${y + 34}Z"/>`; }
+  for (let i = 0; i < 6; i++) { const y = 30 + i * 110; d += `<path d="M-20 ${y} Q${W / 4} ${y - 45} ${W / 2 + 20} ${y} T${W + 60} ${y} L${W + 60} ${y + 34} Q${W / 2 + 20} ${y + 12} -20 ${y + 34}Z"/>`; }
   for (let i = 0; i < 50; i++) p += `<ellipse cx="${Math.random() * W}" cy="${Math.random() * H}" rx="${1 + Math.random() * 2.5}" ry="${1 + Math.random() * 1.5}"/>`;
-  for (const [x, y] of [[90, 120], [700, 90], [130, 480], [690, 470], [560, 300]]) {
+  for (const [x, y] of [[90, 120], [700, 90], [130, 480], [690, 470], [560, 300]].map(([x, y]) => [x * W / 800, y])) {
     c += `<ellipse cx="${x + 10}" cy="${y + 46}" rx="22" ry="6" fill="#000" opacity=".18"/>
     <g fill="url(#v)" stroke="#2f5a1a" stroke-width="1.2"><rect x="${x - 6}" y="${y}" width="12" height="46" rx="6"/>
     <path d="M${x - 6} ${y + 26} h-8 a4 4 0 0 1 -4 -4 v-10 a4 4 0 0 1 8 0 v6 h4Z M${x + 6} ${y + 20} h8 a4 4 0 0 0 4 -4 v-12 a4 4 0 0 0 -8 0 v8 h-4Z"/></g>`;
   }
-  for (const [x, y, s] of [[250, 90, 1], [520, 520, 1.3], [60, 300, 0.8], [740, 250, 1.1], [300, 520, 0.7]])
+  for (const [x, y, s] of [[250, 90, 1], [520, 520, 1.3], [60, 300, 0.8], [740, 250, 1.1], [300, 520, 0.7]].map(([x, y, t]) => [x * W / 800, y, t]))
     r += `<ellipse cx="${x + 4}" cy="${y + 6}" rx="${16 * s}" ry="${8 * s}" fill="#000" opacity=".15"/><ellipse cx="${x}" cy="${y}" rx="${15 * s}" ry="${10 * s}" fill="url(#r)"/>`;
   return svg(W, H, `<defs><linearGradient id="s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f8e1a6"/><stop offset=".5" stop-color="#e9c07a"/><stop offset="1" stop-color="#d49f55"/></linearGradient>
   <linearGradient id="d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0c8"/><stop offset="1" stop-color="#c48a45"/></linearGradient>
@@ -161,7 +162,7 @@ class Menu extends Phaser.Scene {
     } });
     texte(this, CX, 62, 'Gaspard, gardien du guêpier', 44, '#ffd21f');
     const pan = this.add.graphics().setDepth(9);
-    pan.fillStyle(0x2a1400, 0.55); pan.fillRoundedRect(95, 360, 610, 175, 18);
+    pan.fillStyle(0x2a1400, 0.55); pan.fillRoundedRect(CX - 305, 350, 610, 195, 18);
     texte(this, CX, 448, [
       'Protège le guêpier des dragons de feu !',
       'Flèches : voler       Espace : cracher du venin',
@@ -174,7 +175,10 @@ class Menu extends Phaser.Scene {
     this.tweens.add({ targets: go, alpha: 0.35, yoyo: true, repeat: -1, duration: 650 });
     Son.changer('Menu');
     texte(this, W - 12, H - 14, 'M : couper le son', 14).setOrigin(1, 1);
-    const start = () => this.scene.start('jeu');
+    const start = () => { // plein écran quand c'est possible (pas sur iPhone)
+      if (this.scale.fullscreen.available && matchMedia('(pointer: coarse)').matches) this.scale.startFullscreen();
+      this.scene.start('jeu');
+    };
     this.input.keyboard.once('keydown-SPACE', start);
     this.input.once('pointerdown', start);
   }
@@ -269,7 +273,7 @@ class Jeu extends Phaser.Scene {
     return best;
   }
   nouveauDragon(type, sec) {
-    const a = Math.random() * Math.PI * 2, x = CX + Math.cos(a) * 520, y = CY + Math.sin(a) * 420;
+    const a = Math.random() * Math.PI * 2, x = CX + Math.cos(a) * (CX + 120), y = CY + Math.sin(a) * 420;
     const agg = 1 + (this.jour - 1) * 0.25 + (this.phase === 'Nuit' ? 0.3 : 0); // agressivité
     let dr;
     if (type === 'feu') { const pv = Phaser.Math.Between(1, sec < 40 ? 1 : sec < 90 ? 2 : 3); dr = this.volant(x, y, 'dragon' + pv, 6, 1.25); dr.pv = pv; dr.change = true; }
@@ -422,7 +426,7 @@ class Fin extends Phaser.Scene {
     if (record) {
       const or = this.add.particles(0, 0, 'etincelle', { speed: { min: 60, max: 260 }, lifespan: 900, scale: { start: 1.5 / Z, end: 0 },
         tint: [0xffd21f, 0xb6ff5c, 0xffffff], blendMode: 'ADD', emitting: false }).setDepth(11);
-      this.time.addEvent({ delay: 500, repeat: 8, callback: () => or.explode(30, Phaser.Math.Between(150, 650), Phaser.Math.Between(150, 350)) });
+      this.time.addEvent({ delay: 500, repeat: 8, callback: () => or.explode(30, Phaser.Math.Between(150, W - 150), Phaser.Math.Between(150, 350)) });
     }
     const re = texte(this, CX, 525, 'Espace ou touche l\'écran pour rejouer', 26, '#b6ff5c').setAlpha(0);
     this.time.delayedCall(1000, () => {
@@ -438,4 +442,10 @@ window.game = new Phaser.Game({
   type: Phaser.AUTO, width: W * Z, height: H * Z, backgroundColor: '#e9c07a',
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
   scene: [Chargement, Menu, Jeu, Fin]
+});
+
+// Si on tourne l'écran en dehors d'une partie, on recharge pour reprendre toute la place
+let paysage = innerWidth > innerHeight;
+addEventListener('resize', () => {
+  if ((innerWidth > innerHeight) !== paysage && !game.scene.isActive('jeu')) location.reload();
 });
