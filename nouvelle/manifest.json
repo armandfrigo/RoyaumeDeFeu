@@ -1,0 +1,9 @@
+{
+  "name": "Gaspar, gardien des œufs",
+  "short_name": "Gaspar",
+  "start_url": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#3c9cc0",
+  "theme_color": "#3c9cc0"
+}

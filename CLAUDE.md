@@ -7,6 +7,12 @@
 - Abonnement Claude limité : rester sobre (lire seulement les parties utiles des fichiers, pas de refonte non demandée, pas de sous-agents).
 - Toujours demander avant de commit ou de push, sauf si la personne vient de le demander.
 
+## Deux versions en ligne
+- Racine de `main` : l'ancien jeu (à ne pas modifier). Adresse : https://armandfrigo.github.io/RoyaumeDeFeu/
+- Dossier `nouvelle/` : le nouveau jeu, « Gaspar, gardien des œufs » (deux mondes). Adresse : https://armandfrigo.github.io/RoyaumeDeFeu/nouvelle/
+- Le nouveau jeu se développe sur la branche `deux-mondes`, à la racine : **lire le `CLAUDE.md` de cette branche** pour ses règles et son code. Pour publier, après accord : recopier ses fichiers `index.html`, `manifest.json` et `*.js` dans `nouvelle/` sur `main`.
+- Les deux versions partagent le même meilleur score (même clé `localStorage`).
+
 ## Technique
 - HTML + JavaScript, **sans étape de build** ni npm. Phaser 3.80.1 chargé depuis jsDelivr dans `index.html`.
 - Publié par GitHub Pages depuis `main`, racine : https://armandfrigo.github.io/RoyaumeDeFeu/
