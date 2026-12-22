@@ -14,6 +14,12 @@
 - Les deux jeux ont un bouton pause (scène `Pause`, touche P ou Échap). Ils se mettent aussi en pause et coupent le son quand la page est cachée (`visibilitychange` dans `son.js`).
 - Les deux versions partagent le même meilleur score (même clé `localStorage`).
 
+## Ancien jeu (racine) : l'aventure en 4 niveaux (22/12)
+- `NIVEAUX` dans `game.js` : 1 guêpier (scène `Jeu`, finir une journée de 80 s), 2 forêt (arbres + feuillage du haut, puis lianes), 3 volcan (lave, pierres), 4 mer (scène `Course` pour les niveaux 2 à 4, 5 vies, l'air baisse, il faut remonter à la surface, bulles d'air, cœurs et pouvoirs en bas). Après la mer, retour au guêpier, au tour suivant (plus dur). `aller(s, n, score, tour)` affiche l'écran `Niveau` puis lance le niveau.
+- Pouvoirs gardés d'un niveau à l'autre dans `registry.get('sac')`, avec une case par pouvoir en bas (`barrePouvoirs`, touches 1 à 5) : gel, triple venin, dard royal, bombe (dragons devant Gaspard), oxygène ×2 (mer). Les bulles sont rares (25 à 40 s).
+- Récompenses (`serie`) : 250 points sans perdre de vie donnent une bombe, et 1000 points donnent le super venin (2 PV par coup, jusqu'à la prochaine vie perdue).
+- Le pouvoir d'invisibilité a été refusé : ne pas le remettre.
+
 ## Technique
 - HTML + JavaScript, **sans étape de build** ni npm. Phaser 3.80.1 chargé depuis jsDelivr dans `index.html`.
 - Publié par GitHub Pages depuis `main`, racine : https://armandfrigo.github.io/RoyaumeDeFeu/

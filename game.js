@@ -111,6 +111,27 @@ function dessins() {
     <path d="M30 8 L34 30 L14 18 M34 30 L52 10 M34 30 L56 58 M34 30 L70 22" stroke="#4a3018" stroke-width="1" opacity=".5" fill="none"/>`);
   d.soleil = svg(30, 30, `<circle cx="15" cy="15" r="8" fill="#ffd21f" stroke="#e08a00" stroke-width="1.5"/><path d="M15 1v5M15 24v5M1 15h5M24 15h5M5 5l3.5 3.5M21.5 21.5L25 25M5 25l3.5-3.5M21.5 8.5L25 5" stroke="#ffd21f" stroke-width="2.5" stroke-linecap="round"/>`);
   d.lune = svg(30, 30, `<path d="M20 3 A12 12 0 1 0 27 21 A9 9 0 1 1 20 3Z" fill="#fff5c0" stroke="#c9b060" stroke-width="1.5"/>`);
+  // Les bulles de pouvoirs
+  const rond = (c1, c2, corps) => svg(72, 72, `<defs>${rad('r', ['#ffffff', c1, c2])}</defs><circle cx="36" cy="36" r="32" fill="url(#r)" stroke="#fff" stroke-width="4"/>${corps}
+    <path d="M14 28 Q19 14 33 11" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".8"/>`);
+  const goutte = (x, y) => `<path d="M${x} ${y - 13} Q${x - 9} ${y} ${x - 8} ${y + 5} A8 8 0 0 0 ${x + 8} ${y + 5} Q${x + 9} ${y} ${x} ${y - 13}Z"/>`;
+  let flocon = '';
+  for (let a = 0; a < 360; a += 60) flocon += `<path d="M36 36 V15 M36 23 l-6 -5 M36 23 l6 -5" transform="rotate(${a} 36 36)"/>`;
+  d.p_dard = rond('#ffe36b', '#e08a00', '<path d="M42 9 L20 40 H33 L28 63 L53 30 H39Z" fill="#fff8c0" stroke="#7a4300" stroke-width="3" stroke-linejoin="round"/>');
+  d.p_gel = rond('#8fdcff', '#1f78c8', `<g stroke="#123f7a" stroke-width="8" stroke-linecap="round" fill="none">${flocon}</g><g stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none">${flocon}</g>`);
+  d.p_triple = rond('#c9a6ff', '#5a2aa0', `<g fill="#b6ff5c" stroke="#23500a" stroke-width="2.5">${goutte(36, 24)}${goutte(22, 47)}${goutte(50, 47)}</g>`);
+  d.p_oxy = rond('#bff3ff', '#1f8fb8', `<g fill="#fff" fill-opacity=".5" stroke="#fff" stroke-width="2"><circle cx="20" cy="22" r="6"/><circle cx="54" cy="52" r="5"/></g><text x="36" y="47" font-size="26" font-weight="bold" text-anchor="middle" fill="#fff" stroke="#0a4a6a" stroke-width="1.5" font-family="Arial">x2</text>`);
+  d.p_bombe = rond('#ffb0a0', '#b8261a', `<circle cx="33" cy="42" r="17" fill="#222" stroke="#000" stroke-width="2"/><rect x="38" y="20" width="9" height="8" rx="2" fill="#555" transform="rotate(35 42 24)"/><path d="M46 20 Q52 10 58 14" stroke="#c9a060" stroke-width="3" fill="none"/><circle cx="58" cy="13" r="5" fill="#ffd000"/><circle cx="27" cy="36" r="4" fill="#fff" opacity=".6"/>`);
+  d.feuillage = svg(140, 110, `<defs>${rad('f', ['#b5e07a', '#4f8a2b', '#22450f'])}</defs><g fill="url(#f)" stroke="#1d3a0c" stroke-width="1.5"><circle cx="38" cy="62" r="32"/><circle cx="102" cy="62" r="32"/><circle cx="70" cy="42" r="38"/><circle cx="70" cy="74" r="30"/></g>`);
+  d.volcan = svg(260, 200, `<defs><linearGradient id="v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a4a3a"/><stop offset="1" stop-color="#2a1610"/></linearGradient>${rad('l', ['#fff3a0', '#ff8a00', '#ff2000:0'], 0.5)}</defs>
+    <ellipse cx="130" cy="28" rx="60" ry="30" fill="url(#l)"/><path d="M0 200 L100 30 Q130 20 160 30 L260 200Z" fill="url(#v)" stroke="#1a0c08" stroke-width="2"/>
+    <path d="M112 30 Q104 80 120 120 Q110 160 128 200 M150 32 Q160 70 148 110" stroke="#ff5a00" stroke-width="7" fill="none" stroke-linecap="round" opacity=".85"/><ellipse cx="130" cy="30" rx="30" ry="7" fill="#ffb000"/>`);
+  d.meduse = svg(50, 64, `<defs>${rad('m', ['#ffe0f4', '#ff7ac8', '#a0207a'])}</defs><g stroke="#ff9ad8" stroke-width="2.5" fill="none" stroke-linecap="round"><path d="M12 28 Q8 42 14 60 M20 28 Q24 44 18 62 M30 28 Q26 44 32 62 M38 28 Q42 42 36 60"/></g>
+    <path d="M4 30 Q25 -8 46 30 Q25 24 4 30Z" fill="url(#m)" stroke="#a0207a" stroke-width="1.5" opacity=".9"/><circle cx="18" cy="18" r="3" fill="#fff" opacity=".8"/>`);
+  d.poisson = svg(64, 40, `<defs>${rad('p', ['#ffe08a', '#ff7a1a', '#8a2a00'])}</defs><path d="M50 20 L63 8 L60 20 L63 32Z" fill="#c43a00"/><path d="M20 7 L24 0 L28 7 M32 6 L36 -1 L40 7 M24 33 L28 40 L32 33" stroke="#5a1a00" stroke-width="2" fill="#ffb060"/>
+    <ellipse cx="30" cy="20" rx="24" ry="13" fill="url(#p)" stroke="#5a1a00" stroke-width="1.5"/><circle cx="14" cy="16" r="4" fill="#fff"/><circle cx="13" cy="16" r="2.2"/><path d="M6 24 L12 23" stroke="#5a1a00" stroke-width="2"/>`);
+  d.algue = svg(40, 160, `<path d="M20 160 Q4 130 18 100 Q32 70 16 40 Q8 20 20 0 Q36 24 28 46 Q20 72 32 100 Q40 130 26 160Z" fill="#3fa84a" stroke="#1a5a22" stroke-width="2"/>`);
+  d.bulleair = svg(34, 34, `<circle cx="17" cy="17" r="14" fill="#bff3ff" fill-opacity=".35" stroke="#fff" stroke-width="2.5"/><circle cx="12" cy="12" r="4" fill="#fff" opacity=".85"/>`);
   d.viseur = svg(40, 40, `<g fill="none" stroke-linecap="round"><circle cx="20" cy="20" r="13" stroke="#000" stroke-width="6"/><circle cx="20" cy="20" r="13" stroke="#b6ff5c" stroke-width="3"/>
     <path d="M20 1v10M20 29v10M1 20h10M29 20h10" stroke="#000" stroke-width="6"/><path d="M20 2v9M20 29v9M2 20h9M29 20h9" stroke="#fff" stroke-width="3"/></g><circle cx="20" cy="20" r="3" fill="#ff2e63"/>`);
   return d;
@@ -167,31 +188,74 @@ class Menu extends Phaser.Scene {
       'Protège le guêpier des dragons de feu !',
       'Flèches : voler       Espace : cracher du venin',
       'Sur tablette : pose ton doigt pour voler et cracher',
-      'Attrape le miel doré pour gagner une vie.',
+      'Miel doré : +1 vie    Bulle magique : un pouvoir (cases en bas, touches 1 à 5)',
       'Attention : le soir et la nuit, les dragons sont plus forts !',
       'Meilleur score : ' + meilleur()
     ], 20).setLineSpacing(4);
-    const go = texte(this, CX, 563, 'Appuie sur Espace ou touche l\'écran', 26, '#b6ff5c');
-    this.tweens.add({ targets: go, alpha: 0.35, yoyo: true, repeat: -1, duration: 650 });
-    Son.changer('Menu');
+    Son.changer('Menu'); this.registry.set('sac', SAC_VIDE()); this.registry.set('serie', 0); this.registry.set('super', false);
     texte(this, W - 12, H - 14, 'M : couper le son', 14).setOrigin(1, 1);
-    const start = () => { // plein écran quand c'est possible (pas sur iPhone)
+    const start = n => { // plein écran quand c'est possible (pas sur iPhone)
       if (this.scale.fullscreen.available && matchMedia('(pointer: coarse)').matches) this.scale.startFullscreen();
-      this.scene.start('jeu');
+      aller(this, n);
     };
-    this.input.keyboard.once('keydown-SPACE', start);
-    this.input.once('pointerdown', start);
+    NIVEAUX.forEach((N, i) => { // un bouton par niveau
+      const x = CX + (i - 1.5) * 150;
+      this.add.rectangle(x, 566, 140, 50, i ? 0x1c5a7a : 0x1c7a3a, 0.95).setStrokeStyle(3, 0xffe27a).setDepth(10).setInteractive({ useHandCursor: true }).on('pointerdown', () => start(i));
+      texte(this, x, 566, `${i + 1}. ${N.court}`, 20).setDepth(11);
+    });
+    this.input.keyboard.once('keydown-SPACE', () => start(0));
+    ['ONE', 'TWO', 'THREE', 'FOUR'].forEach((k, i) => this.input.keyboard.once('keydown-' + k, () => start(i)));
   }
 }
 
 // La journée dure 80 secondes : matin, midi, soir, nuit
+// Les pouvoirs : on les garde d'un niveau à l'autre, et on choisit lequel utiliser
+const POUVOIRS = {
+  gel: { nom: 'Gel', couleur: 0x7fd8ff, duree: 4000 }, triple: { nom: 'Triple venin', couleur: 0xb6ff5c, duree: 8000 },
+  dard: { nom: 'Dard royal' }, bombe: { nom: 'Bombe' }, oxy: { nom: 'Oxygène x2' }
+};
+const ORDRE = ['gel', 'triple', 'dard', 'bombe', 'oxy'];
+const SAC_VIDE = () => ({ gel: 0, triple: 0, dard: 0, bombe: 0, oxy: 0 });
+// Récompenses : 250 points sans perdre de vie = une bombe ; 1000 points = super venin (2 coups à chaque fois)
+function serie(s, pts) {
+  const r = s.registry, avant = r.get('serie') || 0, apres = avant + pts;
+  r.set('serie', apres);
+  if (Math.floor(apres / 250) > Math.floor(avant / 250)) { r.get('sac').bombe++; s.annonce('250 points sans perdre de vie : une bombe !'); Son.jouer('record'); }
+  if (avant < 1000 && apres >= 1000) { r.set('super', true); s.annonce('1000 points sans perdre de vie : super venin !'); }
+}
+function perdreVie(s) {
+  s.registry.set('serie', 0);
+  if (s.registry.get('super')) { s.registry.set('super', false); s.bulle(s.g.x, s.g.y - 50, 'Super venin perdu', '#ff8080'); }
+}
+function gagnerPouvoir(s, o) {
+  const sac = s.registry.get('sac') || SAC_VIDE();
+  sac[o.nom]++; s.registry.set('sac', sac);
+  s.fx.or.explode(24, o.x, o.y); Son.jouer('miel'); o.destroy();
+  s.bulle(s.g.x, s.g.y - 34, POUVOIRS[o.nom].nom + ' !', '#ffd21f');
+  if (!s.registry.get('dit')) { s.registry.set('dit', true); s.annonce('Touche sa case en bas (ou 1 à 5) pour l\'utiliser !'); }
+}
+function barrePouvoirs(s, utilisable) {
+  if (!s.registry.get('sac')) s.registry.set('sac', SAC_VIDE());
+  const cases = ORDRE.map((n, i) => {
+    const x = CX + (i - 2) * 74, y = H - 40;
+    s.add.rectangle(x, y, 64, 64, 0x2a1400, 0.55).setStrokeStyle(3, 0xffffff, 0.7).setDepth(10).setInteractive({ useHandCursor: true }).on('pointerdown', () => s.utiliser(n));
+    texte(s, x - 24, y - 24, String(i + 1), 14).setDepth(10.5);
+    return { n, img: s.add.image(x, y, 'p_' + n).setScale(0.75 / Z).setDepth(10.2), nb: texte(s, x + 20, y + 21, '', 18).setDepth(10.5) };
+  });
+  ['ONE', 'TWO', 'THREE', 'FOUR', 'FIVE'].forEach((k, i) => s.input.keyboard.on('keydown-' + k, () => s.utiliser(ORDRE[i])));
+  return () => {
+    const sac = s.registry.get('sac');
+    for (const c of cases) { c.img.setAlpha(sac[c.n] > 0 && utilisable(c.n) ? 1 : 0.25); c.nb.setText(sac[c.n] ? 'x' + sac[c.n] : ''); }
+  };
+}
 const JOUR = 80;
 const PHASES = [['Matin', 0], ['Midi', 20], ['Soir', 40], ['Nuit', 55]];
 const LUMIERE = [[0, 0xff9a40, 0.22], [12, 0xffffff, 0], [38, 0xffffff, 0], [46, 0xff6a20, 0.25], [55, 0x101a50, 0.55], [76, 0x101a50, 0.55], [80, 0xff9a40, 0.22]];
 
 class Jeu extends Phaser.Scene {
   constructor() { super('jeu'); }
-  create() {
+  create(data = {}) {
+    this.depart = data; this.tour = data.tour || 1; this.finT = this.tour * JOUR * 1000;
     decor(this);
     this.add.image(CX, CY, 'guepier').setScale(1 / Z).setDepth(2);
     this.add.image(CX, CY, 'buissons').setScale(1 / Z).setDepth(3);
@@ -206,7 +270,7 @@ class Jeu extends Phaser.Scene {
     this.g = this.volant(CX, CY - 110, 'gaspard', 8);
     this.dir = new Phaser.Math.Vector2(1, 0);
     this.dragons = []; this.venins = []; this.feux = []; this.miels = [];
-    Object.assign(this, { score: 0, vies: 3, t: 0, bloque: 0, recharge: 0, prochainDragon: 1000, prochainMiel: 20000, phase: '', tempete: 0, roiDans: -1 });
+    Object.assign(this, { score: data.score || 0, vies: 3, t: (this.tour - 1) * JOUR * 1000, bloque: 0, recharge: 0, prochainDragon: 1000, prochainMiel: 20000, phase: '', tempete: 0, roiDans: -1, objets: [], prochainObjet: 9000, gel: 0, triple: 0 });
     this.touches = this.input.keyboard.createCursorKeys();
     // Lumière du jour et de la nuit
     this.ciel = this.add.rectangle(CX, CY, W, H, 0xffffff, 0).setDepth(8.5);
@@ -235,11 +299,15 @@ class Jeu extends Phaser.Scene {
     this.input.keyboard.on('keydown-P', () => this.mettrePause());
     this.input.keyboard.on('keydown-ESC', () => this.mettrePause());
     this.viseur = this.add.image(-50, -50, 'viseur').setScale(1 / Z).setDepth(11);
+    // Les pouvoirs gagnés : une case par pouvoir, en bas
+    this.majBarre = barrePouvoirs(this, n => n !== 'oxy');
+    this.anneau = this.add.graphics().setDepth(10.3);
+    this.input.on('pointerdown', (q, dessous) => { q.surBouton = dessous.length > 0; }); // un doigt sur un bouton ne fait pas voler Gaspard
     this.majHud();
   }
   mettrePause() {
     if (!this.scene.isActive()) return;
-    this.scene.pause(); this.scene.launch('pause');
+    this.scene.pause(); this.scene.launch('pause', { de: 'jeu' });
   }
   volant(x, y, anim, prof, taille = 1) {
     const o = this.add.sprite(x, y, anim + (anim === 'gaspard' ? '0' : '_0')).setScale(taille / Z).setDepth(prof).play(anim);
@@ -299,6 +367,7 @@ class Jeu extends Phaser.Scene {
     const sec = this.t / 1000, g = this.g, k = this.touches, p = this.input.activePointer, tj = sec % JOUR;
     const loin = o => o.x < -20 || o.x > W + 20 || o.y < -20 || o.y > H + 20;
     const rocher = o => this.rochers.find(r => Math.hypot(r.x - o.x, r.y - o.y) < r.r);
+    if (this.t >= this.finT) return aller(this, 1, this.score, this.tour); // journée finie : niveau suivant
     this.jour = Math.floor(sec / JOUR) + 1;
     const phase = PHASES.filter(ph => ph[1] <= tj).pop()[0];
     if (phase !== this.phase) this.nouvellePhase(phase);
@@ -313,7 +382,7 @@ class Jeu extends Phaser.Scene {
     else {
       g.clearTint();
       vx = k.right.isDown - k.left.isDown; vy = k.down.isDown - k.up.isDown;
-      if (p.isDown) {
+      if (p.isDown && !p.surBouton) {
         tactile = tir = true;
         const dx = p.worldX - g.x, dy = p.worldY - g.y, d = Math.hypot(dx, dy);
         if (d > 12) { vx = dx / d; vy = dy / d; }
@@ -335,12 +404,16 @@ class Jeu extends Phaser.Scene {
       this.recharge = 250;
       const d = this.dir.clone(), cible = tactile && this.dragonProche();
       if (cible) d.set(cible.x - g.x, cible.y - g.y).normalize();
-      const v = this.add.image(g.x + d.x * 32, g.y + d.y * 32, 'venin').setScale(1 / Z).setDepth(9).setBlendMode('ADD');
-      v.vx = d.x * 0.55; v.vy = d.y * 0.55; this.venins.push(v); Son.jouer('venin');
+      for (const da of this.triple > 0 ? [-0.22, 0, 0.22] : [0]) { // triple venin : 3 à la fois
+        const a = d.angle() + da, v = this.add.image(g.x + Math.cos(a) * 32, g.y + Math.sin(a) * 32, 'venin').setScale(1 / Z).setDepth(9).setBlendMode('ADD');
+        v.vx = Math.cos(a) * 0.55; v.vy = Math.sin(a) * 0.55; this.venins.push(v);
+        if (this.registry.get('super')) v.setTint(0xffd21f).setScale(1.4 / Z);
+      }
+      Son.jouer('venin');
     }
     // Nouveaux dragons : le type dépend du moment de la journée
     if (this.roiDans > 0 && (this.roiDans -= dt) <= 0) this.nouveauDragon('roi', sec);
-    this.prochainDragon -= dt;
+    if (this.gel <= 0) this.prochainDragon -= dt; // aucun nouveau dragon pendant le gel
     if (this.prochainDragon <= 0) {
       const agg = 1 + (this.jour - 1) * 0.25 + (phase === 'Nuit' ? 0.3 : 0);
       this.prochainDragon = Math.max(400, 2200 - sec * 18) / agg;
@@ -349,6 +422,8 @@ class Jeu extends Phaser.Scene {
     }
     // Les dragons avancent et crachent du feu (plus souvent à midi, il fait chaud !)
     for (const dr of this.dragons) {
+      if (this.gel > 0) { dr.setTint(0x9fdcff); dr.anims.pause(); dr.gele = true; continue; } // gelés : ils ne bougent plus
+      if (dr.gele) { dr.gele = false; dr.clearTint(); dr.anims.resume(); }
       const lat = dr.zig !== undefined ? Math.cos(dr.zig + this.t * 0.005) * 0.15 : 0;
       dr.x += (Math.cos(dr.rotation) * dr.vit - Math.sin(dr.rotation) * lat) * dt;
       dr.y += (Math.sin(dr.rotation) * dr.vit + Math.cos(dr.rotation) * lat) * dt;
@@ -366,9 +441,9 @@ class Jeu extends Phaser.Scene {
         }
       }
       if (Phaser.Math.Distance.Between(dr.x, dr.y, CX, CY) < 45) {
-        this.fx.fumee.explode(20, dr.x, dr.y); this.tuer(dr); this.vies -= dr.degats || 1; this.majHud(); Son.jouer('vie');
+        this.fx.fumee.explode(20, dr.x, dr.y); this.tuer(dr); this.vies -= dr.degats || 1; this.majHud(); Son.jouer('vie'); perdreVie(this);
         this.cameras.main.shake(250, 0.01); this.cameras.main.flash(250, 255, 60, 0);
-        if (this.vies <= 0) return this.scene.start('fin', { score: this.score, jour: this.jour, phase });
+        if (this.vies <= 0) return this.scene.start('fin', { score: this.score, jour: this.jour, phase, n: 0 });
       }
     }
     // Le venin touche les dragons
@@ -378,9 +453,10 @@ class Jeu extends Phaser.Scene {
       if (rocher(v)) { this.fx.vert.explode(5, v.x, v.y); v.destroy(); continue; }
       const dr = this.dragons.find(d => d.active && Phaser.Math.Distance.Between(d.x, d.y, v.x, v.y) < (d.r || 28));
       if (!dr) continue;
-      v.destroy(); this.score += 10; this.bulle(dr.x, dr.y - 22, '+10', '#b6ff5c');
+      v.destroy(); this.score += 10; serie(this, 10); this.bulle(dr.x, dr.y - 22, '+10', '#b6ff5c');
       this.fx.vert.explode(12, dr.x, dr.y); Son.jouer(dr.pv > 1 ? 'touche' : 'battu');
-      if (--dr.pv <= 0) {
+      dr.pv -= this.registry.get('super') ? 2 : 1;
+      if (dr.pv <= 0) {
         this.fx.feu.explode(dr.roi ? 80 : 25, dr.x, dr.y); this.fx.fumee.explode(10, dr.x, dr.y); this.tuer(dr);
         if (dr.roi) { this.score += 50; this.annonce('Bravo ! Le Grand Dragon est battu : +50'); }
       } else {
@@ -416,14 +492,330 @@ class Jeu extends Phaser.Scene {
         else this.bulle(m.x, m.y, 'Miam !', '#ffd21f');
       }
     }
-    for (const l of ['dragons', 'venins', 'feux', 'miels']) this[l] = this[l].filter(o => o.active);
+    this.bougerPouvoirs(dt);
+    for (const l of ['dragons', 'venins', 'feux', 'miels', 'objets']) this[l] = this[l].filter(o => o.active);
+  }
+  // ---------- Les pouvoirs ----------
+  bougerPouvoirs(dt) {
+    if (!this.objets.length && (this.prochainObjet -= dt) <= 0) { // une bulle magique, assez rare
+      this.prochainObjet = 25000 + Math.random() * 15000;
+      const nom = Phaser.Utils.Array.GetRandom(['dard', 'gel', 'gel', 'gel', 'triple', 'triple']);
+      let q;
+      do q = { x: Phaser.Math.Between(70, W - 70), y: Phaser.Math.Between(80, H - 120) };
+      while (Math.hypot(q.x - CX, q.y - CY) < 80 || this.rochers.some(r => Math.hypot(r.x - q.x, r.y - q.y) < 50));
+      const o = this.add.image(q.x, q.y, 'p_' + nom).setScale(0.1 / Z).setDepth(9);
+      Object.assign(o, { nom, vie: 10000 }); this.objets.push(o);
+      this.tweens.add({ targets: o, scale: 0.9 / Z, duration: 500, ease: 'Back.out' });
+    }
+    for (const o of this.objets) {
+      o.vie -= dt;
+      if (o.vie < 1500) o.alpha = Math.max(0, o.vie / 1500);
+      if (o.vie <= 0) o.destroy();
+      else if (Math.hypot(o.x - this.g.x, o.y - this.g.y) < 44) gagnerPouvoir(this, o);
+    }
+    this.gel = Math.max(0, this.gel - dt); this.triple = Math.max(0, this.triple - dt);
+    this.majBarre(); this.anneau.clear();
+    for (const [n, reste] of [['gel', this.gel], ['triple', this.triple]]) if (reste > 0) { // le temps qui reste, autour de la case
+      const x = CX + (ORDRE.indexOf(n) - 2) * 74;
+      this.anneau.lineStyle(6, POUVOIRS[n].couleur, 1).beginPath().arc(x, H - 40, 40, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * reste / POUVOIRS[n].duree).strokePath();
+    }
+  }
+  utiliser(n) {
+    const sac = this.registry.get('sac');
+    if (!sac[n] || n === 'oxy' || !this.scene.isActive()) return;
+    if (n === 'bombe') this.bombe();
+    sac[n]--;
+    if (n === 'gel') { this.gel = POUVOIRS.gel.duree; Son.jouer('gel'); for (const d of this.dragons) this.fx.vert.explode(10, d.x, d.y); }
+    if (n === 'triple') { this.triple = POUVOIRS.triple.duree; Son.jouer('record'); }
+    if (n === 'dard') this.dardRoyal();
+  }
+  bombe() { // bat tous les dragons qui sont devant Gaspard
+    const g = this.g, a = this.dir.angle();
+    Son.jouer('battu'); this.cameras.main.shake(300, 0.015);
+    const e = this.add.graphics().setDepth(9.2).setBlendMode('ADD');
+    e.fillStyle(0xff8a00, 0.5).slice(g.x, g.y, 900, a - 0.8, a + 0.8).fillPath();
+    this.tweens.add({ targets: e, alpha: 0, duration: 500, onComplete: () => e.destroy() });
+    for (const d of this.dragons) {
+      const b = Math.atan2(d.y - g.y, d.x - g.x);
+      if (!d.active || Math.abs(Phaser.Math.Angle.Wrap(b - a)) > 0.8) continue;
+      this.score += d.roi ? 60 : 10; serie(this, d.roi ? 60 : 10); this.bulle(d.x, d.y - 22, d.roi ? '+60' : '+10', '#ffa040');
+      this.fx.feu.explode(30, d.x, d.y); this.tuer(d);
+    }
+    this.majHud();
+  }
+  dardRoyal() { // un éclair doré bat tous les dragons
+    Son.jouer('eclair'); this.cameras.main.flash(300, 255, 220, 80);
+    const e = this.add.graphics().setDepth(9.2).setBlendMode('ADD'), g = this.g;
+    for (const d of this.dragons) {
+      if (!d.active) continue;
+      const pts = [], n = 7, nx = -(d.y - g.y), ny = d.x - g.x, l = Math.hypot(nx, ny) || 1;
+      for (let i = 0; i <= n; i++) {
+        const o = i % n ? (Math.random() - 0.5) * 46 : 0;
+        pts.push({ x: g.x + (d.x - g.x) * i / n + nx / l * o, y: g.y + (d.y - g.y) * i / n + ny / l * o });
+      }
+      e.lineStyle(12, 0xffb400, 0.45).strokePoints(pts); e.lineStyle(4, 0xfff3b0, 1).strokePoints(pts);
+      this.score += d.roi ? 60 : 10; serie(this, d.roi ? 60 : 10); this.bulle(d.x, d.y - 22, d.roi ? '+60' : '+10', '#ffd21f');
+      this.fx.feu.explode(20, d.x, d.y); this.tuer(d);
+    }
+    this.tweens.add({ targets: e, alpha: 0, delay: 400, duration: 300, onComplete: () => e.destroy() });
+    this.majHud();
+  }
+}
+
+// ---------- L'aventure : les niveaux s'enchaînent ----------
+const NIVEAUX = [
+  { court: 'Guêpier', nom: 'Le guêpier', but: 'Tiens toute une journée sans perdre le guêpier !' },
+  { court: 'Forêt', nom: 'La forêt', but: 'Passe entre les arbres et les lianes sans les toucher !', cle: 'foret', ciel: [0x8fd3ff, 0xe6f7ff], sol: 0x4f8a2b, vit: 0.3, duree: 45 },
+  { court: 'Volcan', nom: 'Le volcan', but: 'Évite la lave et les pierres qui tombent !', cle: 'volcan', ciel: [0x2a0c0c, 0xa8401a], sol: 0x2a1a14, vit: 0.3, duree: 45 },
+  { court: 'Mer', nom: 'La mer', but: 'Remonte à la surface pour respirer !', cle: 'mer', ciel: [0x3aa0d8, 0x0a2a5a], sol: 0xc9b27a, vit: 0.2, duree: 60 }
+];
+function aller(s, n, score = 0, tour = 1) { s.scene.start('niveau', { n, score, tour }); }
+
+class Niveau extends Phaser.Scene {
+  constructor() { super('niveau'); }
+  create({ n, score, tour }) {
+    decor(this);
+    this.add.rectangle(CX, CY, W, H, 0x1a0a00, 0.5).setDepth(2);
+    const N = NIVEAUX[n];
+    texte(this, CX, 140, `Niveau ${n + 1}` + (tour > 1 ? `  ·  tour ${tour}` : ''), 30, '#fff3b0');
+    texte(this, CX, 225, N.nom, 70, '#ffd21f');
+    texte(this, CX, 330, N.but, 26);
+    if (n) texte(this, CX, 380, 'Tu as 5 vies : chaque chose touchée en enlève une.', 22);
+    if (score) texte(this, CX, 430, 'Points : ' + score, 24);
+    const go = texte(this, CX, 520, 'Espace ou touche l\'écran pour commencer', 26, '#b6ff5c');
+    this.tweens.add({ targets: go, alpha: 0.35, yoyo: true, repeat: -1, duration: 650 });
+    Son.changer('Menu');
+    const debut = Date.now(), start = () => { if (Date.now() - debut > 600) this.scene.start(n ? 'course' : 'jeu', { n, score, tour }); };
+    this.input.keyboard.on('keydown-SPACE', start); this.input.on('pointerdown', start);
+  }
+}
+
+// Les niveaux de course : le décor défile, il faut tout éviter
+class Course extends Phaser.Scene {
+  constructor() { super('course'); }
+  create(data) {
+    this.depart = data;
+    const N = this.N = NIVEAUX[data.n], mer = N.cle === 'mer';
+    Object.assign(this, { n: data.n, tour: data.tour || 1, score: data.score || 0, vies: 5, t: 0, dist: 0, invinc: 0, prochain: 200, ralenti: 0,
+      prochainBonus: 5000, prochainAir: 3000, prochainPouvoir: 20000 + Math.random() * 15000, prochainPierre: 2000, oxy: 100, oxyMax: 100, fini: false, obs: [], bonus: [] });
+    this.cameras.main.setZoom(Z).centerOn(CX, CY);
+    const f = this.add.graphics();
+    f.fillGradientStyle(N.ciel[0], N.ciel[0], N.ciel[1], N.ciel[1], 1).fillRect(0, 0, W, H);
+    if (mer) { f.fillStyle(0xbfe9ff).fillRect(0, 0, W, 46).fillStyle(0xffffff, 0.7).fillRect(0, 44, W, 4); f.fillStyle(N.sol).fillRect(0, H - 26, W, 26); }
+    else f.fillStyle(N.sol).fillRect(0, H - 20, W, 20);
+    if (N.cle === 'volcan') this.add.image(W * 0.75, H, 'etincelle').setScale(70 / Z).setTint(0xff4000).setAlpha(0.35).setBlendMode('ADD');
+    const deco = { foret: [[0x6b8e23, 0xa8c66c], 'NORMAL', { min: -20, max: 40 }], volcan: [[0xff6a00, 0xffc000], 'ADD', { min: -70, max: -10 }], mer: [[0xe0f6ff], 'NORMAL', { min: -60, max: -20 }] }[N.cle];
+    this.add.particles(W + 10, 0, 'etincelle', { y: { min: 50, max: H }, speedX: { min: -520, max: -300 }, speedY: deco[2], lifespan: 3500,
+      scale: { min: 0.3 / Z, max: 0.9 / Z }, alpha: 0.6, tint: deco[0], blendMode: deco[1], frequency: 70 }).setDepth(3);
+    this.lianes = this.add.graphics().setDepth(5);
+    this.g = this.add.sprite(140, CY, 'gaspard0').setScale(1 / Z).setDepth(8).play('gaspard');
+    this.touches = this.input.keyboard.createCursorKeys();
+    const fx = (tint, add = true) => this.add.particles(0, 0, 'etincelle', { speed: { min: 40, max: 200 }, lifespan: { min: 300, max: 700 },
+      scale: { start: 1.3 / Z, end: 0 }, alpha: { start: 1, end: 0 }, tint, blendMode: add ? 'ADD' : 'NORMAL', emitting: false }).setDepth(9);
+    this.fx = { or: fx([0xffd21f, 0xfff3b0]), feu: fx([0xff5a00, 0xffd000]), fumee: fx([0x555555, 0x888888], false), air: fx([0xe0f6ff, 0xffffff]) };
+    // Tableau de bord
+    const hud = this.add.graphics().setDepth(9);
+    hud.fillStyle(0x2a1400, 0.5).fillRoundedRect(10, 10, 190, 40, 12).fillRoundedRect(CX - 110, 10, 220, 40, 12).fillRoundedRect(W - 236, 10, 226, 40, 12);
+    this.txtScore = texte(this, 24, 30, '', 24).setOrigin(0, 0.5);
+    texte(this, CX, 30, N.nom, 22);
+    this.coeurs = [0, 1, 2, 3, 4].map(i => this.add.image(W - 210 + i * 44, 30, 'coeur').setScale(1 / Z).setDepth(10));
+    this.add.circle(W - 270, 30, 20, 0x2a1400, 0.6).setStrokeStyle(3, 0xffffff, 0.8).setDepth(10).setInteractive({ useHandCursor: true }).on('pointerdown', () => this.mettrePause());
+    texte(this, W - 270, 30, 'II', 20);
+    this.input.keyboard.on('keydown-P', () => this.mettrePause()); this.input.keyboard.on('keydown-ESC', () => this.mettrePause());
+    this.btnSon = texte(this, W - 12, H - 12, '', 16).setOrigin(1, 1).setInteractive({ useHandCursor: true }).on('pointerdown', () => Son.basculer());
+    if (mer) { this.barreAir = this.add.graphics().setDepth(10); this.txtAir = texte(this, CX - 128, 64, 'Air', 16).setOrigin(1, 0.5); }
+    this.viseur = this.add.image(-50, -50, 'viseur').setScale(1 / Z).setDepth(11);
+    this.majBarre = barrePouvoirs(this, n => ['gel', 'dard', 'bombe'].includes(n) || (n === 'oxy' && mer));
+    this.input.on('pointerdown', (q, dessous) => { q.surBouton = dessous.length > 0; });
+    Son.changer(N.cle === 'volcan' ? 'Soir' : mer ? 'Nuit' : 'Midi');
+    this.annonce(N.but);
+    this.majHud();
+  }
+  mettrePause() { if (this.fini || this.vies <= 0 || !this.scene.isActive()) return; this.scene.pause(); this.scene.launch('pause', { de: 'course' }); }
+  majHud() {
+    this.txtScore.setText('Points : ' + this.score);
+    this.coeurs.forEach((c, i) => c.setTexture(i < this.vies ? 'coeur' : 'coeurvide'));
+  }
+  bulle(x, y, txt, couleur) {
+    const t = texte(this, x, y, txt, 22, couleur);
+    this.tweens.add({ targets: t, y: y - 45, alpha: 0, duration: 900, onComplete: () => t.destroy() });
+  }
+  annonce(txt) {
+    const t = texte(this, CX, 110, txt, 30, '#fff3b0').setAlpha(0);
+    this.tweens.add({ targets: t, alpha: 1, duration: 400, hold: 2000, yoyo: true, onComplete: () => t.destroy() });
+  }
+  // ---------- Les obstacles ----------
+  objet(x, parts, cercles) { for (const p of parts) p.dx = p.x - x; const o = { x, parts, cercles }; this.obs.push(o); return o; }
+  arbre(x, yT) {
+    const tronc = this.add.rectangle(x, (yT + H) / 2, 26, H - yT, 0x6b4423).setStrokeStyle(3, 0x3e2612).setDepth(4);
+    this.objet(x, [tronc, this.add.image(x, yT, 'feuillage').setScale(1 / Z).setDepth(5)], o => {
+      const c = [{ x: o.x, y: yT - 6, r: 40 }, { x: o.x - 34, y: yT + 8, r: 28 }, { x: o.x + 34, y: yT + 8, r: 28 }];
+      for (let y = yT + 46; y < H; y += 26) c.push({ x: o.x, y, r: 12 });
+      return c;
+    });
+  }
+  branches(x, yB) { // le feuillage des très grands arbres descend du haut
+    const ys = [yB - 40, yB - 115, yB - 190];
+    this.objet(x, ys.map(y => this.add.image(x, y, 'feuillage').setScale(1.1 / Z).setDepth(5).setFlipY(true)), o => ys.map(y => ({ x: o.x, y, r: 46 })).concat([{ x: o.x - 38, y: yB - 50, r: 30 }, { x: o.x + 38, y: yB - 50, r: 30 }]));
+  }
+  liane(x, L) {
+    const o = this.objet(x, [], o => o.pts.map(p => ({ x: p.x, y: p.y, r: 10 })));
+    Object.assign(o, { L, ph: Math.random() * 6, pts: [] });
+    o.maj = o => { const a = 0.35 * Math.sin(this.t * 0.002 + o.ph); o.pts = []; for (let d = 0; d <= o.L; d += 20) o.pts.push({ x: o.x + Math.sin(a) * d, y: Math.cos(a) * d }); };
+  }
+  volcan(x) {
+    const o = this.objet(x, [this.add.image(x, H - 100, 'volcan').setScale(1 / Z).setDepth(4)], o =>
+      [{ x: o.x, y: H - 160, r: 36 }, { x: o.x - 40, y: H - 90, r: 48 }, { x: o.x + 40, y: H - 90, r: 48 }, { x: o.x - 92, y: H - 30, r: 36 }, { x: o.x + 92, y: H - 30, r: 36 }]);
+    o.tir = 200;
+    o.maj = (o, dt) => { if (o.x < W + 40 && o.x > -40 && (o.tir -= dt) <= 0) { o.tir = 650 + Math.random() * 650; this.projectile(o.x, H - 195, 'feu', 1.8, (Math.random() - 0.6) * 0.15, -0.5 - Math.random() * 0.3, 0.0009, 12); } };
+  }
+  projectile(x, y, cle, taille, vx, vy, grav, r) { // lave qui saute, pierre qui tombe
+    const img = this.add.image(x, y, cle).setScale(taille / Z).setDepth(6);
+    if (cle === 'feu') img.setBlendMode('ADD');
+    const o = this.objet(x, [img], o => [{ x: o.x, y: img.y, r }]);
+    o.maj = (o, dt) => { o.x += vx * dt; vy += grav * dt; img.y += vy * dt; img.rotation += dt * 0.003; if (img.y > H + 40) o.mort = true; };
+  }
+  meduse(x, y) {
+    const img = this.add.image(x, y, 'meduse').setScale(1.1 / Z).setDepth(6), ph = Math.random() * 6;
+    this.objet(x, [img], o => [{ x: o.x, y: img.y - 4, r: 22 }]).maj = () => { img.y = y + Math.sin(this.t * 0.0025 + ph) * 45; };
+  }
+  poisson(x, y) {
+    const img = this.add.image(x, y, 'poisson').setScale(1 / Z).setDepth(6), ph = Math.random() * 6;
+    this.objet(x, [img], o => [{ x: o.x, y: img.y, r: 18 }]).maj = (o, dt) => { o.x -= 0.12 * dt; img.y = y + Math.sin(this.t * 0.004 + ph) * 25; };
+  }
+  algue(x, h) {
+    const img = this.add.image(x, H - 22, 'algue').setOrigin(0.5, 1).setScale(1 / Z, h / 160 / Z).setDepth(5);
+    this.objet(x, [img], o => { const c = []; for (let y = H - 22 - h + 12; y < H - 22; y += 24) c.push({ x: o.x, y, r: 12 }); return c; });
+  }
+  creer() {
+    const k = this.N.cle, x = W + 90, deuxieme = this.t > this.N.duree * 500, ecart = Math.max(150, 200 - this.tour * 10);
+    if (k === 'foret' && !deuxieme) { // des arbres, et le feuillage du haut : il faut passer entre les deux
+      const yT = Phaser.Math.Between(240, 480);
+      this.arbre(x, yT);
+      if (yT - ecart > 100 && Math.random() < 0.75) this.branches(x, yT - ecart);
+      this.prochain = 300 + Math.random() * 80;
+    } else if (k === 'foret') { // les lianes qui se balancent
+      if (!this.lianesDites) { this.lianesDites = true; this.annonce('Attention aux lianes !'); }
+      this.liane(x, Phaser.Math.Between(170, 400));
+      if (Math.random() < 0.5) this.arbre(x + 130, Phaser.Math.Between(400, 500));
+      this.prochain = 240 + Math.random() * 80;
+    } else if (k === 'volcan') { this.volcan(x + 60); this.prochain = 500 + Math.random() * 220; }
+    else { // la mer
+      const h = Math.random();
+      if (h < 0.35) this.meduse(x, Phaser.Math.Between(130, H - 150));
+      else if (h < 0.65) this.poisson(x, Phaser.Math.Between(100, H - 130));
+      else this.algue(x, Phaser.Math.Between(90, 230));
+      this.prochain = 190 + Math.random() * 110;
+    }
+  }
+  donner(x, y, cle, effet) { const b = this.add.image(x, y, cle).setScale(1.1 / Z).setDepth(7); b.effet = effet; this.bonus.push(b); return b; }
+  aie(txt) {
+    this.vies--; this.invinc = 1500; this.majHud(); perdreVie(this);
+    Son.jouer('vie'); this.cameras.main.shake(200, 0.01); this.fx.fumee.explode(14, this.g.x, this.g.y); this.bulle(this.g.x, this.g.y - 30, txt, '#ffa040');
+    if (this.vies <= 0) {
+      this.g.setVisible(false); this.fx.feu.explode(40, this.g.x, this.g.y);
+      this.time.delayedCall(1200, () => this.scene.start('fin', { score: this.score, titre: 'Perdu : ' + this.N.nom.toLowerCase(), detail: 'niveau ' + (this.n + 1), n: this.n }));
+    }
+  }
+  utiliser(n) {
+    const sac = this.registry.get('sac'), mer = this.N.cle === 'mer';
+    if (!sac[n] || this.vies <= 0 || !this.scene.isActive() || n === 'triple' || (n === 'oxy' && !mer)) return;
+    sac[n]--;
+    if (n === 'gel') { this.ralenti = 5000; Son.jouer('gel'); this.annonce('Gel : tout va lentement !'); }
+    if (n === 'oxy') { this.oxyMax = 200; this.oxy = 200; Son.jouer('miel'); this.annonce('Deux fois plus d\'air !'); }
+    if (n === 'dard' || n === 'bombe') { // tout ce qui est devant Gaspard (dard : tout l'écran) disparaît
+      Son.jouer(n === 'dard' ? 'eclair' : 'battu'); this.cameras.main.flash(300, 255, 200, 80);
+      for (const o of this.obs) if (o.x < W + 60 && (n === 'dard' || o.x > this.g.x)) { o.mort = true; this.fx.feu.explode(20, o.x, Phaser.Math.Clamp(o.cercles(o)[0] ? o.cercles(o)[0].y : CY, 40, H - 40)); }
+    }
+  }
+  update(_, dt) {
+    if (this.vies <= 0) return;
+    this.t += dt;
+    const N = this.N, g = this.g, k = this.touches, p = this.input.activePointer, mer = N.cle === 'mer';
+    this.ralenti = Math.max(0, this.ralenti - dt); this.invinc -= dt;
+    const v = N.vit * (1 + 0.15 * (this.tour - 1)) * (1 + this.t * 0.000008) * (this.ralenti > 0 ? 0.45 : 1);
+    // Gaspard
+    let vx = k.right.isDown - k.left.isDown, vy = k.down.isDown - k.up.isDown;
+    if (p.isDown && !p.surBouton) { const dx = p.worldX - g.x, dy = p.worldY - g.y, d = Math.hypot(dx, dy); if (d > 10) { vx = dx / d; vy = dy / d; } else vx = vy = 0; }
+    const n = Math.hypot(vx, vy) || 1, sp = mer ? 0.24 : 0.3;
+    g.x = Phaser.Math.Clamp(g.x + vx / n * sp * dt, 40, W * 0.6);
+    g.y = Phaser.Math.Clamp(g.y + vy / n * sp * dt, mer ? 36 : 20, H - 34);
+    g.rotation = Phaser.Math.Linear(g.rotation, vy / n * 0.35, 0.15);
+    g.setAlpha(this.invinc > 0 && Math.floor(this.t / 100) % 2 ? 0.3 : 1);
+    this.viseur.setPosition(p.worldX, p.worldY).setVisible(p.wasTouch === false || p.isDown);
+    this.btnSon.setText(Son.coupe ? 'Son : non (M)' : 'Son : oui (M)');
+    // Points : on avance
+    this.dist += v * dt;
+    const pts = Math.floor(this.dist / 25);
+    if (pts > 0) { this.dist -= pts * 25; this.score += pts; serie(this, pts); this.majHud(); }
+    // Arrivée : on passe au niveau suivant
+    if (!this.fini && this.t >= N.duree * 1000) {
+      this.fini = true; this.score += 20 * this.vies; serie(this, 20 * this.vies); this.majHud();
+      this.annonce(`Bravo, tu as réussi ! +${20 * this.vies}`); Son.jouer('record');
+      const suite = this.n + 1 < NIVEAUX.length ? this.n + 1 : 0;
+      this.time.delayedCall(3500, () => aller(this, suite, this.score, suite ? this.tour : this.tour + 1));
+    }
+    if (!this.fini && (this.prochain -= v * dt) <= 0) this.creer();
+    if (!this.fini && N.cle === 'volcan' && (this.prochainPierre -= dt) <= 0) { // des pierres tombent du ciel
+      this.prochainPierre = Math.max(600, 1500 - this.t / 60);
+      this.projectile(Phaser.Math.Between(W * 0.25, W), -30, 'rocher', 0.8, 0, 0.22 + Math.random() * 0.12, 0, 22);
+    }
+    for (const o of this.obs) {
+      o.x -= v * dt; if (o.maj) o.maj(o, dt);
+      for (const q of o.parts) q.x = o.x + q.dx;
+      if (o.x < -220) o.mort = true;
+      if (o.mort) o.parts.forEach(q => q.destroy());
+    }
+    this.obs = this.obs.filter(o => !o.mort);
+    this.lianes.clear();
+    for (const o of this.obs) if (o.pts && o.pts.length) {
+      this.lianes.lineStyle(7, 0x2f6b1a).strokePoints(o.pts);
+      o.pts.forEach((q, i) => { if (i % 2) this.lianes.fillStyle(0x6fbf3a).fillEllipse(q.x + (i % 4 ? 7 : -7), q.y, 14, 7); });
+    }
+    // Toucher un obstacle enlève une vie
+    if (this.invinc <= 0 && this.obs.some(o => o.cercles(o).some(c => Math.hypot(c.x - g.x, c.y - g.y) < c.r + 14))) this.aie('Aïe !');
+    // Bonus : miel (+1 vie), bulles d'air, pouvoirs (rares)
+    if (!this.fini) {
+      if ((this.prochainBonus -= dt) <= 0) {
+        this.prochainBonus = 11000 + Math.random() * 6000;
+        if (mer) this.donner(W + 30, H - 110, 'coeur', () => this.vies < 5 && (this.vies++, this.bulle(g.x, g.y - 30, '+1 vie !', '#ffd21f')));
+        else this.donner(W + 30, Phaser.Math.Between(80, H - 120), 'miel', () => this.vies < 5 && (this.vies++, this.bulle(g.x, g.y - 30, '+1 vie !', '#ffd21f')));
+      }
+      if ((this.prochainPouvoir -= dt) <= 0) {
+        this.prochainPouvoir = 25000 + Math.random() * 15000;
+        const nom = Phaser.Utils.Array.GetRandom(mer ? ['oxy', 'oxy', 'oxy', 'gel', 'gel', 'dard'] : ['gel', 'gel', 'gel', 'dard']);
+        const b = this.donner(W + 30, mer ? H - 110 : Phaser.Math.Between(80, H - 120), 'p_' + nom, null); b.nom = nom; b.setScale(0.8 / Z);
+      }
+      if (mer && (this.prochainAir -= dt) <= 0) { this.prochainAir = 3500 + Math.random() * 2500; this.donner(W + 30, Phaser.Math.Between(110, H - 150), 'bulleair', () => { this.oxy = Math.min(this.oxyMax, this.oxy + 35); this.bulle(g.x, g.y - 30, '+ air', '#e0f6ff'); }); }
+    }
+    for (const b of this.bonus) {
+      b.x -= v * dt;
+      if (b.x < -40) b.destroy();
+      else if (Math.hypot(b.x - g.x, b.y - g.y) < 36) {
+        if (b.nom) gagnerPouvoir(this, b);
+        else { b.effet(); this.fx.or.explode(20, b.x, b.y); Son.jouer('miel'); b.destroy(); this.majHud(); }
+      }
+    }
+    this.bonus = this.bonus.filter(b => b.active);
+    this.majBarre();
+    // La mer : l'air diminue, il faut remonter à la surface
+    if (mer) {
+      if (g.y < 70) { this.oxy = Math.min(this.oxyMax, this.oxy + 0.06 * dt); if (Math.random() < 0.2) this.fx.air.explode(1, g.x + 20, g.y); }
+      else this.oxy -= 0.0065 * dt;
+      if (this.oxy <= 0) { this.oxy = this.oxyMax / 2; this.aie('Plus d\'air !'); }
+      if (this.oxy < 30 && !this.alerte) { this.alerte = true; this.annonce('Remonte respirer !'); }
+      if (this.oxy > 60) this.alerte = false;
+      const l = 240 * this.oxy / 200, lmax = 240 * this.oxyMax / 200;
+      this.barreAir.clear().fillStyle(0x000000, 0.4).fillRoundedRect(CX - 120, 56, lmax, 16, 6)
+        .fillStyle(this.oxy < 30 ? 0xff5050 : 0x5fd8ff).fillRoundedRect(CX - 120, 56, Math.max(4, l), 16, 6);
+    }
   }
 }
 
 // L'écran de pause : continuer la partie ou la recommencer
 class Pause extends Phaser.Scene {
   constructor() { super('pause'); }
-  create() {
+  create({ de }) {
     this.cameras.main.setZoom(Z).centerOn(CX, CY);
     const musique = Son.ambiance; Son.changer('Silence');
     this.add.rectangle(CX, CY, W, H, 0x1a0a00, 0.55);
@@ -432,9 +824,9 @@ class Pause extends Phaser.Scene {
       this.add.rectangle(CX, y, 270, 58, 0x1c7a3a, 0.95).setStrokeStyle(4, 0xffe27a).setDepth(10).setInteractive({ useHandCursor: true }).on('pointerdown', action);
       texte(this, CX, y, txt, 24).setDepth(11);
     };
-    const continuer = () => { Son.changer(musique); this.scene.resume('jeu'); this.scene.stop(); };
+    const continuer = () => { Son.changer(musique); this.scene.resume(de); this.scene.stop(); };
     bouton(300, 'Continuer', continuer);
-    bouton(380, 'Recommencer', () => { this.scene.stop('jeu'); this.scene.start('jeu'); });
+    bouton(380, 'Recommencer', () => { const d = this.scene.get(de).depart; this.scene.stop(de); this.scene.start(de, d); });
     texte(this, CX, 460, 'Touche P ou Échap pour continuer', 18);
     this.input.keyboard.once('keydown-P', continuer); this.input.keyboard.once('keydown-ESC', continuer);
   }
@@ -442,16 +834,16 @@ class Pause extends Phaser.Scene {
 
 class Fin extends Phaser.Scene {
   constructor() { super('fin'); }
-  create({ score, jour, phase }) {
+  create({ score, jour, phase, titre = 'Le guêpier est tombé !', detail, n = 0 }) {
     decor(this);
     this.add.rectangle(CX, CY, W, H, 0x1a0a00, 0.45).setDepth(2);
     const record = score > meilleur();
     if (record) localStorage.setItem(CLE, score);
     Son.changer('Silence'); Son.jouer(record ? 'record' : 'fin');
-    texte(this, CX, 100, 'Le guêpier est tombé !', 42);
+    texte(this, CX, 100, titre, 42);
     const big = texte(this, CX, 250, score, 150, '#ffd21f').setScale(0);
     this.tweens.add({ targets: big, scale: 1, duration: 700, ease: 'Back.out' });
-    texte(this, CX, 355, `points  ·  tenu jusqu'au jour ${jour} (${phase.toLowerCase()})`, 26);
+    texte(this, CX, 355, 'points  ·  ' + (detail || `tenu jusqu'au jour ${jour} (${phase.toLowerCase()})`), 26);
     texte(this, CX, 425, record ? 'Nouveau record !' : 'Meilleur score : ' + meilleur(), 34, record ? '#b6ff5c' : '#fff');
     if (record) {
       const or = this.add.particles(0, 0, 'etincelle', { speed: { min: 60, max: 260 }, lifespan: 900, scale: { start: 1.5 / Z, end: 0 },
@@ -461,7 +853,7 @@ class Fin extends Phaser.Scene {
     const re = texte(this, CX, 525, 'Espace ou touche l\'écran pour rejouer', 26, '#b6ff5c').setAlpha(0);
     this.time.delayedCall(1000, () => {
       this.tweens.add({ targets: re, alpha: { from: 1, to: 0.35 }, yoyo: true, repeat: -1, duration: 650 });
-      const go = () => this.scene.start('jeu');
+      const go = () => aller(this, n);
       this.input.keyboard.once('keydown-SPACE', go);
       this.input.once('pointerdown', go);
     });
@@ -471,7 +863,7 @@ class Fin extends Phaser.Scene {
 window.game = new Phaser.Game({
   type: Phaser.AUTO, width: W * Z, height: H * Z, backgroundColor: '#e9c07a',
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
-  scene: [Chargement, Menu, Jeu, Fin, Pause]
+  scene: [Chargement, Menu, Niveau, Jeu, Course, Fin, Pause]
 });
 
 // Si on tourne l'écran en dehors d'une partie, on recharge pour reprendre toute la place
