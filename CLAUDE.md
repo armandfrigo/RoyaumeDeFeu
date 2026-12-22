@@ -28,7 +28,7 @@ Branche `deux-mondes`. Faire les étapes à la suite, sans demander d'accord ent
   - Dragon de foudre : il s'arrête, brille, puis fonce tout droit.
   - Dragon à carapace : elle arrête les 2 premiers venins.
   - Les présenter un par un. Au moins un arrive dès le premier jour.
-- [ ] **Étape 4 : monde 2, la quête**
+- [x] **Étape 4 : monde 2, la quête**
   - Si le rocher tient toute la première journée (80 s), le monde 1 est gagné. Un court écran raconte la suite : un œuf a été volé, Gaspar part le chercher.
   - Le décor défile tout seul de gauche à droite, 90 s environ. Une barre montre le chemin du départ à l'arrivée.
   - 3 décors : canyon, forêt, volcan. Obstacles : rochers, lianes, jets de lave, vent, dragons ennemis. Les pouvoirs de l'étape 2 marchent aussi ici.
@@ -46,17 +46,18 @@ Règles pour toutes les étapes :
 - HTML + JavaScript, **sans étape de build** ni npm. Phaser 3.80.1 chargé depuis jsDelivr dans `index.html`.
 - Publié par GitHub Pages depuis `main`, racine : https://armandfrigo.github.io/RoyaumeDeFeu/
 - Aucune image ni fichier audio : les dessins sont des SVG écrits en code, et le son est fait avec Web Audio.
-- Meilleur score dans `localStorage` (`gaspard-meilleur-score`), sans serveur.
+- Meilleur score dans `localStorage` (`gaspard-meilleur-score`), monde 2 débloqué dans `gaspar-monde2`, sans serveur. Garder ces clés.
 
 ## Fichiers
-- `index.html` : page, balises mobile (plein écran iPhone via « Sur l'écran d'accueil »), charge `son.js`, `partie.js`, puis `game.js`.
+- `index.html` : page, balises mobile (plein écran iPhone via « Sur l'écran d'accueil »), charge `son.js`, `partie.js`, `quete.js`, puis `game.js`.
 - `manifest.json` : appli web (paysage, plein écran).
 - `son.js` : objet `Son`, avec la musique par ambiance (`AMB` : Menu, Matin, Midi, Soir, Nuit, Silence), les bruitages (`Son.jouer('venin' | 'touche' | 'battu' | 'aie' | 'vie' | 'fruit' | 'roi' | 'fin' | 'record')`) et la touche M pour couper le son. Il contient des astuces iPhone : déblocage au toucher, `navigator.audioSession`, et un WAV muet en boucle pour jouer malgré le bouton silencieux.
 - `partie.js` : classe `Partie` (scène de base des deux mondes) : `piloter()` (vol et tir), pouvoirs (`POUVOIRS`, `activer()`, `bougerPouvoirs()`), dragons ennemis, tirs, fruits, tableau de bord, `annonce()` (une phrase à la fois) et `nouveaute()` (phrase dite une seule fois). `doigt()` choisit le doigt qui fait voler Gaspar et ignore ceux posés sur un bouton.
+- `quete.js` : monde 2. `DECORS` (canyon, forêt, volcan), `dessinsQuete()` (bandes qui se répètent sans couture), `nouvellePartie()`, `bouton()`, scène `Histoire` (écran entre les mondes) et scène `Quete` (hérite de `Partie`) : `poser()` et `dedans()` pour les obstacles, `apparitions()` pour le rythme, `poserCage()`, `arriverGardien()`, `perdu()` (reprise).
 - `game.js` :
   - Constantes : hauteur logique `H` = 600. La largeur `W` s'adapte à l'écran (800 à 1300). `Z` = 2 : les textures sont dessinées 2× plus grandes, avec `setScale(1 / Z)` et une caméra zoomée ×Z. **Toute nouvelle image doit suivre cette règle**, et les textes passent par `texte()`.
   - Dessins SVG : `gaspar(f)`, `dragon(couleurs, f)` (f = 0 ou 1 pour les battements d'ailes), `fond()`, `rocherDragon()`, et `dessins()`, qui liste toutes les textures (rocher, soleil, lune, viseur, fruit, cœurs, etc.).
-  - Scènes : `Chargement` (convertit les SVG en textures et crée les animations), `Menu`, `Jeu`, `Fin`.
+  - Scènes : `Chargement` (convertit les SVG en textures et crée les animations), `Menu`, `Jeu`, `Fin` (et `Histoire`, `Quete` dans `quete.js`).
   - Dans `Jeu` (monde 1, hérite de `Partie`) : `nouvellePhase()` (événements de chaque moment), `lumiere()` (couleur du ciel), `dragonArrive()` et `update()`.
 
 ## Règles actuelles
@@ -72,8 +73,11 @@ Règles pour toutes les étapes :
   - Nuit : il fait sombre, avec des dragons de nuit semi-invisibles et plus rapides.
 - Chaque jour augmente l'agressivité (+25 %). Les dragons de feu ont 1 PV au début, jusqu'à 2 après 40 s et jusqu'à 3 après 90 s.
 - 3 rochers placés au hasard arrêtent Gaspar, le venin et le feu.
+- Fin du jour 1 = monde 1 gagné (`gagner()`), puis `Histoire`, puis monde 2. Après la quête, on revient au monde 1 au jour 2, sans fin, avec le même score.
+- Monde 2 : 3 décors de 30 s, puis le gardien (20 PV, +100). Tout ce qui touche Gaspar enlève 1 vie (2 s de protection ensuite), sauf le souffle de glace qui ralentit. Chaque décor est un point de reprise qui rend les 3 vies ; après un échec, le score revient à celui du point de reprise et c'est un peu plus calme (`calme`). La cage de l'ami passe dans la forêt, puis dans le volcan si on l'a ratée.
+- Pas de flash : utiliser `voile()` ; clignotements à 2 par seconde maximum.
 
 ## Tester
 - En local : ouvrir `index.html` dans un navigateur (Internet nécessaire pour Phaser).
-- Dans le cloud, jsDelivr peut être bloqué : `npm i phaser@3.80.1` dans un dossier à part, puis Playwright avec une route qui sert `node_modules/phaser/dist/phaser.min.js`. `window.game` est exposé : par exemple `game.scene.getScene('jeu').t = 60000` saute à la nuit.
+- Dans le cloud, jsDelivr peut être bloqué : `npm i phaser@3.80.1` dans un dossier à part, puis Playwright avec une route qui sert `node_modules/phaser/dist/phaser.min.js`. `window.game` est exposé : par exemple `game.scene.getScene('jeu').t = 60000` saute à la nuit, et `game.scene.getScene('quete').chemin = 88000` amène presque au gardien.
 - Vérifier aussi une taille de téléphone en paysage (844×390, tactile).

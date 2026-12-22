@@ -2,41 +2,58 @@
 
 Un jeu créé par un jeune fan de dragons. Gaspar, un jeune dragon vert et doré, vit sur une île en forme de dragon. Il protège les œufs cachés dans le grand rocher du dragon endormi.
 
+Jouer en ligne : https://armandfrigo.github.io/RoyaumeDeFeu/
+
 ## Comment jouer
 
-- **Flèches** : faire voler Gaspar
-- **Espace** : cracher du venin
-- **Sur tablette** : pose ton doigt, Gaspar vole vers lui et crache sur le dragon le plus proche
-- Chaque dragon touché : **10 points**. Les dragons orange tombent en 1 coup, les rouges en 2, les violets en 3.
-- Le feu des dragons bloque Gaspar une seconde.
-- Un dragon qui entre dans le rocher lui enlève une vie (3 au départ). À zéro, c'est fini.
-- Un **fruit du dragon** apparaît parfois : attrape-le pour rendre une vie au rocher.
 - **Souris** : garde le bouton appuyé, Gaspar vole vers le viseur et crache sur le dragon le plus proche.
-- Les **rochers** arrêtent Gaspar, le venin et le feu : on peut s'y cacher.
+- **Doigt** : pose ton doigt, Gaspar vole vers lui et crache tout seul.
+- **Clavier** : flèches pour voler, Espace pour cracher du venin.
+- **Pouvoir** : touche **B**, ou le gros bouton rond en bas à gauche (avec un deuxième doigt sur tablette).
+- **Touche M** (ou « Son » en bas à droite) : couper ou remettre la musique.
+- Chaque venin qui touche : **10 points**.
+- Le **fruit du dragon** rend une vie.
 
-## Une journée sur l'île (80 secondes)
+## Les pouvoirs
+
+Une bulle magique apparaît parfois : attrape-la ! Tu gardes un seul pouvoir et tu l'utilises quand tu veux.
+
+- **Dard royal** (très rare) : un éclair doré bat tous les dragons.
+- **Gel** : les ennemis ne bougent plus pendant 4 secondes.
+- **Triple venin** : 3 venins à la fois pendant 8 secondes.
+- **Appel d'un ami** : un dragon rose tire avec toi pendant 12 secondes.
+
+## Monde 1 : le rocher
+
+Un dragon qui entre dans le rocher enlève une vie (3 au départ). Le feu bloque Gaspar une seconde. Les rochers arrêtent Gaspar, le venin et le feu. Tiens toute la première journée (80 secondes) pour gagner !
 
 - **Matin** : des dragons de feu, c'est calme.
-- **Midi** : tempête de sable ! Le vent pousse Gaspar et le venin. Les dragons des sables arrivent en zigzag, et il fait chaud : les dragons crachent plus souvent.
-- **Soir** : le Grand Dragon arrive. Il est très solide, crache 3 boules de feu et enlève 2 vies s'il entre. Le battre rapporte 50 points de plus.
-- **Nuit** : il fait noir, et les dragons de nuit, presque invisibles, vont plus vite.
-- Chaque nouveau jour, les dragons sont plus nombreux et plus rapides.
+- **Midi** : tempête de sable ! Le vent pousse Gaspar, et les dragons des sables arrivent en zigzag.
+- **Soir** : le Grand Dragon arrive. Il est très solide et enlève 2 vies s'il entre. Le battre rapporte 50 points de plus.
+- **Nuit** : les dragons de nuit, presque invisibles, vont plus vite.
 
-- **Touche M** (ou le bouton « Son » en bas à droite) : couper ou remettre la musique. La musique change selon le moment de la journée.
-- Le meilleur score est gardé dans le navigateur. Compare-le avec tes copains !
+Certains dragons ont un pouvoir :
+
+- **Dragon de glace** : son souffle ralentit Gaspar.
+- **Dragon à carapace** : elle arrête les 2 premiers venins.
+- **Dragon de foudre** : il s'arrête, brille, puis fonce tout droit.
+
+## Monde 2 : la quête
+
+Un œuf a été volé ! Traverse le canyon, la forêt et le volcan. Évite les rochers, les lianes et les jets de lave, et résiste au vent. Libère le dragon ami prisonnier : il t'aide jusqu'à la fin. Puis bats le gardien pour reprendre l'œuf.
+
+Gaspar a 3 vies. Chaque nouveau décor est un point de reprise. Après la quête, le monde 1 revient, plus difficile, et ton score continue.
+
+Quand tu as atteint le monde 2, tu peux choisir ton monde dans le menu.
 
 ## Ouvrir le jeu sur l'ordinateur
 
-Double-clique sur `index.html` : le jeu s'ouvre dans le navigateur (il faut Internet, pour charger Phaser).
-
-## Pour continuer le jeu avec Claude
-
-Toutes les infos techniques et les règles sont dans [CLAUDE.md](CLAUDE.md).
+Double-clique sur `index.html` : le jeu s'ouvre dans le navigateur (il faut Internet, pour charger Phaser). Le meilleur score est gardé dans le navigateur.
 
 ## Sur iPhone ou iPad
 
-Tourne le téléphone en paysage : le jeu prend toute la largeur. Pour un vrai plein écran, ouvre le jeu dans Safari, puis **Partager > Sur l'écran d'accueil**, et lance-le depuis la nouvelle icône.
+Tourne l'appareil en paysage. Pour un vrai plein écran, ouvre le jeu dans Safari, puis **Partager > Sur l'écran d'accueil**, et lance-le depuis la nouvelle icône.
 
-## En ligne
+## Pour continuer le jeu avec Claude
 
-Le jeu est en ligne : https://armandfrigo.github.io/RoyaumeDeFeu/ (GitHub Pages, branche `main`, dossier racine).
+Toutes les infos techniques et les règles sont dans [CLAUDE.md](CLAUDE.md). Le jeu est publié par GitHub Pages depuis la branche `main`.

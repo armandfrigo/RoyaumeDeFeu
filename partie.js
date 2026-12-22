@@ -316,16 +316,16 @@ class Partie extends Phaser.Scene {
   dragonArrive() { return false; }
   souffler(d) {
     const a = Math.atan2(this.g.y - d.y, this.g.x - d.x);
-    const glace = d.type === 'glace';
-    for (const da of d.roi ? [-0.3, 0, 0.3] : [0]) {
+    const glace = d.type === 'glace', gros = d.roi || d.gardien;
+    for (const da of gros ? [-0.3, 0, 0.3] : [0]) {
       const x = d.x + Math.cos(a) * 30, y = d.y + Math.sin(a) * 30;
-      const f = this.add.image(x, y, glace ? 'givre' : 'feu').setScale((d.roi ? 1.6 : glace ? 1.2 : 1) / Z).setDepth(9).setBlendMode(glace ? 'NORMAL' : 'ADD');
+      const f = this.add.image(x, y, glace ? 'givre' : 'feu').setScale((gros ? 1.6 : glace ? 1.2 : 1) / Z).setDepth(9).setBlendMode(glace ? 'NORMAL' : 'ADD');
       f.givre = glace; f.vx = Math.cos(a + da) * 0.22; f.vy = Math.sin(a + da) * 0.22; this.feux.push(f);
       this.fx[glace ? 'glace' : 'feu'].explode(6, x, y);
     }
   }
   battre(d) {
-    this.fx.feu.explode(d.roi ? 80 : 25, d.x, d.y); this.fx.fumee.explode(10, d.x, d.y); this.tuer(d); Son.jouer('battu');
+    this.fx.feu.explode(d.roi || d.gardien ? 80 : 25, d.x, d.y); this.fx.fumee.explode(10, d.x, d.y); this.tuer(d); Son.jouer('battu');
     if (d.roi) { this.score += 50; this.annonce('Bravo ! Le Grand Dragon est battu : +50'); }
   }
   toucher(d) { // un venin touche un dragon

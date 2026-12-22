@@ -86,7 +86,7 @@ const oeuf = (x, y, c, a = 0) => `<g transform="translate(${x} ${y}) rotate(${a}
   <g fill="#fff" opacity=".55"><circle cx="-4" cy="-5" r="2.6"/><circle cx="4" cy="3" r="3"/><circle cx="-5" cy="6" r="2"/><circle cx="4" cy="-8" r="1.6"/></g></g>`;
 
 // Le rocher en forme de dragon endormi, enroulé autour de ses œufs
-function rocherDragon() {
+function rocherDragon(oeufs = 3) {
   const corps = [], N = 46; let contour = '', plein = '', clair = '', piques = '';
   for (let i = 0; i <= N; i++) { // de la queue jusqu'au cou
     const f = i / N, a = 1.15 + f * 5.35, r = 5 + 20 * Math.sin(Math.min(1, f * 1.25) * Math.PI / 2) - (f > 0.8 ? (f - 0.8) * 40 : 0);
@@ -99,7 +99,7 @@ function rocherDragon() {
   return svg(200, 200, `<defs>${rad('o', ['#000:.45', '#000:.3', '#000:0'], 0.5)}${rad('t', ['#c9c2b4', '#958c7e', '#665e54'])}</defs>
   <ellipse cx="108" cy="110" rx="92" ry="88" fill="url(#o)"/><circle cx="100" cy="100" r="50" fill="#6b4a2a"/>
   <g stroke="#a87f45" stroke-width="3" fill="none"><path d="M62 90 Q100 60 138 92 M60 108 Q100 140 140 108 M70 74 Q98 96 130 130 M132 74 Q100 100 68 128"/></g>
-  ${oeuf(84, 98, '#ff9f7a', -14)}${oeuf(116, 98, '#8fd3ff', 14)}${oeuf(100, 112, '#c9a0ff')}
+  ${oeuf(84, 98, '#ff9f7a', -14)}${oeuf(116, 98, '#8fd3ff', 14)}${oeufs > 2 ? oeuf(100, 112, '#c9a0ff') : ''}
   <g fill="#4a433b">${contour}</g><g fill="#8b8377">${plein}</g><g fill="#a9a194">${clair}</g>
   <g fill="#6d655a" stroke="#4a433b" stroke-width="1">${piques}</g>
   <path d="M42 66 Q8 46 14 104 Q26 92 34 108 Q42 96 52 112 Q46 84 58 74Z" fill="#7d756a" stroke="#4a433b" stroke-width="2"/><path d="M44 70 L15 102 M46 72 L34 106" stroke="#4a433b" stroke-width="1.5"/>
@@ -115,7 +115,7 @@ const AUTRES = { sable: ['#fff0c0', '#c9a25a', '#6b4e1e'], nuit: ['#9aa6ff', '#2
 function dessins() {
   const couleurs = [['#ffc061', '#e8590c', '#7a2800'], ['#ff7b7b', '#c1121f', '#5c0000'], ['#d49bff', '#6a1b9a', '#2d0045']];
   const d = {
-    fond: fond(), rocherdragon: rocherDragon(), gaspar0: gaspar(0), gaspar1: gaspar(1),
+    fond: fond(), rocherdragon: rocherDragon(), rocherdragon2: rocherDragon(2), gaspar0: gaspar(0), gaspar1: gaspar(1),
     venin: svg(22, 22, `<defs>${rad('v', ['#f4ffd0', '#9dff2e', '#3fbf00:0'], 0.5)}</defs><circle cx="11" cy="11" r="11" fill="url(#v)"/>`),
     feu: svg(28, 28, `<defs>${rad('f', ['#fffbe0', '#ffd000', '#ff5a00', '#ff2000:0'], 0.5)}</defs><circle cx="14" cy="14" r="14" fill="url(#f)"/>`),
     etincelle: svg(16, 16, `<defs>${rad('e', ['#fff', '#fff:0'], 0.5)}</defs><circle cx="8" cy="8" r="8" fill="url(#e)"/>`),
@@ -136,7 +136,7 @@ function dessins() {
   d.lune = svg(30, 30, `<path d="M20 3 A12 12 0 1 0 27 21 A9 9 0 1 1 20 3Z" fill="#fff5c0" stroke="#c9b060" stroke-width="1.5"/>`);
   d.viseur = svg(40, 40, `<g fill="none" stroke-linecap="round"><circle cx="20" cy="20" r="13" stroke="#000" stroke-width="6"/><circle cx="20" cy="20" r="13" stroke="#b6ff5c" stroke-width="3"/>
     <path d="M20 1v10M20 29v10M1 20h10M29 20h10" stroke="#000" stroke-width="6"/><path d="M20 2v9M20 29v9M2 20h9M29 20h9" stroke="#fff" stroke-width="3"/></g><circle cx="20" cy="20" r="3" fill="#ff2e63"/>`);
-  return Object.assign(d, dessinsPouvoirs(), dessinsEnnemis());
+  return Object.assign(d, dessinsPouvoirs(), dessinsEnnemis(), dessinsQuete());
 }
 
 function decor(s) {
@@ -160,7 +160,7 @@ class Chargement extends Phaser.Scene {
         this.textures.addImage(cle, img);
         if (--reste) return;
         this.anims.create({ key: 'gaspar', frames: [{ key: 'gaspar0' }, { key: 'gaspar1' }], frameRate: 14, repeat: -1 });
-        for (const k of [...Object.keys(AUTRES), ...Object.keys(SPECIAUX), 'nu', 'ami']) this.anims.create({ key: k, frames: [{ key: k + '_0' }, { key: k + '_1' }], frameRate: k === 'roi' ? 4 : 9, repeat: -1 });
+        for (const k of [...Object.keys(AUTRES), ...Object.keys(SPECIAUX), 'nu', 'ami', 'gardien']) this.anims.create({ key: k, frames: [{ key: k + '_0' }, { key: k + '_1' }], frameRate: k === 'roi' || k === 'gardien' ? 4 : 9, repeat: -1 });
         for (const i of [1, 2, 3]) this.anims.create({ key: 'dragon' + i, frames: [{ key: `dragon${i}_0` }, { key: `dragon${i}_1` }], frameRate: 7, repeat: -1 });
         this.scene.start('menu');
       };
@@ -184,25 +184,29 @@ class Menu extends Phaser.Scene {
     } });
     texte(this, CX, 62, 'Gaspar, gardien des œufs', 44, '#ffd21f');
     const pan = this.add.graphics().setDepth(9);
-    pan.fillStyle(0x2a1400, 0.55); pan.fillRoundedRect(CX - 305, 350, 610, 195, 18);
-    texte(this, CX, 448, [
+    pan.fillStyle(0x2a1400, 0.55); pan.fillRoundedRect(CX - 305, 352, 610, 166, 18);
+    texte(this, CX, 435, [
       'Protège les œufs des dragons de feu !',
       'Flèches : voler       Espace : cracher du venin',
       'Sur tablette : pose ton doigt pour voler et cracher',
-      'Fruit du dragon : +1 vie.   Bulle magique : un pouvoir (touche B)',
-      'Attention : le soir et la nuit, les dragons sont plus forts !',
+      'Fruit du dragon : +1 vie     Bulle : un pouvoir (touche B)',
       'Meilleur score : ' + meilleur()
     ], 20).setLineSpacing(4);
-    const go = texte(this, CX, 563, 'Appuie sur Espace ou touche l\'écran', 26, '#b6ff5c');
-    this.tweens.add({ targets: go, alpha: 0.35, yoyo: true, repeat: -1, duration: 650 });
     Son.changer('Menu');
     texte(this, W - 12, H - 14, 'M : couper le son', 14).setOrigin(1, 1);
-    const start = () => { // plein écran quand c'est possible (pas sur iPhone)
+    const start = monde => { // plein écran quand c'est possible (pas sur iPhone)
       if (this.scale.fullscreen.available && matchMedia('(pointer: coarse)').matches) this.scale.startFullscreen();
-      this.registry.set('ennemis', []); this.scene.start('jeu');
+      nouvellePartie(this, monde);
     };
-    this.input.keyboard.once('keydown-SPACE', start);
-    this.input.once('pointerdown', start);
+    this.input.keyboard.once('keydown-SPACE', () => start(1));
+    if (localStorage.getItem(CLE_MONDE2)) { // le monde 2 a été atteint : on peut choisir
+      bouton(this, CX - 155, 565, '1 : Le rocher', () => start(1), 290); bouton(this, CX + 155, 565, '2 : La quête', () => start(2), 290);
+      this.input.keyboard.once('keydown-ONE', () => start(1)); this.input.keyboard.once('keydown-TWO', () => start(2));
+    } else {
+      const go = texte(this, CX, 563, 'Appuie sur Espace ou touche l\'écran', 26, '#b6ff5c');
+      this.tweens.add({ targets: go, alpha: 0.35, yoyo: true, repeat: -1, duration: 650 });
+      this.input.once('pointerdown', () => start(1));
+    }
   }
 }
 
@@ -216,7 +220,7 @@ const ARRIVEES = [['glace', 12], ['carapace', 32], ['foudre', JOUR + 12]];
 
 class Jeu extends Partie {
   constructor() { super('jeu'); }
-  create() {
+  create({ score = 0, jour = 1 }) {
     decor(this);
     this.add.image(CX, CY, 'rocherdragon').setScale(1 / Z).setDepth(2);
     // Les rochers : ils arrêtent Gaspar, le venin et le feu
@@ -227,8 +231,8 @@ class Jeu extends Partie {
       this.add.image(x, y, 'rocher').setScale(1 / Z).setDepth(3);
       this.rochers.push({ x, y, r: 30 });
     }
-    this.preparer(CX, CY - 110);
-    Object.assign(this, { prochainDragon: 1000, phase: '', tempete: 0, roiDans: -1 });
+    this.preparer(CX, CY - 110, score);
+    Object.assign(this, { t: (jour - 1) * JOUR * 1000, premierJour: jour === 1, jour, prochainDragon: 1000, phase: '', tempete: 0, roiDans: -1 });
     // Lumière du jour et de la nuit
     this.ciel = this.add.rectangle(CX, CY, W, H, 0xffffff, 0).setDepth(8.5);
     this.halo = this.add.image(CX, CY, 'etincelle').setScale(14 / Z).setBlendMode('ADD').setAlpha(0).setDepth(8.6).setTint(0xfff0a0);
@@ -266,7 +270,14 @@ class Jeu extends Partie {
     if (this.vies <= 0) this.scene.start('fin', { score: this.score, jour: this.jour, phase: this.phase });
     return this.vies <= 0;
   }
+  gagner() { // le rocher a tenu tout le premier jour : en route pour le monde 2
+    this.fini = true; this.voile(0xffd21f); Son.jouer('record');
+    this.aDire = []; this.annonce('Bravo ! Le rocher a tenu toute la journée !');
+    this.time.delayedCall(2800, () => this.scene.start('histoire', { score: this.score, jour: this.jour }));
+  }
   update(_, dt) {
+    if (this.fini) return;
+    if (this.premierJour && this.t + dt >= JOUR * 1000) return this.gagner();
     this.t += dt;
     const sec = this.t / 1000, g = this.g, tj = sec % JOUR;
     this.jour = Math.floor(sec / JOUR) + 1;
@@ -301,16 +312,16 @@ class Jeu extends Partie {
 
 class Fin extends Phaser.Scene {
   constructor() { super('fin'); }
-  create({ score, jour, phase }) {
+  create({ score, titre = 'Les œufs sont perdus !', jour, phase, detail = `tenu jusqu'au jour ${jour} (${(phase || '').toLowerCase()})` }) {
     decor(this);
     this.add.rectangle(CX, CY, W, H, 0x1a0a00, 0.45).setDepth(2);
-    const record = score > meilleur();
-    if (record) localStorage.setItem(CLE, score);
+    const record = score > (this.registry.get('ancien') || 0);
+    garderRecord(score);
     Son.changer('Silence'); Son.jouer(record ? 'record' : 'fin');
-    texte(this, CX, 100, 'Les œufs sont perdus !', 42);
+    texte(this, CX, 100, titre, 42);
     const big = texte(this, CX, 250, score, 150, '#ffd21f').setScale(0);
     this.tweens.add({ targets: big, scale: 1, duration: 700, ease: 'Back.out' });
-    texte(this, CX, 355, `points  ·  tenu jusqu'au jour ${jour} (${phase.toLowerCase()})`, 26);
+    texte(this, CX, 355, 'points  ·  ' + detail, 26);
     texte(this, CX, 425, record ? 'Nouveau record !' : 'Meilleur score : ' + meilleur(), 34, record ? '#b6ff5c' : '#fff');
     if (record) {
       const or = this.add.particles(0, 0, 'etincelle', { speed: { min: 60, max: 260 }, lifespan: 900, scale: { start: 1.5 / Z, end: 0 },
@@ -320,7 +331,7 @@ class Fin extends Phaser.Scene {
     const re = texte(this, CX, 525, 'Espace ou touche l\'écran pour rejouer', 26, '#b6ff5c').setAlpha(0);
     this.time.delayedCall(1000, () => {
       this.tweens.add({ targets: re, alpha: { from: 1, to: 0.35 }, yoyo: true, repeat: -1, duration: 650 });
-      const go = () => { this.registry.set('ennemis', []); this.scene.start('jeu'); };
+      const go = () => (localStorage.getItem(CLE_MONDE2) ? this.scene.start('menu') : nouvellePartie(this, 1));
       this.input.keyboard.once('keydown-SPACE', go);
       this.input.once('pointerdown', go);
     });
@@ -331,11 +342,11 @@ window.game = new Phaser.Game({
   type: Phaser.AUTO, width: W * Z, height: H * Z, backgroundColor: '#3c9cc0',
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
   input: { activePointers: 4 }, // plusieurs doigts : voler et appuyer sur le bouton
-  scene: [Chargement, Menu, Jeu, Fin]
+  scene: [Chargement, Menu, Jeu, Histoire, Quete, Fin]
 });
 
 // Si on tourne l'écran en dehors d'une partie, on recharge pour reprendre toute la place
 let paysage = innerWidth > innerHeight;
 addEventListener('resize', () => {
-  if ((innerWidth > innerHeight) !== paysage && !game.scene.isActive('jeu')) location.reload();
+  if ((innerWidth > innerHeight) !== paysage && !game.scene.isActive('jeu') && !game.scene.isActive('quete')) location.reload();
 });
