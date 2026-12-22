@@ -1,23 +1,23 @@
-# Gaspard, gardien du guêpier
+# Gaspar, gardien des œufs
 
-Un jeu créé par un jeune fan de dragons. Gaspard, de la tribu des Ailes de guêpe, protège son guêpier caché dans le désert contre les dragons de feu.
+Un jeu créé par un jeune fan de dragons. Gaspar, un jeune dragon vert et doré, vit sur une île en forme de dragon. Il protège les œufs cachés dans le grand rocher du dragon endormi.
 
 ## Comment jouer
 
-- **Flèches** : faire voler Gaspard
+- **Flèches** : faire voler Gaspar
 - **Espace** : cracher du venin
-- **Sur tablette** : pose ton doigt, Gaspard vole vers lui et crache sur le dragon le plus proche
+- **Sur tablette** : pose ton doigt, Gaspar vole vers lui et crache sur le dragon le plus proche
 - Chaque dragon touché : **10 points**. Les dragons orange tombent en 1 coup, les rouges en 2, les violets en 3.
-- Le feu des dragons bloque Gaspard une seconde.
-- Un dragon qui entre dans le guêpier lui enlève une vie (3 au départ). À zéro, c'est fini.
-- Une goutte de **miel doré** apparaît parfois : attrape-la pour rendre une vie au guêpier.
-- **Souris** : garde le bouton appuyé, Gaspard vole vers le viseur et crache sur le dragon le plus proche.
-- Les **rochers** arrêtent Gaspard, le venin et le feu : on peut s'y cacher.
+- Le feu des dragons bloque Gaspar une seconde.
+- Un dragon qui entre dans le rocher lui enlève une vie (3 au départ). À zéro, c'est fini.
+- Un **fruit du dragon** apparaît parfois : attrape-le pour rendre une vie au rocher.
+- **Souris** : garde le bouton appuyé, Gaspar vole vers le viseur et crache sur le dragon le plus proche.
+- Les **rochers** arrêtent Gaspar, le venin et le feu : on peut s'y cacher.
 
-## Une journée dans le désert (80 secondes)
+## Une journée sur l'île (80 secondes)
 
 - **Matin** : des dragons de feu, c'est calme.
-- **Midi** : tempête de sable ! Le vent pousse Gaspard et le venin. Les dragons des sables arrivent en zigzag, et il fait chaud : les dragons crachent plus souvent.
+- **Midi** : tempête de sable ! Le vent pousse Gaspar et le venin. Les dragons des sables arrivent en zigzag, et il fait chaud : les dragons crachent plus souvent.
 - **Soir** : le Grand Dragon arrive. Il est très solide, crache 3 boules de feu et enlève 2 vies s'il entre. Le battre rapporte 50 points de plus.
 - **Nuit** : il fait noir, et les dragons de nuit, presque invisibles, vont plus vite.
 - Chaque nouveau jour, les dragons sont plus nombreux et plus rapides.

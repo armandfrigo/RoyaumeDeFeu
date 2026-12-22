@@ -1,9 +1,9 @@
 {
-  "name": "Gaspard, gardien du guêpier",
-  "short_name": "Gaspard",
+  "name": "Gaspar, gardien des œufs",
+  "short_name": "Gaspar",
   "start_url": "./",
   "display": "fullscreen",
   "orientation": "landscape",
-  "background_color": "#e9c07a",
-  "theme_color": "#e9c07a"
+  "background_color": "#3c9cc0",
+  "theme_color": "#3c9cc0"
 }
