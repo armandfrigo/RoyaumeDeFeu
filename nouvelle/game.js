@@ -342,7 +342,7 @@ window.game = new Phaser.Game({
   type: Phaser.AUTO, width: W * Z, height: H * Z, backgroundColor: '#3c9cc0',
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
   input: { activePointers: 4 }, // plusieurs doigts : voler et appuyer sur le bouton
-  scene: [Chargement, Menu, Jeu, Histoire, Quete, Fin]
+  scene: [Chargement, Menu, Jeu, Histoire, Quete, Fin, Pause]
 });
 
 // Si on tourne l'écran en dehors d'une partie, on recharge pour reprendre toute la place

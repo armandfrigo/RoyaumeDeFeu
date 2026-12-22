@@ -24,7 +24,7 @@ const Son = {
     const vide = this.ctx.createBufferSource(); vide.buffer = this.ctx.createBuffer(1, 1, 22050);
     vide.connect(this.ctx.destination); vide.start(0); this.ctx.resume();
     // iPhone en mode silencieux (anciens iOS) : un petit son muet en boucle laisse passer la musique
-    const muet = new Audio(silence()); muet.loop = true; muet.setAttribute('playsinline', ''); muet.play().catch(() => {});
+    this.muet = new Audio(silence()); this.muet.loop = true; this.muet.setAttribute('playsinline', ''); this.muet.play().catch(() => {});
     this.pas = 0; this.prochain = this.ctx.currentTime + 0.1; this.changer(this.ambiance);
     setInterval(() => this.planifier(), 50);
   },
@@ -99,3 +99,11 @@ function silence() {
 // Sur iPhone, le son ne peut démarrer que lorsqu'on lève le doigt (touchend)
 for (const e of ['pointerdown', 'touchend', 'click']) addEventListener(e, () => Son.demarrer(), true);
 addEventListener('keydown', e => { Son.demarrer(); if (e.key === 'm' || e.key === 'M') Son.basculer(); });
+
+// Quand on change d'application ou qu'on éteint l'écran : la partie se met en pause et la musique s'arrête
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && window.game) for (const s of game.scene.getScenes(true)) if (s.mettrePause) s.mettrePause();
+  if (!Son.ctx) return;
+  if (document.hidden) { Son.ctx.suspend(); Son.muet.pause(); }
+  else { Son.ctx.resume(); Son.muet.play().catch(() => {}); }
+});

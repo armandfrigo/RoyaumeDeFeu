@@ -62,6 +62,11 @@ class Partie extends Phaser.Scene {
     this.txtScore = texte(this, 24, 30, '', 24).setOrigin(0, 0.5);
     this.coeurs = [0, 1, 2].map(i => this.add.image(W - 124 + i * 44, 30, 'coeur').setScale(1 / Z).setDepth(10));
     this.btnSon = texte(this, W - 12, H - 12, '', 16).setOrigin(1, 1).setInteractive({ useHandCursor: true }).on('pointerdown', () => Son.basculer());
+    // Bouton pause, en haut (ou touche P / Échap)
+    this.add.circle(W - 182, 30, 20, 0x2a1400, 0.6).setStrokeStyle(3, 0xffffff, 0.8).setDepth(10).setInteractive({ useHandCursor: true }).on('pointerdown', () => this.mettrePause());
+    texte(this, W - 182, 30, 'II', 20).setDepth(10.5);
+    this.input.keyboard.on('keydown-P', () => this.mettrePause());
+    this.input.keyboard.on('keydown-ESC', () => this.mettrePause());
     this.viseur = this.add.image(-50, -50, 'viseur').setScale(1 / Z).setDepth(11);
     // Le gros bouton rond du pouvoir
     this.rond = { x: 74, y: H - 74, r: 52 };
@@ -77,6 +82,10 @@ class Partie extends Phaser.Scene {
       if (surRond) this.activer();
     });
     this.majHud();
+  }
+  mettrePause() {
+    if (this.fini || !this.scene.isActive()) return;
+    this.scene.pause(); this.scene.launch('pause', { de: this.scene.key });
   }
   volant(x, y, anim, prof, taille = 1) {
     const o = this.add.sprite(x, y, anim + (anim === 'gaspar' ? '0' : '_0')).setScale(taille / Z).setDepth(prof).play(anim);
@@ -389,4 +398,20 @@ class Partie extends Phaser.Scene {
     }
   }
   ranger() { for (const l of ['dragons', 'venins', 'feux', 'fruits', 'objets']) this[l] = this[l].filter(o => o.active); }
+}
+
+// L'écran de pause : continuer la partie ou la recommencer
+class Pause extends Phaser.Scene {
+  constructor() { super('pause'); }
+  create({ de }) {
+    this.cameras.main.setZoom(Z).centerOn(CX, CY);
+    const musique = Son.ambiance; Son.changer('Silence');
+    this.add.rectangle(CX, CY, W, H, 0x1a0a00, 0.55);
+    texte(this, CX, 190, 'Pause', 64, '#ffd21f');
+    const continuer = () => { Son.changer(musique); this.scene.resume(de); this.scene.stop(); };
+    bouton(this, CX, 300, 'Continuer', continuer);
+    bouton(this, CX, 380, 'Recommencer', () => { Son.changer(musique); this.scene.stop(de); nouvellePartie(this, de === 'quete' ? 2 : 1); });
+    texte(this, CX, 460, 'Touche P ou Échap pour continuer', 18);
+    this.input.keyboard.once('keydown-P', continuer); this.input.keyboard.once('keydown-ESC', continuer);
+  }
 }

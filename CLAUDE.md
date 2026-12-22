@@ -8,9 +8,10 @@
 - Toujours demander avant de commit ou de push, sauf si la personne vient de le demander.
 
 ## Deux versions en ligne
-- Racine de `main` : l'ancien jeu (à ne pas modifier). Adresse : https://armandfrigo.github.io/RoyaumeDeFeu/
+- Racine de `main` : l'ancien jeu (à ne modifier que si on le demande). Adresse : https://armandfrigo.github.io/RoyaumeDeFeu/
 - Dossier `nouvelle/` : le nouveau jeu, « Gaspar, gardien des œufs » (deux mondes). Adresse : https://armandfrigo.github.io/RoyaumeDeFeu/nouvelle/
-- Le nouveau jeu se développe sur la branche `deux-mondes`, à la racine : **lire le `CLAUDE.md` de cette branche** pour ses règles et son code. Pour publier, après accord : recopier ses fichiers `index.html`, `manifest.json` et `*.js` dans `nouvelle/` sur `main`.
+- Depuis le 22/12, le nouveau jeu se développe **directement dans `nouvelle/` sur `main`**. La branche `deux-mondes` est gelée (son `CLAUDE.md` décrit encore le code du nouveau jeu).
+- Les deux jeux ont un bouton pause (scène `Pause`, touche P ou Échap). Ils se mettent aussi en pause et coupent le son quand la page est cachée (`visibilitychange` dans `son.js`).
 - Les deux versions partagent le même meilleur score (même clé `localStorage`).
 
 ## Technique
