@@ -16,7 +16,7 @@ Branche `deux-mondes`. Faire les étapes à la suite, sans demander d'accord ent
   - Vu du ciel, le terrain a la forme d'un grand dragon : tête, ailes, pattes et queue, avec la mer autour. C'est un décor : Gaspar vole partout.
   - Au centre, un grand rocher en forme de dragon endormi, qui abrite des œufs de dragon, remplace le guêpier. Mêmes règles : 3 vies.
   - Nouveau titre : « Gaspar, gardien des œufs ».
-- [ ] **Étape 2 : les pouvoirs**
+- [x] **Étape 2 : les pouvoirs**
   - Des objets rares apparaissent, un à la fois. Gaspar garde un seul pouvoir et l'active quand il veut : touche B, ou gros bouton rond en bas à gauche, qui montre le pouvoir.
   - Dard royal (le plus rare) : un éclair doré bat tous les dragons, Grand Dragon compris.
   - Gel : les ennemis sont bloqués 4 s et clignotent doucement (2 fois par seconde maximum).
@@ -49,19 +49,21 @@ Règles pour toutes les étapes :
 - Meilleur score dans `localStorage` (`gaspard-meilleur-score`), sans serveur.
 
 ## Fichiers
-- `index.html` : page, balises mobile (plein écran iPhone via « Sur l'écran d'accueil »), charge `son.js` puis `game.js`.
+- `index.html` : page, balises mobile (plein écran iPhone via « Sur l'écran d'accueil »), charge `son.js`, `partie.js`, puis `game.js`.
 - `manifest.json` : appli web (paysage, plein écran).
 - `son.js` : objet `Son`, avec la musique par ambiance (`AMB` : Menu, Matin, Midi, Soir, Nuit, Silence), les bruitages (`Son.jouer('venin' | 'touche' | 'battu' | 'aie' | 'vie' | 'fruit' | 'roi' | 'fin' | 'record')`) et la touche M pour couper le son. Il contient des astuces iPhone : déblocage au toucher, `navigator.audioSession`, et un WAV muet en boucle pour jouer malgré le bouton silencieux.
+- `partie.js` : classe `Partie` (scène de base des deux mondes) : `piloter()` (vol et tir), pouvoirs (`POUVOIRS`, `activer()`, `bougerPouvoirs()`), dragons ennemis, tirs, fruits, tableau de bord, `annonce()` (une phrase à la fois) et `nouveaute()` (phrase dite une seule fois). `doigt()` choisit le doigt qui fait voler Gaspar et ignore ceux posés sur un bouton.
 - `game.js` :
   - Constantes : hauteur logique `H` = 600. La largeur `W` s'adapte à l'écran (800 à 1300). `Z` = 2 : les textures sont dessinées 2× plus grandes, avec `setScale(1 / Z)` et une caméra zoomée ×Z. **Toute nouvelle image doit suivre cette règle**, et les textes passent par `texte()`.
   - Dessins SVG : `gaspar(f)`, `dragon(couleurs, f)` (f = 0 ou 1 pour les battements d'ailes), `fond()`, `rocherDragon()`, et `dessins()`, qui liste toutes les textures (rocher, soleil, lune, viseur, fruit, cœurs, etc.).
   - Scènes : `Chargement` (convertit les SVG en textures et crée les animations), `Menu`, `Jeu`, `Fin`.
-  - Dans `Jeu` : `nouvellePhase()` (événements de chaque moment), `lumiere()` (couleur du ciel), `nouveauDragon(type)` et `update()` (déplacements, tirs, collisions, fruits).
+  - Dans `Jeu` (monde 1, hérite de `Partie`) : `nouvellePhase()` (événements de chaque moment), `lumiere()` (couleur du ciel), `dragonArrive()` et `update()`.
 
 ## Règles actuelles
 - Gaspar (jeune dragon vert et doré, surtout pas une guêpe) protège les œufs, cachés dans le rocher en forme de dragon endormi, au centre d'une île en forme de dragon. Il se dirige aux flèches, crache avec Espace, ou suit le doigt ou la souris (bouton appuyé), qui visent alors le dragon le plus proche.
 - 10 points par venin qui touche. Le rocher a 3 vies (jamais plus) : un dragon qui entre enlève 1 vie, le Grand Dragon en enlève 2.
 - Le feu ennemi bloque Gaspar 1 s. Le fruit du dragon (toutes les 18 à 30 s) rend une vie.
+- Pouvoirs : une bulle à la fois (toutes les 14 à 22 s, reste 10 s). Un seul pouvoir gardé ; en prendre un autre le remplace. Touche B ou rond en bas à gauche. Le temps restant s'affiche autour du rond.
 - Une journée dure 80 s (`JOUR`, `PHASES`) :
   - Matin : calme.
   - Midi : tempête de sable (vent), dragons des sables en zigzag, et le feu est plus fréquent.

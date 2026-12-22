@@ -136,7 +136,7 @@ function dessins() {
   d.lune = svg(30, 30, `<path d="M20 3 A12 12 0 1 0 27 21 A9 9 0 1 1 20 3Z" fill="#fff5c0" stroke="#c9b060" stroke-width="1.5"/>`);
   d.viseur = svg(40, 40, `<g fill="none" stroke-linecap="round"><circle cx="20" cy="20" r="13" stroke="#000" stroke-width="6"/><circle cx="20" cy="20" r="13" stroke="#b6ff5c" stroke-width="3"/>
     <path d="M20 1v10M20 29v10M1 20h10M29 20h10" stroke="#000" stroke-width="6"/><path d="M20 2v9M20 29v9M2 20h9M29 20h9" stroke="#fff" stroke-width="3"/></g><circle cx="20" cy="20" r="3" fill="#ff2e63"/>`);
-  return d;
+  return Object.assign(d, dessinsPouvoirs());
 }
 
 function decor(s) {
@@ -160,7 +160,7 @@ class Chargement extends Phaser.Scene {
         this.textures.addImage(cle, img);
         if (--reste) return;
         this.anims.create({ key: 'gaspar', frames: [{ key: 'gaspar0' }, { key: 'gaspar1' }], frameRate: 14, repeat: -1 });
-        for (const k of Object.keys(AUTRES)) this.anims.create({ key: k, frames: [{ key: k + '_0' }, { key: k + '_1' }], frameRate: k === 'roi' ? 4 : 9, repeat: -1 });
+        for (const k of [...Object.keys(AUTRES), 'ami']) this.anims.create({ key: k, frames: [{ key: k + '_0' }, { key: k + '_1' }], frameRate: k === 'roi' ? 4 : 9, repeat: -1 });
         for (const i of [1, 2, 3]) this.anims.create({ key: 'dragon' + i, frames: [{ key: `dragon${i}_0` }, { key: `dragon${i}_1` }], frameRate: 7, repeat: -1 });
         this.scene.start('menu');
       };
@@ -189,7 +189,7 @@ class Menu extends Phaser.Scene {
       'Protège les œufs des dragons de feu !',
       'Flèches : voler       Espace : cracher du venin',
       'Sur tablette : pose ton doigt pour voler et cracher',
-      'Attrape le fruit du dragon pour gagner une vie.',
+      'Fruit du dragon : +1 vie.   Bulle magique : un pouvoir (touche B)',
       'Attention : le soir et la nuit, les dragons sont plus forts !',
       'Meilleur score : ' + meilleur()
     ], 20).setLineSpacing(4);
@@ -211,7 +211,7 @@ const JOUR = 80;
 const PHASES = [['Matin', 0], ['Midi', 20], ['Soir', 40], ['Nuit', 55]];
 const LUMIERE = [[0, 0xff9a40, 0.22], [12, 0xffffff, 0], [38, 0xffffff, 0], [46, 0xff6a20, 0.25], [55, 0x101a50, 0.55], [76, 0x101a50, 0.55], [80, 0xff9a40, 0.22]];
 
-class Jeu extends Phaser.Scene {
+class Jeu extends Partie {
   constructor() { super('jeu'); }
   create() {
     decor(this);
@@ -220,59 +220,22 @@ class Jeu extends Phaser.Scene {
     this.rochers = [];
     while (this.rochers.length < 3) {
       const x = Phaser.Math.Between(80, W - 80), y = Phaser.Math.Between(90, H - 70);
-      if (Math.hypot(x - CX, y - CY) < 170 || this.rochers.some(r => Math.hypot(r.x - x, r.y - y) < 160)) continue;
+      if (Math.hypot(x - CX, y - CY) < 170 || Math.hypot(x - 74, y - H + 74) < 140 || this.rochers.some(r => Math.hypot(r.x - x, r.y - y) < 160)) continue;
       this.add.image(x, y, 'rocher').setScale(1 / Z).setDepth(3);
       this.rochers.push({ x, y, r: 30 });
     }
-    this.g = this.volant(CX, CY - 110, 'gaspar', 8);
-    this.dir = new Phaser.Math.Vector2(1, 0);
-    this.dragons = []; this.venins = []; this.feux = []; this.fruits = [];
-    Object.assign(this, { score: 0, vies: 3, t: 0, bloque: 0, recharge: 0, prochainDragon: 1000, prochainFruit: 20000, phase: '', tempete: 0, roiDans: -1 });
-    this.touches = this.input.keyboard.createCursorKeys();
+    this.preparer(CX, CY - 110);
+    Object.assign(this, { prochainDragon: 1000, phase: '', tempete: 0, roiDans: -1 });
     // Lumière du jour et de la nuit
     this.ciel = this.add.rectangle(CX, CY, W, H, 0xffffff, 0).setDepth(8.5);
     this.halo = this.add.image(CX, CY, 'etincelle').setScale(14 / Z).setBlendMode('ADD').setAlpha(0).setDepth(8.6).setTint(0xfff0a0);
-    const fx = (tint, add = true) => this.add.particles(0, 0, 'etincelle', {
-      speed: { min: 40, max: 200 }, lifespan: { min: 300, max: 700 }, scale: { start: 1.3 / Z, end: 0 },
-      alpha: { start: 1, end: 0 }, tint, blendMode: add ? 'ADD' : 'NORMAL', emitting: false
-    }).setDepth(9);
-    this.fx = { vert: fx([0x9dff2e, 0xeaffb0]), feu: fx([0xff5a00, 0xffd000, 0xff2000]), or: fx([0xffd21f, 0xfff3b0]), fumee: fx([0x555555, 0x888888], false) };
     this.sable = this.add.particles(0, 0, 'etincelle', {
       x: -10, y: { min: 0, max: H }, speedX: { min: 400, max: 700 }, speedY: { min: -40, max: 40 }, lifespan: 2000,
       scale: { min: 0.3 / Z, max: 0.8 / Z }, tint: [0xe8c98a, 0xc9a25a], alpha: 0.8, frequency: 8, emitting: false
     }).setDepth(9);
-    // Tableau de bord
-    const hud = this.add.graphics().setDepth(9);
-    hud.fillStyle(0x2a1400, 0.5); hud.fillRoundedRect(10, 10, 190, 40, 12); hud.fillRoundedRect(W - 150, 10, 140, 40, 12); hud.fillRoundedRect(CX - 110, 10, 220, 40, 12);
-    this.txtScore = texte(this, 24, 30, '', 24).setOrigin(0, 0.5);
+    this.hud.fillRoundedRect(CX - 110, 10, 220, 40, 12);
     this.icone = this.add.image(CX - 88, 30, 'soleil').setScale(1 / Z).setDepth(10);
     this.txtPhase = texte(this, CX + 12, 30, '', 22);
-    this.coeurs = [0, 1, 2].map(i => this.add.image(W - 124 + i * 44, 30, 'coeur').setScale(1 / Z).setDepth(10));
-    this.btnSon = texte(this, W - 12, H - 12, '', 16).setOrigin(1, 1).setInteractive({ useHandCursor: true }).on('pointerdown', () => Son.basculer());
-    this.viseur = this.add.image(-50, -50, 'viseur').setScale(1 / Z).setDepth(11);
-    this.majHud();
-  }
-  volant(x, y, anim, prof, taille = 1) {
-    const o = this.add.sprite(x, y, anim + (anim === 'gaspar' ? '0' : '_0')).setScale(taille / Z).setDepth(prof).play(anim);
-    o.ombre = this.add.image(x, y, 'ombre').setScale(taille / Z).setDepth(4);
-    return o;
-  }
-  tuer(o) { if (o.ombre) o.ombre.destroy(); o.destroy(); }
-  majHud() {
-    this.txtScore.setText('Points : ' + this.score);
-    this.coeurs.forEach((c, i) => c.setTexture(i < this.vies ? 'coeur' : 'coeurvide'));
-  }
-  bulle(x, y, txt, couleur) {
-    const t = texte(this, x, y, txt, 22, couleur);
-    this.tweens.add({ targets: t, y: y - 45, alpha: 0, duration: 900, onComplete: () => t.destroy() });
-  }
-  annonce(txt) {
-    const t = texte(this, CX, 110, txt, 34, '#fff3b0').setAlpha(0);
-    this.tweens.add({ targets: t, alpha: 1, duration: 400, hold: 2200, yoyo: true, onComplete: () => t.destroy() });
-  }
-  voile(couleur) { // une lueur douce sur l'écran, jamais un flash
-    const v = this.add.rectangle(CX, CY, W, H, couleur, 1).setAlpha(0).setDepth(9);
-    this.tweens.add({ targets: v, alpha: 0.18, duration: 200, yoyo: true, onComplete: () => v.destroy() });
   }
   nouvellePhase(p) {
     this.phase = p; Son.changer(p);
@@ -289,14 +252,7 @@ class Jeu extends Phaser.Scene {
     this.ciel.setFillStyle(Phaser.Display.Color.GetColor(c.r, c.g, c.b), a0 + (a1 - a0) * f);
     this.halo.setAlpha(tj > 50 ? this.ciel.fillAlpha * 0.5 : 0).setPosition(this.g.x, this.g.y);
   }
-  dragonProche() {
-    let best = null, dmin = Infinity;
-    for (const d of this.dragons) {
-      const dist = Phaser.Math.Distance.Between(d.x, d.y, this.g.x, this.g.y);
-      if (d.active && dist < dmin) { dmin = dist; best = d; }
-    }
-    return best;
-  }
+  mur(o, marge = 0) { return this.rochers.find(r => dist(r, o) < r.r + marge); }
   nouveauDragon(type, sec) {
     const a = Math.random() * Math.PI * 2, x = CX + Math.cos(a) * (CX + 120), y = CY + Math.sin(a) * 420;
     const agg = 1 + (this.jour - 1) * 0.25 + (this.phase === 'Nuit' ? 0.3 : 0); // agressivité
@@ -309,129 +265,43 @@ class Jeu extends Phaser.Scene {
     dr.feu = 1500 + Math.random() * 2500; dr.rotation = Math.atan2(CY - dr.y, CX - dr.x); dr.setFlipY(dr.x > CX);
     this.dragons.push(dr);
   }
+  dragonArrive(d) { // un dragon entre dans le rocher
+    if (dist(d, { x: CX, y: CY }) >= 45) return false;
+    this.fx.fumee.explode(20, d.x, d.y); this.tuer(d); this.vies -= d.degats || 1; this.majHud(); Son.jouer('vie');
+    this.cameras.main.shake(250, 0.006); this.voile(0xff3c00);
+    if (this.vies <= 0) this.scene.start('fin', { score: this.score, jour: this.jour, phase: this.phase });
+    return this.vies <= 0;
+  }
   update(_, dt) {
     this.t += dt;
-    const sec = this.t / 1000, g = this.g, k = this.touches, p = this.input.activePointer, tj = sec % JOUR;
-    const loin = o => o.x < -20 || o.x > W + 20 || o.y < -20 || o.y > H + 20;
-    const rocher = o => this.rochers.find(r => Math.hypot(r.x - o.x, r.y - o.y) < r.r);
+    const sec = this.t / 1000, g = this.g, tj = sec % JOUR;
     this.jour = Math.floor(sec / JOUR) + 1;
     const phase = PHASES.filter(ph => ph[1] <= tj).pop()[0];
     if (phase !== this.phase) this.nouvellePhase(phase);
     this.lumiere(tj);
-    this.btnSon.setText(Son.coupe ? 'Son : non (M)' : 'Son : oui (M)');
-    this.viseur.setPosition(p.worldX, p.worldY).setVisible(p.wasTouch === false || p.isDown);
     const vent = this.tempete > 0 ? 0.07 : 0;
     if (this.tempete > 0 && (this.tempete -= dt) <= 0) this.sable.stop();
-    // Gaspar bouge
-    let vx = 0, vy = 0, tir = k.space.isDown, tactile = false;
-    if (this.bloque > 0) { this.bloque -= dt; g.setTint(0xff8080); tir = false; }
-    else {
-      g.clearTint();
-      vx = k.right.isDown - k.left.isDown; vy = k.down.isDown - k.up.isDown;
-      if (p.isDown) {
-        tactile = tir = true;
-        const dx = p.worldX - g.x, dy = p.worldY - g.y, d = Math.hypot(dx, dy);
-        if (d > 12) { vx = dx / d; vy = dy / d; }
-      }
-    }
-    if (Math.hypot(vx, vy)) {
-      this.dir.set(vx, vy).normalize();
-      g.x += this.dir.x * 0.26 * dt; g.y += this.dir.y * 0.26 * dt;
-      g.rotation = this.dir.angle(); g.setFlipY(this.dir.x < 0);
-    }
-    g.x = Phaser.Math.Clamp(g.x + vent * dt, 20, W - 20); g.y = Phaser.Math.Clamp(g.y, 20, H - 20);
+    this.piloter(dt, vent);
     for (const r of this.rochers) { // Gaspar ne traverse pas les rochers
       const dx = g.x - r.x, dy = g.y - r.y, d = Math.hypot(dx, dy) || 1, min = r.r + 14;
       if (d < min) { g.x = r.x + dx / d * min; g.y = r.y + dy / d * min; }
     }
-    // Cracher du venin (à la souris ou au doigt : vers le dragon le plus proche)
-    this.recharge -= dt;
-    if (tir && this.recharge <= 0) {
-      this.recharge = 250;
-      const d = this.dir.clone(), cible = tactile && this.dragonProche();
-      if (cible) d.set(cible.x - g.x, cible.y - g.y).normalize();
-      const v = this.add.image(g.x + d.x * 32, g.y + d.y * 32, 'venin').setScale(1 / Z).setDepth(9).setBlendMode('ADD');
-      v.vx = d.x * 0.55; v.vy = d.y * 0.55; this.venins.push(v); Son.jouer('venin');
-    }
-    // Nouveaux dragons : le type dépend du moment de la journée
-    if (this.roiDans > 0 && (this.roiDans -= dt) <= 0) this.nouveauDragon('roi', sec);
-    this.prochainDragon -= dt;
-    if (this.prochainDragon <= 0) {
-      const agg = 1 + (this.jour - 1) * 0.25 + (phase === 'Nuit' ? 0.3 : 0);
-      this.prochainDragon = Math.max(400, 2200 - sec * 18) / agg;
-      const hasard = Math.random();
-      this.nouveauDragon(phase === 'Midi' && hasard < 0.5 ? 'sable' : phase === 'Nuit' && hasard < 0.5 ? 'nuit' : 'feu', sec);
-    }
-    // Les dragons avancent et crachent du feu (plus souvent à midi, il fait chaud !)
-    for (const dr of this.dragons) {
-      const lat = dr.zig !== undefined ? Math.cos(dr.zig + this.t * 0.005) * 0.15 : 0;
-      dr.x += (Math.cos(dr.rotation) * dr.vit - Math.sin(dr.rotation) * lat) * dt;
-      dr.y += (Math.sin(dr.rotation) * dr.vit + Math.cos(dr.rotation) * lat) * dt;
-      dr.ombre.setPosition(dr.x + 14, dr.y + 22);
-      if ((dr.feu -= dt) <= 0) {
-        dr.feu = (2000 + Math.random() * 2500) / (phase === 'Midi' ? 1.8 : 1);
-        if (Phaser.Math.Distance.Between(dr.x, dr.y, g.x, g.y) < 380) {
-          const a = Math.atan2(g.y - dr.y, g.x - dr.x);
-          for (const da of dr.roi ? [-0.3, 0, 0.3] : [0]) {
-            const bx = dr.x + Math.cos(a) * 30, by = dr.y + Math.sin(a) * 30;
-            const f = this.add.image(bx, by, 'feu').setScale((dr.roi ? 1.6 : 1) / Z).setDepth(9).setBlendMode('ADD');
-            f.vx = Math.cos(a + da) * 0.22; f.vy = Math.sin(a + da) * 0.22; this.feux.push(f);
-            this.fx.feu.explode(6, bx, by);
-          }
-        }
-      }
-      if (Phaser.Math.Distance.Between(dr.x, dr.y, CX, CY) < 45) {
-        this.fx.fumee.explode(20, dr.x, dr.y); this.tuer(dr); this.vies -= dr.degats || 1; this.majHud(); Son.jouer('vie');
-        this.cameras.main.shake(250, 0.006); this.voile(0xff3c00);
-        if (this.vies <= 0) return this.scene.start('fin', { score: this.score, jour: this.jour, phase });
+    this.bougerPouvoirs(dt);
+    // Nouveaux dragons : le type dépend du moment de la journée (aucun pendant le gel)
+    if (this.gel <= 0) {
+      if (this.roiDans > 0 && (this.roiDans -= dt) <= 0) this.nouveauDragon('roi', sec);
+      if ((this.prochainDragon -= dt) <= 0) {
+        const agg = 1 + (this.jour - 1) * 0.25 + (phase === 'Nuit' ? 0.3 : 0);
+        this.prochainDragon = Math.max(400, 2200 - sec * 18) / agg;
+        const hasard = Math.random();
+        this.nouveauDragon(phase === 'Midi' && hasard < 0.5 ? 'sable' : phase === 'Nuit' && hasard < 0.5 ? 'nuit' : 'feu', sec);
       }
     }
-    // Le venin touche les dragons
-    for (const v of this.venins) {
-      v.x += (v.vx + vent) * dt; v.y += v.vy * dt;
-      if (loin(v)) { v.destroy(); continue; }
-      if (rocher(v)) { this.fx.vert.explode(5, v.x, v.y); v.destroy(); continue; }
-      const dr = this.dragons.find(d => d.active && Phaser.Math.Distance.Between(d.x, d.y, v.x, v.y) < (d.r || 28));
-      if (!dr) continue;
-      v.destroy(); this.score += 10; this.bulle(dr.x, dr.y - 22, '+10', '#b6ff5c');
-      this.fx.vert.explode(12, dr.x, dr.y); Son.jouer(dr.pv > 1 ? 'touche' : 'battu');
-      if (--dr.pv <= 0) {
-        this.fx.feu.explode(dr.roi ? 80 : 25, dr.x, dr.y); this.fx.fumee.explode(10, dr.x, dr.y); this.tuer(dr);
-        if (dr.roi) { this.score += 50; this.annonce('Bravo ! Le Grand Dragon est battu : +50'); }
-      } else {
-        if (dr.change) dr.play('dragon' + dr.pv);
-        dr.setTint(0xffb0b0); this.time.delayedCall(80, () => dr.active && dr.clearTint());
-      }
-      this.majHud();
-    }
-    // Le feu bloque Gaspar une seconde (le venin ne lui fait rien !)
-    for (const f of this.feux) {
-      f.x += (f.vx + vent) * dt; f.y += f.vy * dt; f.rotation += dt * 0.01;
-      if (loin(f)) f.destroy();
-      else if (rocher(f)) { this.fx.fumee.explode(5, f.x, f.y); f.destroy(); }
-      else if (this.bloque <= 0 && Phaser.Math.Distance.Between(f.x, f.y, g.x, g.y) < 24) {
-        this.fx.fumee.explode(12, g.x, g.y); f.destroy(); this.bloque = 1000; Son.jouer('aie'); this.bulle(g.x, g.y - 30, 'Aïe !', '#ffa040');
-      }
-    }
-    g.ombre.setPosition(g.x + 14, g.y + 22);
-    // Fruit du dragon surprise
-    if ((this.prochainFruit -= dt) <= 0) {
-      this.prochainFruit = 18000 + Math.random() * 12000;
-      const m = this.add.image(Phaser.Math.Between(60, W - 60), Phaser.Math.Between(60, H - 60), 'fruit').setScale(4 / Z).setAlpha(0).setDepth(9);
-      m.vie = 7000; this.tweens.add({ targets: m, scale: 1.2 / Z, alpha: 1, duration: 900, ease: 'Bounce' });
-      this.fruits.push(m);
-    }
-    for (const m of this.fruits) {
-      m.vie -= dt;
-      if (m.vie < 2000) m.visible = Math.floor(m.vie / 250) % 2 === 0;
-      if (m.vie <= 0) m.destroy();
-      else if (m.alpha > 0.8 && Phaser.Math.Distance.Between(m.x, m.y, g.x, g.y) < 32) {
-        this.fx.or.explode(30, m.x, m.y); m.destroy(); Son.jouer('fruit');
-        if (this.vies < 3) { this.vies++; this.majHud(); this.bulle(m.x, m.y, '+1 vie !', '#ffd21f'); }
-        else this.bulle(m.x, m.y, 'Miam !', '#ffd21f');
-      }
-    }
-    for (const l of ['dragons', 'venins', 'feux', 'fruits']) this[l] = this[l].filter(o => o.active);
+    // Les dragons crachent plus souvent à midi, il fait chaud !
+    this.bougerDragons(dt, phase === 'Midi' ? 1.8 : 1);
+    this.bougerTirs(dt, vent);
+    this.bougerFruit(dt);
+    this.ranger();
   }
 }
 
@@ -466,6 +336,7 @@ class Fin extends Phaser.Scene {
 window.game = new Phaser.Game({
   type: Phaser.AUTO, width: W * Z, height: H * Z, backgroundColor: '#3c9cc0',
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
+  input: { activePointers: 4 }, // plusieurs doigts : voler et appuyer sur le bouton
   scene: [Chargement, Menu, Jeu, Fin]
 });
 
