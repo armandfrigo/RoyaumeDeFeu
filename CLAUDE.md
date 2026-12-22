@@ -23,7 +23,7 @@ Branche `deux-mondes`. Faire les étapes à la suite, sans demander d'accord ent
   - Triple venin : 3 venins à la fois pendant 8 s.
   - Appel d'un ami : un dragon ami vole avec Gaspar et tire sur les ennemis pendant 12 s. On le reconnaît tout de suite.
   - Sur tablette, le bouton marche avec un deuxième doigt pendant que le premier fait voler Gaspar, et le toucher ne déplace pas Gaspar.
-- [ ] **Étape 3 : des ennemis avec des pouvoirs**
+- [x] **Étape 3 : des ennemis avec des pouvoirs**
   - Dragon de glace : son souffle ralentit Gaspar 2 s.
   - Dragon de foudre : il s'arrête, brille, puis fonce tout droit.
   - Dragon à carapace : elle arrête les 2 premiers venins.
@@ -64,6 +64,7 @@ Règles pour toutes les étapes :
 - 10 points par venin qui touche. Le rocher a 3 vies (jamais plus) : un dragon qui entre enlève 1 vie, le Grand Dragon en enlève 2.
 - Le feu ennemi bloque Gaspar 1 s. Le fruit du dragon (toutes les 18 à 30 s) rend une vie.
 - Pouvoirs : une bulle à la fois (toutes les 14 à 22 s, reste 10 s). Un seul pouvoir gardé ; en prendre un autre le remplace. Touche B ou rond en bas à gauche. Le temps restant s'affiche autour du rond.
+- Dragons à pouvoirs (`SPECIAUX`, présentés par `presenter()` aux moments de `ARRIVEES`, puis 1 dragon sur 4) : glace (ralentit Gaspar 2 s), carapace (arrête 2 venins, puis 1 PV), foudre (s'arrête, brille 1,4 s, fonce).
 - Une journée dure 80 s (`JOUR`, `PHASES`) :
   - Matin : calme.
   - Midi : tempête de sable (vent), dragons des sables en zigzag, et le feu est plus fréquent.

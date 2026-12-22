@@ -35,14 +35,14 @@ function gaspar(f) {
   <circle cx="72" cy="29" r="1.1" fill="#fff"/><circle cx="72" cy="45" r="1.1" fill="#fff"/><circle cx="86" cy="36" r="1.1" fill="#0c5a2c"/><circle cx="86" cy="40" r="1.1" fill="#0c5a2c"/>`);
 }
 
-function dragon([c1, c2, c3], f) {
+function dragon([c1, c2, c3], f, dos = '') { // dos : ce que le dragon porte (carapace, éclair...)
   const aile = `<path d="M30 31 L23 4 Q30 12 35 9 Q40 16 46 13 Q47 24 44 31Z" fill="${c2}" fill-opacity=".9" stroke="${c3}" stroke-width="1.2"/><path d="M31 30 L35 9 M38 30 L46 13" stroke="${c3}" stroke-width="1"/>`;
   return svg(80, 68, `<defs>${rad('c', [c1, c2])}</defs>
   <g transform="translate(0 34) scale(1 ${f ? 0.55 : 1}) translate(0 -34)">${aile}<g transform="matrix(1 0 0 -1 0 68)">${aile}</g></g>
   <path d="M24 34 Q14 27 6 34" stroke="${c2}" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M9 29 L0 34 L9 39Z" fill="${c3}"/>
   <ellipse cx="36" cy="34" rx="18" ry="10" fill="url(#c)" stroke="${c3}"/>
   <path d="M22 31 L28 34 L22 37Z M30 31 L36 34 L30 37Z M38 31 L44 34 L38 37Z" fill="${c3}"/>
-  <path d="M54 28 L47 21 L59 27Z M54 40 L47 47 L59 41Z" fill="#f5e6c8" stroke="${c3}" stroke-width=".8"/>
+  ${dos}<path d="M54 28 L47 21 L59 27Z M54 40 L47 47 L59 41Z" fill="#f5e6c8" stroke="${c3}" stroke-width=".8"/>
   <ellipse cx="58" cy="34" rx="11" ry="8" fill="url(#c)" stroke="${c3}"/><ellipse cx="67" cy="34" rx="6" ry="5" fill="url(#c)" stroke="${c3}"/>
   <circle cx="61" cy="29.5" r="2.6" fill="#ffe600" stroke="#000" stroke-width=".6"/><circle cx="61" cy="38.5" r="2.6" fill="#ffe600" stroke="#000" stroke-width=".6"/>
   <circle cx="71" cy="32" r="1" fill="#300"/><circle cx="71" cy="36" r="1" fill="#300"/>`);
@@ -136,7 +136,7 @@ function dessins() {
   d.lune = svg(30, 30, `<path d="M20 3 A12 12 0 1 0 27 21 A9 9 0 1 1 20 3Z" fill="#fff5c0" stroke="#c9b060" stroke-width="1.5"/>`);
   d.viseur = svg(40, 40, `<g fill="none" stroke-linecap="round"><circle cx="20" cy="20" r="13" stroke="#000" stroke-width="6"/><circle cx="20" cy="20" r="13" stroke="#b6ff5c" stroke-width="3"/>
     <path d="M20 1v10M20 29v10M1 20h10M29 20h10" stroke="#000" stroke-width="6"/><path d="M20 2v9M20 29v9M2 20h9M29 20h9" stroke="#fff" stroke-width="3"/></g><circle cx="20" cy="20" r="3" fill="#ff2e63"/>`);
-  return Object.assign(d, dessinsPouvoirs());
+  return Object.assign(d, dessinsPouvoirs(), dessinsEnnemis());
 }
 
 function decor(s) {
@@ -160,7 +160,7 @@ class Chargement extends Phaser.Scene {
         this.textures.addImage(cle, img);
         if (--reste) return;
         this.anims.create({ key: 'gaspar', frames: [{ key: 'gaspar0' }, { key: 'gaspar1' }], frameRate: 14, repeat: -1 });
-        for (const k of [...Object.keys(AUTRES), 'ami']) this.anims.create({ key: k, frames: [{ key: k + '_0' }, { key: k + '_1' }], frameRate: k === 'roi' ? 4 : 9, repeat: -1 });
+        for (const k of [...Object.keys(AUTRES), ...Object.keys(SPECIAUX), 'nu', 'ami']) this.anims.create({ key: k, frames: [{ key: k + '_0' }, { key: k + '_1' }], frameRate: k === 'roi' ? 4 : 9, repeat: -1 });
         for (const i of [1, 2, 3]) this.anims.create({ key: 'dragon' + i, frames: [{ key: `dragon${i}_0` }, { key: `dragon${i}_1` }], frameRate: 7, repeat: -1 });
         this.scene.start('menu');
       };
@@ -199,7 +199,7 @@ class Menu extends Phaser.Scene {
     texte(this, W - 12, H - 14, 'M : couper le son', 14).setOrigin(1, 1);
     const start = () => { // plein écran quand c'est possible (pas sur iPhone)
       if (this.scale.fullscreen.available && matchMedia('(pointer: coarse)').matches) this.scale.startFullscreen();
-      this.scene.start('jeu');
+      this.registry.set('ennemis', []); this.scene.start('jeu');
     };
     this.input.keyboard.once('keydown-SPACE', start);
     this.input.once('pointerdown', start);
@@ -210,6 +210,9 @@ class Menu extends Phaser.Scene {
 const JOUR = 80;
 const PHASES = [['Matin', 0], ['Midi', 20], ['Soir', 40], ['Nuit', 55]];
 const LUMIERE = [[0, 0xff9a40, 0.22], [12, 0xffffff, 0], [38, 0xffffff, 0], [46, 0xff6a20, 0.25], [55, 0x101a50, 0.55], [76, 0x101a50, 0.55], [80, 0xff9a40, 0.22]];
+
+// Les dragons à pouvoirs arrivent un par un (en secondes depuis le début du jour 1)
+const ARRIVEES = [['glace', 12], ['carapace', 32], ['foudre', JOUR + 12]];
 
 class Jeu extends Partie {
   constructor() { super('jeu'); }
@@ -253,18 +256,9 @@ class Jeu extends Partie {
     this.halo.setAlpha(tj > 50 ? this.ciel.fillAlpha * 0.5 : 0).setPosition(this.g.x, this.g.y);
   }
   mur(o, marge = 0) { return this.rochers.find(r => dist(r, o) < r.r + marge); }
-  nouveauDragon(type, sec) {
-    const a = Math.random() * Math.PI * 2, x = CX + Math.cos(a) * (CX + 120), y = CY + Math.sin(a) * 420;
-    const agg = 1 + (this.jour - 1) * 0.25 + (this.phase === 'Nuit' ? 0.3 : 0); // agressivité
-    let dr;
-    if (type === 'feu') { const pv = Phaser.Math.Between(1, sec < 40 ? 1 : sec < 90 ? 2 : 3); dr = this.volant(x, y, 'dragon' + pv, 6, 1.25); dr.pv = pv; dr.change = true; }
-    else if (type === 'sable') { dr = this.volant(x, y, 'sable', 6, 1.1); dr.pv = 1; dr.zig = Math.random() * 6; }
-    else if (type === 'nuit') { dr = this.volant(x, y, 'nuit', 8.7, 1.25); dr.pv = 2; this.tweens.add({ targets: dr, alpha: { from: 0.3, to: 0.95 }, yoyo: true, repeat: -1, duration: 700 }); }
-    else { dr = this.volant(x, y, 'roi', 6, 2.6); dr.pv = 8 + this.jour * 2; dr.roi = true; dr.r = 55; dr.degats = 2; }
-    dr.vit = (dr.roi ? 0.025 : Math.min(0.16, 0.04 + sec * 0.0011) * (0.8 + Math.random() * 0.4)) * agg * (type === 'nuit' ? 1.3 : 1);
-    dr.feu = 1500 + Math.random() * 2500; dr.rotation = Math.atan2(CY - dr.y, CX - dr.x); dr.setFlipY(dr.x > CX);
-    this.dragons.push(dr);
-  }
+  entree() { const a = Math.random() * Math.PI * 2; return { x: CX + Math.cos(a) * (CX + 120), y: CY + Math.sin(a) * 420 }; } // tout autour de l'île
+  but() { return { x: CX, y: CY }; } // les dragons visent le rocher
+  agressivite() { return 1 + (this.jour - 1) * 0.25 + (this.phase === 'Nuit' ? 0.3 : 0); }
   dragonArrive(d) { // un dragon entre dans le rocher
     if (dist(d, { x: CX, y: CY }) >= 45) return false;
     this.fx.fumee.explode(20, d.x, d.y); this.tuer(d); this.vies -= d.degats || 1; this.majHud(); Son.jouer('vie');
@@ -287,14 +281,14 @@ class Jeu extends Partie {
       if (d < min) { g.x = r.x + dx / d * min; g.y = r.y + dy / d * min; }
     }
     this.bougerPouvoirs(dt);
+    for (const [type, quand] of ARRIVEES) if (sec >= quand && sec < quand + 1) this.presenter(type, sec);
     // Nouveaux dragons : le type dépend du moment de la journée (aucun pendant le gel)
     if (this.gel <= 0) {
       if (this.roiDans > 0 && (this.roiDans -= dt) <= 0) this.nouveauDragon('roi', sec);
       if ((this.prochainDragon -= dt) <= 0) {
-        const agg = 1 + (this.jour - 1) * 0.25 + (phase === 'Nuit' ? 0.3 : 0);
-        this.prochainDragon = Math.max(400, 2200 - sec * 18) / agg;
+        this.prochainDragon = Math.max(400, 2200 - sec * 18) / this.agressivite();
         const hasard = Math.random();
-        this.nouveauDragon(phase === 'Midi' && hasard < 0.5 ? 'sable' : phase === 'Nuit' && hasard < 0.5 ? 'nuit' : 'feu', sec);
+        this.nouveauDragon(this.special() || (phase === 'Midi' && hasard < 0.5 ? 'sable' : phase === 'Nuit' && hasard < 0.5 ? 'nuit' : 'feu'), sec);
       }
     }
     // Les dragons crachent plus souvent à midi, il fait chaud !
@@ -326,7 +320,7 @@ class Fin extends Phaser.Scene {
     const re = texte(this, CX, 525, 'Espace ou touche l\'écran pour rejouer', 26, '#b6ff5c').setAlpha(0);
     this.time.delayedCall(1000, () => {
       this.tweens.add({ targets: re, alpha: { from: 1, to: 0.35 }, yoyo: true, repeat: -1, duration: 650 });
-      const go = () => this.scene.start('jeu');
+      const go = () => { this.registry.set('ennemis', []); this.scene.start('jeu'); };
       this.input.keyboard.once('keydown-SPACE', go);
       this.input.once('pointerdown', go);
     });

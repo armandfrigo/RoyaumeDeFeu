@@ -6,6 +6,12 @@ const POUVOIRS = {
   ami: { nom: 'Ami', phrase: 'Appel d\'un ami : un dragon vient t\'aider !', poids: 3, couleur: 0xff8fc4, duree: 12000 }
 };
 const PEAU_AMI = ['#ffe3f2', '#ff6fb5', '#8a1455'];
+// Les dragons à pouvoirs
+const SPECIAUX = {
+  glace: { peau: ['#ffffff', '#8fd6f2', '#2b6c94'], phrase: 'Dragon de glace : son souffle te ralentit !' },
+  carapace: { peau: ['#e0b48a', '#8a5a38', '#3a1f10'], phrase: 'Dragon à carapace : touche-le 3 fois !' },
+  foudre: { peau: ['#ffff9a', '#4b3fb0', '#ffd21f'], phrase: 'Dragon de foudre : il brille, puis il fonce !' }
+};
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
 function dessinsPouvoirs() {
@@ -24,12 +30,25 @@ function dessinsPouvoirs() {
   };
 }
 
+function dessinsEnnemis() {
+  const dos = {
+    glace: '<path d="M22 34 L30 24 L32 32 L40 23 L41 32 L50 27 L47 34 L50 41 L41 36 L40 45 L32 36 L30 44Z" fill="#e8fbff" stroke="#2b6c94" stroke-width="1"/>',
+    carapace: '<ellipse cx="35" cy="34" rx="20" ry="15" fill="#6f8f9c" stroke="#23343c" stroke-width="2.5"/><g fill="#a9c4cf" stroke="#23343c" stroke-width="1.5"><path d="M30 27 L40 27 L45 34 L40 41 L30 41 L25 34Z"/><path d="M29 26 L25 32 L17 32 L22 24Z M29 42 L25 36 L17 36 L22 44Z M41 26 L46 32 L53 31 L48 24Z M41 42 L46 36 L53 37 L48 44Z"/></g>',
+    foudre: '<path d="M22 37 L33 28 L34 34 L49 30 L37 40 L36 35Z" fill="#fff27a" stroke="#2a1f78" stroke-width="1.2"/>'
+  }, d = { givre: svg(32, 32, `<defs>${rad('f', ['#ffffff', '#9be4ff', '#3aa0e0', '#3aa0e0:0'], 0.5)}</defs><circle cx="16" cy="16" r="16" fill="url(#f)"/><path d="M16 5 V27 M6.5 10.5 L25.5 21.5 M25.5 10.5 L6.5 21.5" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>`) };
+  for (const f of [0, 1]) {
+    for (const k in SPECIAUX) d[k + '_' + f] = dragon(SPECIAUX[k].peau, f, dos[k]);
+    d['nu_' + f] = dragon(SPECIAUX.carapace.peau, f);
+  }
+  return d;
+}
+
 class Partie extends Phaser.Scene {
   preparer(x, y, score = 0) {
     this.g = this.volant(x, y, 'gaspar', 8);
     this.dir = new Phaser.Math.Vector2(1, 0);
     this.dragons = []; this.venins = []; this.feux = []; this.fruits = []; this.objets = []; this.amis = []; this.aDire = [];
-    Object.assign(this, { score, vies: 3, t: 0, bloque: 0, recharge: 0, prochainFruit: 20000, prochainObjet: 9000, pouvoir: null, gel: 0, triple: 0, parle: false, fini: false });
+    Object.assign(this, { score, vies: 3, t: 0, bloque: 0, ralenti: 0, recharge: 0, prochainFruit: 20000, prochainObjet: 9000, pouvoir: null, gel: 0, triple: 0, parle: false, fini: false });
     this.touches = this.input.keyboard.createCursorKeys();
     this.input.keyboard.on('keydown-B', () => this.activer());
     const fx = (tint, add = true) => this.add.particles(0, 0, 'etincelle', {
@@ -107,9 +126,10 @@ class Partie extends Phaser.Scene {
     this.btnSon.setText(Son.coupe ? 'Son : non (M)' : 'Son : oui (M)');
     this.viseur.setPosition((p || souris).worldX, (p || souris).worldY).setVisible(p ? true : !souris.wasTouch);
     let vx = 0, vy = 0, tir = k.space.isDown;
+    this.ralenti = Math.max(0, this.ralenti - dt);
     if (this.bloque > 0) { this.bloque -= dt; g.setTint(0xff8080); tir = false; }
     else {
-      g.clearTint();
+      if (this.ralenti > 0) g.setTint(0x7fc8ff); else g.clearTint();
       vx = k.right.isDown - k.left.isDown; vy = k.down.isDown - k.up.isDown;
       if (p) {
         tir = true;
@@ -132,7 +152,7 @@ class Partie extends Phaser.Scene {
       for (const da of this.triple > 0 ? [-0.22, 0, 0.22] : [0]) this.cracher(g, a + da);
     }
   }
-  vitesse() { return 0.26; }
+  vitesse() { return this.ralenti > 0 ? 0.11 : 0.26; }
   angleTir() { return this.dir.angle(); }
   tourner() { this.g.rotation = this.dir.angle(); this.g.setFlipY(this.dir.x < 0); }
   cracher(o, a) {
@@ -249,7 +269,46 @@ class Partie extends Phaser.Scene {
       if (this.dragonArrive(d)) return;
     }
   }
+  nouveauDragon(type, sec) {
+    const { x, y } = this.entree(), agg = this.agressivite(), S = SPECIAUX[type];
+    let d;
+    if (type === 'feu') { const pv = Phaser.Math.Between(1, sec < 40 ? 1 : sec < 90 ? 2 : 3); d = this.volant(x, y, 'dragon' + pv, 6, 1.25); d.pv = pv; d.change = true; }
+    else if (type === 'sable') { d = this.volant(x, y, 'sable', 6, 1.1); d.pv = 1; d.zig = Math.random() * 6; }
+    else if (type === 'nuit') { d = this.volant(x, y, 'nuit', 8.7, 1.25); d.pv = 2; this.tweens.add({ targets: d, alpha: { from: 0.3, to: 0.95 }, yoyo: true, repeat: -1, duration: 700 }); }
+    else if (S) { d = this.volant(x, y, type, 6, 1.35); d.pv = 1; if (type === 'carapace') d.carapace = 2; }
+    else { d = this.volant(x, y, 'roi', 6, 2.6); d.pv = 8 + this.jour * 2; d.roi = true; d.r = 55; d.degats = 2; }
+    d.vit = (d.roi ? 0.025 : Math.min(0.16, 0.04 + sec * 0.0011) * (0.8 + Math.random() * 0.4)) * agg * (type === 'nuit' ? 1.3 : 1);
+    d.type = type; d.feu = type === 'foudre' ? Infinity : 1500 + Math.random() * 2500; this.viser(d);
+    this.dragons.push(d);
+    return d;
+  }
+  viser(d) { const b = this.but(d); d.rotation = Math.atan2(b.y - d.y, b.x - d.x); d.setFlipY(b.x < d.x); }
+  presenter(type, sec) { // un nouveau dragon à pouvoir arrive, avec sa phrase
+    const connus = this.registry.get('ennemis') || [];
+    if (connus.includes(type)) return;
+    this.registry.set('ennemis', [...connus, type]);
+    this.nouveauDragon(type, sec); this.nouveaute('e_' + type, SPECIAUX[type].phrase);
+  }
+  special() { // un dragon sur quatre a un pouvoir, parmi ceux déjà présentés
+    const connus = this.registry.get('ennemis') || [];
+    return connus.length && Math.random() < 0.25 ? connus[Math.floor(Math.random() * connus.length)] : null;
+  }
+  foudrePrete(d) { return dist(d, this.but(d)) < 270; }
   bougerDragon(d, dt) {
+    if (d.type === 'foudre') {
+      if (!d.brille && this.foudrePrete(d)) { // il s'arrête et brille
+        d.brille = 1400; Son.jouer('charge');
+        d.halo = this.add.image(d.x, d.y, 'etincelle').setTint(0xffe14a).setDepth(5.9).setAlpha(0);
+      }
+      if (d.brille > 0) {
+        d.brille -= dt; const f = 1 - Math.max(0, d.brille) / 1400;
+        d.halo.setAlpha(0.3 + 0.6 * f).setScale((5 + 6 * f) / Z);
+        if (d.brille > 400) this.viser(d); // puis il ne change plus de direction
+        if (d.brille > 0) return;
+        d.brille = -1; d.vit = 0.42;
+      }
+      if (d.halo) d.halo.setPosition(d.x, d.y);
+    }
     const lat = d.zig !== undefined ? Math.cos(d.zig + this.t * 0.005) * 0.15 : 0;
     d.x += (Math.cos(d.rotation) * d.vit - Math.sin(d.rotation) * lat) * dt;
     d.y += (Math.sin(d.rotation) * d.vit + Math.cos(d.rotation) * lat) * dt;
@@ -257,11 +316,12 @@ class Partie extends Phaser.Scene {
   dragonArrive() { return false; }
   souffler(d) {
     const a = Math.atan2(this.g.y - d.y, this.g.x - d.x);
+    const glace = d.type === 'glace';
     for (const da of d.roi ? [-0.3, 0, 0.3] : [0]) {
       const x = d.x + Math.cos(a) * 30, y = d.y + Math.sin(a) * 30;
-      const f = this.add.image(x, y, 'feu').setScale((d.roi ? 1.6 : 1) / Z).setDepth(9).setBlendMode('ADD');
-      f.vx = Math.cos(a + da) * 0.22; f.vy = Math.sin(a + da) * 0.22; this.feux.push(f);
-      this.fx.feu.explode(6, x, y);
+      const f = this.add.image(x, y, glace ? 'givre' : 'feu').setScale((d.roi ? 1.6 : glace ? 1.2 : 1) / Z).setDepth(9).setBlendMode(glace ? 'NORMAL' : 'ADD');
+      f.givre = glace; f.vx = Math.cos(a + da) * 0.22; f.vy = Math.sin(a + da) * 0.22; this.feux.push(f);
+      this.fx[glace ? 'glace' : 'feu'].explode(6, x, y);
     }
   }
   battre(d) {
@@ -269,6 +329,12 @@ class Partie extends Phaser.Scene {
     if (d.roi) { this.score += 50; this.annonce('Bravo ! Le Grand Dragon est battu : +50'); }
   }
   toucher(d) { // un venin touche un dragon
+    if (d.carapace > 0) {
+      Son.jouer('cling'); this.fx.glace.explode(6, d.x, d.y);
+      this.bulle(d.x, d.y - 26, --d.carapace ? 'Cling !' : 'Carapace cassée !', '#d8ecf5');
+      if (!d.carapace) d.play('nu');
+      return;
+    }
     this.score += 10; this.bulle(d.x, d.y - 22, '+10', '#b6ff5c'); this.fx.vert.explode(12, d.x, d.y);
     if (--d.pv <= 0) this.battre(d);
     else {
@@ -296,6 +362,10 @@ class Partie extends Phaser.Scene {
     g.ombre.setPosition(g.x + 14, g.y + 22);
   }
   feuTouche(f) { // le feu bloque Gaspar une seconde
+    if (f.givre) { // le souffle de glace ralentit Gaspar deux secondes
+      f.destroy(); this.ralenti = 2000; Son.jouer('gel');
+      this.fx.glace.explode(12, this.g.x, this.g.y); return this.bulle(this.g.x, this.g.y - 30, 'Brrr !', '#bfefff');
+    }
     if (this.bloque > 0) return;
     f.destroy(); this.bloque = 1000; Son.jouer('aie');
     this.fx.fumee.explode(12, this.g.x, this.g.y); this.bulle(this.g.x, this.g.y - 30, 'Aïe !', '#ffa040');
