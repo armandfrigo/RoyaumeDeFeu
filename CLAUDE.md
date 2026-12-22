@@ -1,0 +1,41 @@
+# Gaspard, gardien du guêpier — notes pour Claude
+
+## Le projet
+- Jeu 2D dans le navigateur, imaginé par un enfant de 10 ans (le « game designer ») avec son père. Il joue surtout à la souris sur PC, et aussi sur iPhone.
+- Univers inspiré des dragons, mais **tout est original** : ne reprendre ni noms, ni tribus, ni personnages, ni images de livres ou de jeux existants.
+- Textes du jeu **en français, avec des mots simples**. Répondre en français, brièvement.
+- Abonnement Claude limité : rester sobre (lire seulement les parties utiles des fichiers, pas de refonte non demandée, pas de sous-agents).
+- Toujours demander avant de commit ou de push, sauf si la personne vient de le demander.
+
+## Technique
+- HTML + JavaScript, **sans étape de build** ni npm. Phaser 3.80.1 chargé depuis jsDelivr dans `index.html`.
+- Publié par GitHub Pages depuis `main`, racine : https://armandfrigo.github.io/RoyaumeDeFeu/
+- Aucune image ni fichier audio : les dessins sont des SVG écrits en code, et le son est fait avec Web Audio.
+- Meilleur score dans `localStorage` (`gaspard-meilleur-score`), sans serveur.
+
+## Fichiers
+- `index.html` : page, balises mobile (plein écran iPhone via « Sur l'écran d'accueil »), charge `son.js` puis `game.js`.
+- `manifest.json` : appli web (paysage, plein écran).
+- `son.js` : objet `Son`, avec la musique par ambiance (`AMB` : Menu, Matin, Midi, Soir, Nuit, Silence), les bruitages (`Son.jouer('venin' | 'touche' | 'battu' | 'aie' | 'vie' | 'miel' | 'roi' | 'fin' | 'record')`) et la touche M pour couper le son. Il contient des astuces iPhone : déblocage au toucher, `navigator.audioSession`, et un WAV muet en boucle pour jouer malgré le bouton silencieux.
+- `game.js` :
+  - Constantes : hauteur logique `H` = 600. La largeur `W` s'adapte à l'écran (800 à 1300). `Z` = 2 : les textures sont dessinées 2× plus grandes, avec `setScale(1 / Z)` et une caméra zoomée ×Z. **Toute nouvelle image doit suivre cette règle**, et les textes passent par `texte()`.
+  - Dessins SVG : `gaspard(f)`, `dragon(couleurs, f)` (f = 0 ou 1 pour les battements d'ailes), `fond()`, `guepier()`, `buissons()`, et `dessins()`, qui liste toutes les textures (rocher, soleil, lune, viseur, miel, cœurs, etc.).
+  - Scènes : `Chargement` (convertit les SVG en textures et crée les animations), `Menu`, `Jeu`, `Fin`.
+  - Dans `Jeu` : `nouvellePhase()` (événements de chaque moment), `lumiere()` (couleur du ciel), `nouveauDragon(type)` et `update()` (déplacements, tirs, collisions, miel).
+
+## Règles actuelles
+- Gaspard (dragon guêpe jaune et noir) protège le guêpier au centre du désert. Il se dirige aux flèches, crache avec Espace, ou suit le doigt ou la souris (bouton appuyé), qui visent alors le dragon le plus proche.
+- 10 points par venin qui touche. Le guêpier a 3 vies (jamais plus) : un dragon qui entre enlève 1 vie, le Grand Dragon en enlève 2.
+- Le feu ennemi bloque Gaspard 1 s. Le miel doré (toutes les 18 à 30 s) rend une vie.
+- Une journée dure 80 s (`JOUR`, `PHASES`) :
+  - Matin : calme.
+  - Midi : tempête de sable (vent), dragons des sables en zigzag, et le feu est plus fréquent.
+  - Soir : arrivée du Grand Dragon (8 + 2×jour PV, 3 boules de feu, +50 points).
+  - Nuit : il fait sombre, avec des dragons de nuit semi-invisibles et plus rapides.
+- Chaque jour augmente l'agressivité (+25 %). Les dragons de feu ont 1 PV au début, jusqu'à 2 après 40 s et jusqu'à 3 après 90 s.
+- 3 rochers placés au hasard arrêtent Gaspard, le venin et le feu.
+
+## Tester
+- En local : ouvrir `index.html` dans un navigateur (Internet nécessaire pour Phaser).
+- Dans le cloud, jsDelivr peut être bloqué : `npm i phaser@3.80.1` dans un dossier à part, puis Playwright avec une route qui sert `node_modules/phaser/dist/phaser.min.js`. `window.game` est exposé : par exemple `game.scene.getScene('jeu').t = 60000` saute à la nuit.
+- Vérifier aussi une taille de téléphone en paysage (844×390, tactile).

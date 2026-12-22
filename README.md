@@ -29,10 +29,14 @@ Un jeu créé par un jeune fan de dragons. Gaspard, de la tribu des Ailes de gu�
 
 Double-clique sur `index.html` : le jeu s'ouvre dans le navigateur (il faut Internet, pour charger Phaser).
 
+## Pour continuer le jeu avec Claude
+
+Toutes les infos techniques et les règles sont dans [CLAUDE.md](CLAUDE.md).
+
 ## Sur iPhone ou iPad
 
 Tourne le téléphone en paysage : le jeu prend toute la largeur. Pour un vrai plein écran, ouvre le jeu dans Safari, puis **Partager > Sur l'écran d'accueil**, et lance-le depuis la nouvelle icône.
 
 ## En ligne
 
-Sur GitHub : Settings > Pages > « Deploy from a branch », branche `main`, dossier `/ (root)`.
+Le jeu est en ligne : https://armandfrigo.github.io/RoyaumeDeFeu/ (GitHub Pages, branche `main`, dossier racine).
