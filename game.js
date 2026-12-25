@@ -18,22 +18,22 @@ const svg = (w, h, corps) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w
 const rad = (id, stops, c = 0.4) => `<radialGradient id="${id}" cx="${c}" cy="${c}" r="${c < 0.5 ? 0.75 : 0.5}">` +
   stops.map((s, i) => { const [col, op = 1] = s.split(':'); return `<stop offset="${i / (stops.length - 1)}" stop-color="${col}" stop-opacity="${op}"/>`; }).join('') + '</radialGradient>';
 
-function gaspard(f) {
-  const ry = f ? 5 : 11, dy = f ? 9 : 14;
-  return svg(84, 60, `<defs>${rad('c', ['#fff8b0', '#ffd21f', '#d98e00'])}${rad('t', ['#fffbd0', '#ffd21f', '#c77d00'])}
-  <linearGradient id="a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#9fd3ff" stop-opacity=".45"/></linearGradient>
-  <clipPath id="k"><ellipse cx="36" cy="30" rx="24" ry="11"/></clipPath></defs>
-  <g fill="url(#a)" stroke="#6b8fb3" stroke-width="1">
-   <ellipse cx="26" cy="${30 - dy + 2}" rx="11" ry="${ry - 2}"/><ellipse cx="26" cy="${30 + dy - 2}" rx="11" ry="${ry - 2}"/>
-   <ellipse cx="38" cy="${30 - dy}" rx="16" ry="${ry}"/><ellipse cx="38" cy="${30 + dy}" rx="16" ry="${ry}"/></g>
-  <path d="M15 25 L1 30 L15 35Z" fill="#1a1a1a"/>
-  <ellipse cx="36" cy="30" rx="24" ry="11" fill="url(#c)" stroke="#6b4300"/>
-  <g clip-path="url(#k)" fill="#1a1a1a"><rect x="17" y="15" width="5" height="30"/><rect x="27" y="15" width="5" height="30"/><rect x="37" y="15" width="5" height="30"/><rect x="47" y="15" width="4" height="30"/></g>
-  <path d="M61 21 L55 12 L66 19Z M61 39 L55 48 L66 41Z" fill="#1a1a1a"/>
-  <circle cx="65" cy="30" r="11" fill="url(#t)" stroke="#6b4300"/>
-  <path d="M73 25 Q79 18 82 13 M73 35 Q79 42 82 47" stroke="#111" stroke-width="1.5" fill="none" stroke-linecap="round"/>
-  <circle cx="70" cy="24.5" r="3.6" fill="#111"/><circle cx="70" cy="35.5" r="3.6" fill="#111"/>
-  <circle cx="71" cy="23.5" r="1.3" fill="#fff"/><circle cx="71" cy="34.5" r="1.3" fill="#fff"/>`);
+function gaspard(f) { // dragon guêpe : rayé jaune et noir du bout de la queue jusqu'au cou
+  const corps = 'M4 36 Q12 25 22 30 Q30 22 42 24 Q52 24 58 29 L58 39 Q52 44 42 44 Q30 46 22 38 Q13 32 4 36Z';
+  const aile = `<path d="M31 29 L20 3 Q28 10 33 7 Q39 13 47 10 Q50 21 46 29Z" fill="url(#a)" stroke="#1a1a1a" stroke-width="1.4" stroke-linejoin="round"/><path d="M33 28 L33 7 M41 28 L47 10" stroke="#1a1a1a" stroke-width="1.1"/>`;
+  const rayures = [8, 15, 22, 30, 38, 46, 54].map((x, i) => `<path d="M${x} 16 Q${x + 5} 34 ${x} 52" stroke-width="${i < 2 ? 3 : 4}"/>`).join('');
+  return svg(84, 68, `<defs>${rad('c', ['#fff8b0', '#ffd21f', '#d98e00'])}${rad('t', ['#fffbd0', '#ffd21f', '#e0a000'])}
+  <linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb300"/><stop offset="1" stop-color="#ffe680"/></linearGradient>
+  <clipPath id="k"><path d="${corps}"/></clipPath></defs>
+  <g transform="translate(0 34) scale(1 ${f ? 0.55 : 1}) translate(0 -34)">${aile}<g transform="matrix(1 0 0 -1 0 68)">${aile}</g></g>
+  <path d="M8 30 L0 37 L10 40Z" fill="#1a1a1a" stroke="#1a1a1a" stroke-linejoin="round"/>
+  <path d="${corps}" fill="url(#c)"/><g clip-path="url(#k)" stroke="#1a1a1a" fill="none">${rayures}</g>
+  <path d="${corps}" fill="none" stroke="#6b4300" stroke-width="1.2"/>
+  <path d="M59 27 L49 19 L65 25Z M59 41 L49 49 L65 43Z" fill="#1a1a1a" stroke="#1a1a1a" stroke-width=".8" stroke-linejoin="round"/>
+  <path d="M56 34 Q56 24 65 24 Q71 25 75 28.5 Q82 29 82 34 Q82 39 75 39.5 Q71 43 65 44 Q56 44 56 34Z" fill="url(#t)" stroke="#6b4300" stroke-width="1.2"/>
+  <circle cx="67" cy="28.8" r="3.3" fill="#111"/><circle cx="67" cy="39.2" r="3.3" fill="#111"/>
+  <circle cx="68" cy="27.9" r="1.2" fill="#fff"/><circle cx="68" cy="38.3" r="1.2" fill="#fff"/>
+  <circle cx="78.5" cy="32" r="1" fill="#4a2a00"/><circle cx="78.5" cy="36" r="1" fill="#4a2a00"/>`);
 }
 
 function dragon([c1, c2, c3], f) {
