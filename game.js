@@ -25,9 +25,9 @@ const rad = (id, stops, c = 0.4) => `<radialGradient id="${id}" cx="${c}" cy="${
 const HEROS = {
   gaspard: { nom: 'Guêpe', tir: 'venin', fx: 'vert', corps: ['#fff8b0', '#ffd21f', '#d98e00'], tete: ['#fffbd0', '#ffd21f', '#e0a000'], ailes: ['#ffb300', '#ffe680'], bord: '#6b4300', noir: '#1a1a1a' },
   rouge: { nom: 'Rouge', tir: 'flamme', fx: 'feu', corps: ['#ff9a80', '#e0202a', '#8a0010'], tete: ['#ffb09a', '#e8303a', '#a00c1a'], ailes: ['#a00c1a', '#ff7a4a'], bord: '#4a0008', noir: '#3a0006' },
-  boue: { nom: 'Boue', tir: 'flamme', fx: 'feu', corps: ['#ffc48a', '#c8691f', '#6e3410'], tete: ['#ffd09c', '#d67a2c', '#86421a'], ailes: ['#7a3a12', '#f0944a'], bord: '#3a1a08', noir: '#4a2209' },
+  boue: { nom: 'Boue', tir: 'flamme', fx: 'feu', corps: ['#ffc48a', '#c8691f', '#6e3410'], tete: ['#ffd09c', '#d67a2c', '#86421a'], ailes: ['#7a3a12', '#f0944a'], bord: '#3a1a08', noir: '#4a2209', ignifuge: true }, // les flammes ne lui font rien
   glace: { nom: 'Glace', tir: 'glacon', fx: 'glace', corps: ['#ffffff', '#c4ecff', '#6fb8e8'], tete: ['#ffffff', '#d6f3ff', '#86c6ee'], ailes: ['#7cc4f2', '#f0fbff'], bord: '#2a6a9a', noir: '#3d8fc9', cornes: true },
-  ombre: { nom: 'Nuit', tir: 'flamme', fx: 'feu', corps: ['#8a4fc4', '#43206e', '#140820'], tete: ['#9a5fd4', '#54298a', '#1c0b30'], ailes: ['#1c0b30', '#8a3fd0'], bord: '#0c0414', noir: '#12061e', oeil: '#ffd21f' },
+  ombre: { nom: 'Nuit', tir: 'flamme', fx: 'feu', corps: ['#8a4fc4', '#43206e', '#140820'], tete: ['#9a5fd4', '#54298a', '#1c0b30'], ailes: ['#1c0b30', '#8a3fd0'], bord: '#0c0414', noir: '#12061e', oeil: '#ffd21f', ligne: true },
   // Sable : son feu ne va pas loin (portee), mais il tue d'un coup le dragon qu'il touche
   dune: { nom: 'Sable', tir: 'flamme', fx: 'feu', corps: ['#fff6a8', '#ffdc3a', '#e0a81a'], tete: ['#fffac8', '#ffe358', '#eab52a'], ailes: ['#f2bd22', '#fff0a0'], bord: '#8a6208', noir: '#d9a012', portee: 190, contact: true },
   // Feuille : crache des feuilles, et lui seul peut gagner le pouvoir « plante carnivore »
@@ -39,6 +39,21 @@ function eteint(s, v, dt) {
   if (!p) return false;
   v.loin = (v.loin || 32) + Math.hypot(v.vx, v.vy) * dt; v.setAlpha(Math.min(1, (p - v.loin) / 60 + 0.3));
   return v.loin > p;
+}
+// La ligne de tir de Nuit : elle montre où va le feu, jusqu'au premier dragon ou rocher (touche). Plus vive quand on tire
+function ligneTir(s, vx, vy, tire, touche) {
+  if (!s.visee) s.visee = s.add.graphics().setDepth(7.5);
+  s.visee.clear();
+  if (!HEROS[heros(s)].ligne) return;
+  const n = Math.hypot(vx, vy), ux = vx / n, uy = vy / n;
+  let d = 46, x, y, fin = false;
+  for (; d < 1400; d += 6) {
+    x = s.g.x + ux * d; y = s.g.y + uy * d;
+    if (x < 0 || x > W || y < 0 || y > H) break;
+    if ((fin = touche(x, y))) break;
+    if (d % 24 < 12) for (const [l, c, o] of [[7, 0x2a0a4a, 0.5], [3.5, 0xffd21f, 1]]) s.visee.lineStyle(l, c, o * (tire ? 0.95 : 0.45)).lineBetween(x, y, x + ux * 6, y + uy * 6);
+  }
+  if (fin) s.visee.lineStyle(4, 0xffd21f, tire ? 1 : 0.5).strokeCircle(x, y, 12);
 }
 const heros = s => s.registry.get('heros') || 'gaspard';
 
@@ -369,7 +384,7 @@ class Jeu extends Phaser.Scene {
     this.viseur = this.add.image(-50, -50, 'viseur').setScale(1 / Z).setDepth(11);
     // Les pouvoirs gagnés : une case par pouvoir, en bas
     this.majBarre = barrePouvoirs(this, n => n !== 'oxy');
-    this.anneau = this.add.graphics().setDepth(10.3);
+    this.anneau = this.add.graphics().setDepth(10.3); this.visee = null;
     this.input.on('pointerdown', (q, dessous) => { q.surBouton = dessous.length > 0; }); // un doigt sur un bouton ne fait pas voler Gaspard
     this.majHud();
   }
@@ -469,10 +484,11 @@ class Jeu extends Phaser.Scene {
     }
     // Cracher du venin (à la souris ou au doigt : vers le dragon le plus proche)
     this.recharge -= dt;
+    const d = this.dir.clone(), cible = tactile && this.dragonProche();
+    if (cible) d.set(cible.x - g.x, cible.y - g.y).normalize();
+    ligneTir(this, d.x * 0.55 + vent, d.y * 0.55, tir, (x, y) => rocher({ x, y }) || this.dragons.some(o => o.active && Math.hypot(o.x - x, o.y - y) < (o.r || 28)));
     if (tir && this.recharge <= 0) {
       this.recharge = 250;
-      const d = this.dir.clone(), cible = tactile && this.dragonProche();
-      if (cible) d.set(cible.x - g.x, cible.y - g.y).normalize();
       for (const da of this.triple > 0 ? [-0.22, 0, 0.22] : [0]) { // triple venin : 3 à la fois
         const a = d.angle() + da, v = this.add.image(g.x + Math.cos(a) * 32, g.y + Math.sin(a) * 32, HEROS[heros(this)].tir).setRotation(a).setScale(1 / Z).setDepth(9).setBlendMode(heros(this) === 'gaspard' ? 'ADD' : 'NORMAL');
         v.vx = Math.cos(a) * 0.55; v.vy = Math.sin(a) * 0.55; this.venins.push(v);
@@ -545,7 +561,9 @@ class Jeu extends Phaser.Scene {
       if (loin(f)) f.destroy();
       else if (rocher(f)) { this.fx.fumee.explode(5, f.x, f.y); f.destroy(); }
       else if (this.bloque <= 0 && Phaser.Math.Distance.Between(f.x, f.y, g.x, g.y) < 24) {
-        this.fx.fumee.explode(12, g.x, g.y); f.destroy(); this.bloque = 1000; Son.jouer('aie'); this.bulle(g.x, g.y - 30, 'Aïe !', '#ffa040');
+        this.fx.fumee.explode(12, g.x, g.y); f.destroy();
+        if (HEROS[heros(this)].ignifuge) { this.bulle(g.x, g.y - 30, 'Même pas mal !', '#ffd21f'); continue; }
+        this.bloque = 1000; Son.jouer('aie'); this.bulle(g.x, g.y - 30, 'Aïe !', '#ffa040');
       }
     }
     g.ombre.setPosition(g.x + 14, g.y + 22);
@@ -701,7 +719,7 @@ class Course extends Phaser.Scene {
     const deco = { lianes: [[0x6b8e23, 0xa8c66c], 'NORMAL', { min: -20, max: 40 }], foret: [[0x6b8e23, 0xa8c66c], 'NORMAL', { min: -20, max: 40 }], volcan: [[0xff6a00, 0xffc000], 'ADD', { min: -70, max: -10 }], mer: [[0xe0f6ff], 'NORMAL', { min: -60, max: -20 }] }[N.cle];
     this.add.particles(W + 10, 0, 'etincelle', { y: { min: 50, max: H }, speedX: { min: -520, max: -300 }, speedY: deco[2], lifespan: 3500,
       scale: { min: 0.3 / Z, max: 0.9 / Z }, alpha: 0.6, tint: deco[0], blendMode: deco[1], frequency: 70 }).setDepth(3);
-    this.lianes = this.add.graphics().setDepth(5);
+    this.lianes = this.add.graphics().setDepth(5); this.visee = null;
     this.g = this.add.sprite(140, CY, heros(this) + '0').setScale(1 / Z).setDepth(8).play(heros(this));
     this.touches = this.input.keyboard.createCursorKeys();
     const fx = (tint, add = true) => this.add.particles(0, 0, 'etincelle', { speed: { min: 40, max: 200 }, lifespan: { min: 300, max: 700 },
@@ -785,16 +803,17 @@ class Course extends Phaser.Scene {
     o.maj = (o, dt) => { o.x -= o.vit * dt; img.y = y + Math.sin(this.t * (lent ? 0.0025 : mer ? 0.004 : 0.002) + ph) * (lent ? 45 : mer ? 25 : 20); };
     if (!this.dragonDit) { this.dragonDit = true; this.annonce('Un dragon ! Crache !'); }
   }
-  cracher(vise, v0) { // droit devant ; à la souris ou au doigt, vers le dragon le plus proche devant Gaspard
+  viser(vise, v0) { // l'angle du tir : droit devant ; à la souris ou au doigt, vers le dragon le plus proche devant Gaspard (null : personne)
     const g = this.g;
-    let a = 0;
-    if (vise) {
-      const c = this.obs.filter(o => o.dragon && !o.mort && o.x > g.x + 20 && o.x < W).sort((p, q) => p.x - q.x)[0];
-      if (!c || Math.hypot(c.x - g.x, c.dragon.y - g.y) > (HEROS[heros(this)].portee || 9999) * 1.5) return;
-      let x = c.x; // on vise un peu en avant, là où le dragon va arriver
-      for (let i = 0; i < 4; i++) x = c.x - (v0 + c.vit) * Math.hypot(x - g.x, c.dragon.y - g.y) / 0.6;
-      a = Math.atan2(c.dragon.y - g.y, x - g.x);
-    }
+    if (!vise) return 0;
+    const c = this.obs.filter(o => o.dragon && !o.mort && o.x > g.x + 20 && o.x < W).sort((p, q) => p.x - q.x)[0];
+    if (!c || Math.hypot(c.x - g.x, c.dragon.y - g.y) > (HEROS[heros(this)].portee || 9999) * 1.5) return null;
+    let x = c.x; // on vise un peu en avant, là où le dragon va arriver
+    for (let i = 0; i < 4; i++) x = c.x - (v0 + c.vit) * Math.hypot(x - g.x, c.dragon.y - g.y) / 0.6;
+    return Math.atan2(c.dragon.y - g.y, x - g.x);
+  }
+  cracher(a) {
+    const g = this.g;
     this.recharge = 300;
     const v = this.add.image(g.x + Math.cos(a) * 32, g.y + Math.sin(a) * 32, HEROS[heros(this)].tir).setRotation(a).setScale(1 / Z).setDepth(9);
     v.vx = Math.cos(a) * 0.6; v.vy = Math.sin(a) * 0.6; this.venins.push(v);
@@ -904,7 +923,9 @@ class Course extends Phaser.Scene {
       this.prochainDragon = 11000 + Math.random() * 4000; this.dragon(W + 50, Phaser.Math.Between(150, H - 200));
     }
     this.recharge -= dt;
-    if (this.recharge <= 0 && (k.space.isDown || doigt)) this.cracher(doigt, v);
+    const angle = this.viser(doigt, v), tire = angle !== null && (k.space.isDown || doigt);
+    ligneTir(this, Math.cos(angle || 0), Math.sin(angle || 0), tire, (x, y) => this.obs.some(o => o.dragon && !o.mort && Math.hypot(o.x - x, o.dragon.y - y) < 32));
+    if (this.recharge <= 0 && tire) this.cracher(angle);
     for (const b of this.venins) {
       b.x += b.vx * dt; b.y += b.vy * dt;
       const o = this.obs.find(o => o.dragon && !o.mort && Math.hypot(o.x - b.x, o.dragon.y - b.y) < 32);
