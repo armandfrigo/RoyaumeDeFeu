@@ -15,8 +15,11 @@
 - Les deux versions partagent le même meilleur score (même clé `localStorage`).
 
 ## Ancien jeu (racine) : l'aventure en 4 niveaux (22/12)
-- `NIVEAUX` dans `game.js` : 1 guêpier (scène `Jeu`, finir une journée de 80 s), 2 forêt (arbres + feuillage du haut, puis lianes), 3 volcan (lave, pierres), 4 mer (scène `Course` pour les niveaux 2 à 4, 5 vies, l'air baisse, il faut remonter à la surface, bulles d'air, cœurs et pouvoirs en bas). Après la mer, retour au guêpier, au tour suivant (plus dur). `aller(s, n, score, tour)` affiche l'écran `Niveau` puis lance le niveau.
+- `NIVEAUX` dans `game.js` : 1 guêpier (scène `Jeu`, finir une journée de 80 s), 2 forêt (arbres + feuillage du haut, puis lianes), 3 volcan (lave, pierres), 4 mer (scène `Course` pour les niveaux 2 à 4, l'air baisse, il faut remonter à la surface, bulles d'air, cœurs et pouvoirs en bas). Après la mer, retour au guêpier, au tour suivant (plus dur). `aller(s, n, score, tour)` affiche l'écran `Niveau` puis lance le niveau.
 - Dans `Course`, Gaspard reste collé au doigt ou à la souris (3 px/ms au plus) ; aux flèches il va moins vite. Dans la forêt, toujours laisser un passage entre le bout des lianes et les arbres.
+- Dans `Course`, quelques dragons seulement (un toutes les 11 à 15 s, sauf dans la mer, où des dragons bleus plus nombreux remplacent les poissons ; 1 venin, +10, ils ne tirent pas) : c'est voulu, ces niveaux sont déjà difficiles. Gaspard y crache avec Espace, ou tout seul vers le dragon quand le doigt ou la souris est appuyé.
+- Dragon au choix dans le menu (`HEROS`, gardé dans `registry.get('heros')`) : guêpe (venin), rouge (feu), boue (brun, feu). Même force pour tous. « Changer de dragon » dans la pause ramène au menu.
+- Vies : un cœur et un nombre en haut. On arrive au guêpier avec +3 vies et dans chaque autre niveau avec +5 (`VIES`) ; celles qui restent sont gardées, sans maximum, et le miel donne toujours +1.
 - Pouvoirs gardés d'un niveau à l'autre dans `registry.get('sac')`, avec une case par pouvoir en bas (`barrePouvoirs`, touches 1 à 5) : gel, triple venin, dard royal, bombe (dragons devant Gaspard), oxygène ×2 (mer). Les bulles sont rares (25 à 40 s).
 - Récompenses (`serie`) : 250 points sans perdre de vie donnent une bombe, et 1000 points donnent le super venin (2 PV par coup, jusqu'à la prochaine vie perdue).
 - Le pouvoir d'invisibilité a été refusé : ne pas le remettre.
@@ -33,13 +36,13 @@
 - `son.js` : objet `Son`, avec la musique par ambiance (`AMB` : Menu, Matin, Midi, Soir, Nuit, Silence), les bruitages (`Son.jouer('venin' | 'touche' | 'battu' | 'aie' | 'vie' | 'miel' | 'roi' | 'fin' | 'record')`) et la touche M pour couper le son. Il contient des astuces iPhone : déblocage au toucher, `navigator.audioSession`, et un WAV muet en boucle pour jouer malgré le bouton silencieux.
 - `game.js` :
   - Constantes : hauteur logique `H` = 600. La largeur `W` s'adapte à l'écran (800 à 1300). `Z` = 2 : les textures sont dessinées 2× plus grandes, avec `setScale(1 / Z)` et une caméra zoomée ×Z. **Toute nouvelle image doit suivre cette règle**, et les textes passent par `texte()`.
-  - Dessins SVG : `gaspard(f)`, `dragon(couleurs, f)` (f = 0 ou 1 pour les battements d'ailes), `fond()`, `guepier()`, `buissons()`, et `dessins()`, qui liste toutes les textures (rocher, soleil, lune, viseur, miel, cœurs, etc.).
+  - Dessins SVG : `gaspard(f, h)` (h = dragon choisi), `dragon(couleurs, f)` (f = 0 ou 1 pour les battements d'ailes), `fond()`, `guepier()`, `buissons()`, et `dessins()`, qui liste toutes les textures (rocher, soleil, lune, viseur, miel, cœurs, etc.).
   - Scènes : `Chargement` (convertit les SVG en textures et crée les animations), `Menu`, `Jeu`, `Fin`.
   - Dans `Jeu` : `nouvellePhase()` (événements de chaque moment), `lumiere()` (couleur du ciel), `nouveauDragon(type)` et `update()` (déplacements, tirs, collisions, miel).
 
 ## Règles actuelles
 - Gaspard (dragon guêpe jaune et noir) protège le guêpier au centre du désert. Il se dirige aux flèches, crache avec Espace, ou suit le doigt ou la souris (bouton appuyé), qui visent alors le dragon le plus proche.
-- 10 points par venin qui touche. Le guêpier a 3 vies (jamais plus) : un dragon qui entre enlève 1 vie, le Grand Dragon en enlève 2.
+- 10 points par venin qui touche. Le guêpier commence avec 3 vies (sans maximum) : un dragon qui entre enlève 1 vie, le Grand Dragon en enlève 2.
 - Le feu ennemi bloque Gaspard 1 s. Le miel doré (toutes les 18 à 30 s) rend une vie.
 - Une journée dure 80 s (`JOUR`, `PHASES`) :
   - Matin : calme.

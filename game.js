@@ -18,19 +18,28 @@ const svg = (w, h, corps) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w
 const rad = (id, stops, c = 0.4) => `<radialGradient id="${id}" cx="${c}" cy="${c}" r="${c < 0.5 ? 0.75 : 0.5}">` +
   stops.map((s, i) => { const [col, op = 1] = s.split(':'); return `<stop offset="${i / (stops.length - 1)}" stop-color="${col}" stop-opacity="${op}"/>`; }).join('') + '</radialGradient>';
 
-function gaspard(f) { // dragon guêpe : rayé jaune et noir du bout de la queue jusqu'au cou
+// Les dragons qu'on peut choisir : même force, seuls les couleurs et le crachat (tir) changent
+const HEROS = {
+  gaspard: { nom: 'Guêpe', tir: 'venin', fx: 'vert', corps: ['#fff8b0', '#ffd21f', '#d98e00'], tete: ['#fffbd0', '#ffd21f', '#e0a000'], ailes: ['#ffb300', '#ffe680'], bord: '#6b4300', noir: '#1a1a1a' },
+  rouge: { nom: 'Rouge', tir: 'flamme', fx: 'feu', corps: ['#ff9a80', '#e0202a', '#8a0010'], tete: ['#ffb09a', '#e8303a', '#a00c1a'], ailes: ['#a00c1a', '#ff7a4a'], bord: '#4a0008', noir: '#3a0006' },
+  boue: { nom: 'Boue', tir: 'flamme', fx: 'feu', corps: ['#c9a27a', '#7d5636', '#46301c'], tete: ['#d4b08a', '#8a6240', '#5a3e26'], ailes: ['#4e3520', '#a8805a'], bord: '#2a1a0c', noir: '#2e1d10' }
+};
+const heros = s => s.registry.get('heros') || 'gaspard';
+
+function gaspard(f, h = 'gaspard') { // la guêpe est rayée du bout de la queue jusqu'au cou, les autres ont des écailles sur le dos
+  const C = HEROS[h];
   const corps = 'M4 36 Q12 25 22 30 Q30 22 42 24 Q52 24 58 29 L58 39 Q52 44 42 44 Q30 46 22 38 Q13 32 4 36Z';
-  const aile = `<path d="M31 29 L20 3 Q28 10 33 7 Q39 13 47 10 Q50 21 46 29Z" fill="url(#a)" stroke="#1a1a1a" stroke-width="1.4" stroke-linejoin="round"/><path d="M33 28 L33 7 M41 28 L47 10" stroke="#1a1a1a" stroke-width="1.1"/>`;
-  const rayures = [8, 15, 22, 30, 38, 46, 54].map((x, i) => `<path d="M${x} 16 Q${x + 5} 34 ${x} 52" stroke-width="${i < 2 ? 3 : 4}"/>`).join('');
-  return svg(84, 68, `<defs>${rad('c', ['#fff8b0', '#ffd21f', '#d98e00'])}${rad('t', ['#fffbd0', '#ffd21f', '#e0a000'])}
-  <linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb300"/><stop offset="1" stop-color="#ffe680"/></linearGradient>
+  const aile = `<path d="M31 29 L20 3 Q28 10 33 7 Q39 13 47 10 Q50 21 46 29Z" fill="url(#a)" stroke="${C.noir}" stroke-width="1.4" stroke-linejoin="round"/><path d="M33 28 L33 7 M41 28 L47 10" stroke="${C.noir}" stroke-width="1.1"/>`;
+  const rayures = h !== 'gaspard' ? `<path d="${[14, 21, 28, 35, 42, 49].map(x => `M${x} 30.5 L${x + 6} 34 L${x} 37.5Z`).join(' ')}" fill="${C.noir}" stroke="none"/>` : [8, 15, 22, 30, 38, 46, 54].map((x, i) => `<path d="M${x} 16 Q${x + 5} 34 ${x} 52" stroke-width="${i < 2 ? 3 : 4}"/>`).join('');
+  return svg(84, 68, `<defs>${rad('c', C.corps)}${rad('t', C.tete)}
+  <linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.ailes[0]}"/><stop offset="1" stop-color="${C.ailes[1]}"/></linearGradient>
   <clipPath id="k"><path d="${corps}"/></clipPath></defs>
   <g transform="translate(0 34) scale(1 ${f ? 0.55 : 1}) translate(0 -34)">${aile}<g transform="matrix(1 0 0 -1 0 68)">${aile}</g></g>
-  <path d="M8 30 L0 37 L10 40Z" fill="#1a1a1a" stroke="#1a1a1a" stroke-linejoin="round"/>
-  <path d="${corps}" fill="url(#c)"/><g clip-path="url(#k)" stroke="#1a1a1a" fill="none">${rayures}</g>
-  <path d="${corps}" fill="none" stroke="#6b4300" stroke-width="1.2"/>
-  <path d="M59 27 L49 19 L65 25Z M59 41 L49 49 L65 43Z" fill="#1a1a1a" stroke="#1a1a1a" stroke-width=".8" stroke-linejoin="round"/>
-  <path d="M56 34 Q56 24 65 24 Q71 25 75 28.5 Q82 29 82 34 Q82 39 75 39.5 Q71 43 65 44 Q56 44 56 34Z" fill="url(#t)" stroke="#6b4300" stroke-width="1.2"/>
+  <path d="M8 30 L0 37 L10 40Z" fill="${C.noir}" stroke="${C.noir}" stroke-linejoin="round"/>
+  <path d="${corps}" fill="url(#c)"/><g clip-path="url(#k)" stroke="${C.noir}" fill="none">${rayures}</g>
+  <path d="${corps}" fill="none" stroke="${C.bord}" stroke-width="1.2"/>
+  <path d="M59 27 L49 19 L65 25Z M59 41 L49 49 L65 43Z" fill="${C.noir}" stroke="${C.noir}" stroke-width=".8" stroke-linejoin="round"/>
+  <path d="M56 34 Q56 24 65 24 Q71 25 75 28.5 Q82 29 82 34 Q82 39 75 39.5 Q71 43 65 44 Q56 44 56 34Z" fill="url(#t)" stroke="${C.bord}" stroke-width="1.2"/>
   <circle cx="67" cy="28.8" r="3.3" fill="#111"/><circle cx="67" cy="39.2" r="3.3" fill="#111"/>
   <circle cx="68" cy="27.9" r="1.2" fill="#fff"/><circle cx="68" cy="38.3" r="1.2" fill="#fff"/>
   <circle cx="78.5" cy="32" r="1" fill="#4a2a00"/><circle cx="78.5" cy="36" r="1" fill="#4a2a00"/>`);
@@ -87,12 +96,13 @@ function buissons() {
 }
 
 // Autres dragons : des sables (zigzag), de nuit (presque invisibles), et le Grand Dragon du soir
-const AUTRES = { sable: ['#fff0c0', '#c9a25a', '#6b4e1e'], nuit: ['#9aa6ff', '#232a7a', '#05071f'], roi: ['#ffd75e', '#8b0000', '#2a0000'] };
+const AUTRES = { bleu: ['#d6f6ff', '#2f9dff', '#0b2f8a'], sable: ['#fff0c0', '#c9a25a', '#6b4e1e'], nuit: ['#9aa6ff', '#232a7a', '#05071f'], roi: ['#ffd75e', '#8b0000', '#2a0000'] };
 
 function dessins() {
   const couleurs = [['#ffc061', '#e8590c', '#7a2800'], ['#ff7b7b', '#c1121f', '#5c0000'], ['#d49bff', '#6a1b9a', '#2d0045']];
   const d = {
-    fond: fond(), guepier: guepier(), buissons: buissons(), gaspard0: gaspard(0), gaspard1: gaspard(1),
+    fond: fond(), guepier: guepier(), buissons: buissons(), 
+    flamme: svg(40, 24, `<defs>${rad('f', ['#fff6c0', '#ffb000', '#ff3000'])}</defs><path d="M1 12 Q10 9 8 4 Q17 6 22 2 A10 10 0 0 1 22 22 Q17 18 8 20 Q10 15 1 12Z" fill="url(#f)" stroke="#8a0010" stroke-width="1.5" stroke-linejoin="round"/>`),
     venin: svg(22, 22, `<defs>${rad('v', ['#f4ffd0', '#9dff2e', '#3fbf00:0'], 0.5)}</defs><circle cx="11" cy="11" r="11" fill="url(#v)"/>`),
     feu: svg(28, 28, `<defs>${rad('f', ['#fffbe0', '#ffd000', '#ff5a00', '#ff2000:0'], 0.5)}</defs><circle cx="14" cy="14" r="14" fill="url(#f)"/>`),
     etincelle: svg(16, 16, `<defs>${rad('e', ['#fff', '#fff:0'], 0.5)}</defs><circle cx="8" cy="8" r="8" fill="url(#e)"/>`),
@@ -101,9 +111,9 @@ function dessins() {
     miel: svg(34, 44, `<defs>${rad('m', ['#fff3b0', '#ffc21a', '#b86b00'], 0.35)}${rad('g', ['#ffe680:.8', '#ffe680:0'], 0.5)}</defs>
       <circle cx="17" cy="26" r="17" fill="url(#g)"/><path d="M17 3 Q7 18 7 27 A10 10 0 0 0 27 27 Q27 18 17 3Z" fill="url(#m)" stroke="#8a5000"/>
       <ellipse cx="13" cy="25" rx="2.5" ry="5" fill="#fff" opacity=".7"/>`),
-    coeur: svg(28, 26, `<defs>${rad('h', ['#ff9a9a', '#e01e37', '#8a0012'])}</defs><path d="M14 24 C-6 10 4 -4 14 6 C24 -4 34 10 14 24Z" fill="url(#h)" stroke="#5a0010" stroke-width="1.5"/>`),
-    coeurvide: svg(28, 26, `<path d="M14 24 C-6 10 4 -4 14 6 C24 -4 34 10 14 24Z" fill="#000" fill-opacity=".25" stroke="#fff" stroke-opacity=".7" stroke-width="1.5"/>`)
+    coeur: svg(28, 26, `<defs>${rad('h', ['#ff9a9a', '#e01e37', '#8a0012'])}</defs><path d="M14 24 C-6 10 4 -4 14 6 C24 -4 34 10 14 24Z" fill="url(#h)" stroke="#5a0010" stroke-width="1.5"/>`)
   };
+  for (const h of Object.keys(HEROS)) { d[h + '0'] = gaspard(0, h); d[h + '1'] = gaspard(1, h); }
   couleurs.forEach((c, i) => { d['dragon' + (i + 1) + '_0'] = dragon(c, 0); d['dragon' + (i + 1) + '_1'] = dragon(c, 1); });
   for (const [k, c] of Object.entries(AUTRES)) { d[k + '_0'] = dragon(c, 0); d[k + '_1'] = dragon(c, 1); }
   d.rocher = svg(80, 70, `<defs>${rad('r', ['#e0c49a', '#a8784a', '#5e3f22'])}</defs><ellipse cx="44" cy="44" rx="36" ry="22" fill="#000" opacity=".2"/>
@@ -128,8 +138,6 @@ function dessins() {
     <path d="M112 30 Q104 80 120 120 Q110 160 128 200 M150 32 Q160 70 148 110" stroke="#ff5a00" stroke-width="7" fill="none" stroke-linecap="round" opacity=".85"/><ellipse cx="130" cy="30" rx="30" ry="7" fill="#ffb000"/>`);
   d.meduse = svg(50, 64, `<defs>${rad('m', ['#ffe0f4', '#ff7ac8', '#a0207a'])}</defs><g stroke="#ff9ad8" stroke-width="2.5" fill="none" stroke-linecap="round"><path d="M12 28 Q8 42 14 60 M20 28 Q24 44 18 62 M30 28 Q26 44 32 62 M38 28 Q42 42 36 60"/></g>
     <path d="M4 30 Q25 -8 46 30 Q25 24 4 30Z" fill="url(#m)" stroke="#a0207a" stroke-width="1.5" opacity=".9"/><circle cx="18" cy="18" r="3" fill="#fff" opacity=".8"/>`);
-  d.poisson = svg(64, 40, `<defs>${rad('p', ['#ffe08a', '#ff7a1a', '#8a2a00'])}</defs><path d="M50 20 L63 8 L60 20 L63 32Z" fill="#c43a00"/><path d="M20 7 L24 0 L28 7 M32 6 L36 -1 L40 7 M24 33 L28 40 L32 33" stroke="#5a1a00" stroke-width="2" fill="#ffb060"/>
-    <ellipse cx="30" cy="20" rx="24" ry="13" fill="url(#p)" stroke="#5a1a00" stroke-width="1.5"/><circle cx="14" cy="16" r="4" fill="#fff"/><circle cx="13" cy="16" r="2.2"/><path d="M6 24 L12 23" stroke="#5a1a00" stroke-width="2"/>`);
   d.algue = svg(40, 160, `<path d="M20 160 Q4 130 18 100 Q32 70 16 40 Q8 20 20 0 Q36 24 28 46 Q20 72 32 100 Q40 130 26 160Z" fill="#3fa84a" stroke="#1a5a22" stroke-width="2"/>`);
   d.bulleair = svg(34, 34, `<circle cx="17" cy="17" r="14" fill="#bff3ff" fill-opacity=".35" stroke="#fff" stroke-width="2.5"/><circle cx="12" cy="12" r="4" fill="#fff" opacity=".85"/>`);
   d.viseur = svg(40, 40, `<g fill="none" stroke-linecap="round"><circle cx="20" cy="20" r="13" stroke="#000" stroke-width="6"/><circle cx="20" cy="20" r="13" stroke="#b6ff5c" stroke-width="3"/>
@@ -157,7 +165,7 @@ class Chargement extends Phaser.Scene {
       img.onload = () => {
         this.textures.addImage(cle, img);
         if (--reste) return;
-        this.anims.create({ key: 'gaspard', frames: [{ key: 'gaspard0' }, { key: 'gaspard1' }], frameRate: 14, repeat: -1 });
+        for (const h of Object.keys(HEROS)) this.anims.create({ key: h, frames: [{ key: h + '0' }, { key: h + '1' }], frameRate: 14, repeat: -1 });
         for (const k of Object.keys(AUTRES)) this.anims.create({ key: k, frames: [{ key: k + '_0' }, { key: k + '_1' }], frameRate: k === 'roi' ? 4 : 9, repeat: -1 });
         for (const i of [1, 2, 3]) this.anims.create({ key: 'dragon' + i, frames: [{ key: `dragon${i}_0` }, { key: `dragon${i}_1` }], frameRate: 7, repeat: -1 });
         this.scene.start('menu');
@@ -174,7 +182,7 @@ class Menu extends Phaser.Scene {
     const ny = 245;
     this.add.image(CX, ny, 'guepier').setScale(1 / Z).setDepth(2);
     this.add.image(CX, ny, 'buissons').setScale(1 / Z).setDepth(3);
-    const g = this.add.sprite(0, 0, 'gaspard0').setScale(1.5 / Z).setDepth(8).play('gaspard');
+    const g = this.add.sprite(0, 0, heros(this) + '0').setScale(1.5 / Z).setDepth(8).play(heros(this));
     const o = this.add.image(0, 0, 'ombre').setScale(1.4 / Z).setDepth(4);
     this.tweens.addCounter({ from: 0, to: Math.PI * 2, duration: 6000, repeat: -1, onUpdate: t => {
       const a = t.getValue();
@@ -186,7 +194,7 @@ class Menu extends Phaser.Scene {
     pan.fillStyle(0x2a1400, 0.55); pan.fillRoundedRect(CX - 305, 350, 610, 195, 18);
     texte(this, CX, 448, [
       'Protège le guêpier des dragons de feu !',
-      'Flèches : voler       Espace : cracher du venin',
+      'Flèches : voler       Espace : cracher',
       'Sur tablette : pose ton doigt pour voler et cracher',
       'Miel doré : +1 vie    Bulle magique : un pouvoir (cases en bas, touches 1 à 5)',
       'Attention : le soir et la nuit, les dragons sont plus forts !',
@@ -203,6 +211,18 @@ class Menu extends Phaser.Scene {
       this.add.rectangle(x, 566, 140, 50, i ? 0x1c5a7a : 0x1c7a3a, 0.95).setStrokeStyle(3, 0xffe27a).setDepth(10).setInteractive({ useHandCursor: true }).on('pointerdown', () => start(i));
       texte(this, x, 566, `${i + 1}. ${N.court}`, 20).setDepth(11);
     });
+    // Choisir son dragon (toucher une case, ou flèches haut et bas)
+    texte(this, W - 75, 102, 'Ton dragon', 20, '#fff3b0');
+    const noms = Object.keys(HEROS), cases = noms.map((h, i) => {
+      const y = 152 + i * 78;
+      this.add.sprite(W - 75, y - 10, h + '0').setScale(0.9 / Z).setDepth(11).play(h);
+      texte(this, W - 75, y + 24, HEROS[h].nom, 16).setDepth(12);
+      return this.add.rectangle(W - 75, y, 116, 72, 0x2a1400, 0.6).setDepth(10).setInteractive({ useHandCursor: true }).on('pointerdown', () => choisir(h));
+    });
+    const choisir = h => { this.registry.set('heros', h); g.play(h); cases.forEach((c, i) => c.setStrokeStyle(noms[i] === h ? 5 : 2, noms[i] === h ? 0xffd21f : 0x8a6a40)); };
+    const voisin = d => choisir(noms[(noms.indexOf(heros(this)) + d + noms.length) % noms.length]);
+    choisir(heros(this));
+    this.input.keyboard.on('keydown-UP', () => voisin(-1)); this.input.keyboard.on('keydown-DOWN', () => voisin(1));
     this.input.keyboard.once('keydown-SPACE', () => start(0));
     ['ONE', 'TWO', 'THREE', 'FOUR'].forEach((k, i) => this.input.keyboard.once('keydown-' + k, () => start(i)));
   }
@@ -267,10 +287,10 @@ class Jeu extends Phaser.Scene {
       this.add.image(x, y, 'rocher').setScale(1 / Z).setDepth(3);
       this.rochers.push({ x, y, r: 30 });
     }
-    this.g = this.volant(CX, CY - 110, 'gaspard', 8);
+    this.g = this.volant(CX, CY - 110, heros(this), 8);
     this.dir = new Phaser.Math.Vector2(1, 0);
     this.dragons = []; this.venins = []; this.feux = []; this.miels = [];
-    Object.assign(this, { score: data.score || 0, vies: 3, t: (this.tour - 1) * JOUR * 1000, bloque: 0, recharge: 0, prochainDragon: 1000, prochainMiel: 20000, phase: '', tempete: 0, roiDans: -1, objets: [], prochainObjet: 9000, gel: 0, triple: 0 });
+    Object.assign(this, { score: data.score || 0, vies: 3 + (data.vies || 0), t: (this.tour - 1) * JOUR * 1000, bloque: 0, recharge: 0, prochainDragon: 1000, prochainMiel: 20000, phase: '', tempete: 0, roiDans: -1, objets: [], prochainObjet: 9000, gel: 0, triple: 0 });
     this.touches = this.input.keyboard.createCursorKeys();
     // Lumière du jour et de la nuit
     this.ciel = this.add.rectangle(CX, CY, W, H, 0xffffff, 0).setDepth(8.5);
@@ -286,16 +306,16 @@ class Jeu extends Phaser.Scene {
     }).setDepth(9);
     // Tableau de bord
     const hud = this.add.graphics().setDepth(9);
-    hud.fillStyle(0x2a1400, 0.5); hud.fillRoundedRect(10, 10, 190, 40, 12); hud.fillRoundedRect(W - 150, 10, 140, 40, 12); hud.fillRoundedRect(CX - 110, 10, 220, 40, 12);
+    hud.fillStyle(0x2a1400, 0.5); hud.fillRoundedRect(10, 10, 190, 40, 12); hud.fillRoundedRect(W - 130, 10, 120, 40, 12); hud.fillRoundedRect(CX - 110, 10, 220, 40, 12);
     this.txtScore = texte(this, 24, 30, '', 24).setOrigin(0, 0.5);
     this.icone = this.add.image(CX - 88, 30, 'soleil').setScale(1 / Z).setDepth(10);
     this.txtPhase = texte(this, CX + 12, 30, '', 22);
-    this.coeurs = [0, 1, 2].map(i => this.add.image(W - 124 + i * 44, 30, 'coeur').setScale(1 / Z).setDepth(10));
+    this.add.image(W - 104, 30, 'coeur').setScale(1 / Z).setDepth(10); this.txtVies = texte(this, W - 78, 30, '', 26).setOrigin(0, 0.5); // un cœur et le nombre de vies
     this.btnSon = texte(this, W - 12, H - 12, '', 16).setOrigin(1, 1).setInteractive({ useHandCursor: true }).on('pointerdown', () => Son.basculer());
     // Bouton pause, en haut (ou touche P / Échap)
-    this.add.circle(W - 182, 30, 20, 0x2a1400, 0.6).setStrokeStyle(3, 0xffffff, 0.8).setDepth(10).setInteractive({ useHandCursor: true })
+    this.add.circle(W - 162, 30, 20, 0x2a1400, 0.6).setStrokeStyle(3, 0xffffff, 0.8).setDepth(10).setInteractive({ useHandCursor: true })
       .on('pointerdown', (q, x, y, e) => { e.stopPropagation(); this.mettrePause(); });
-    texte(this, W - 182, 30, 'II', 20);
+    texte(this, W - 162, 30, 'II', 20);
     this.input.keyboard.on('keydown-P', () => this.mettrePause());
     this.input.keyboard.on('keydown-ESC', () => this.mettrePause());
     this.viseur = this.add.image(-50, -50, 'viseur').setScale(1 / Z).setDepth(11);
@@ -310,14 +330,14 @@ class Jeu extends Phaser.Scene {
     this.scene.pause(); this.scene.launch('pause', { de: 'jeu' });
   }
   volant(x, y, anim, prof, taille = 1) {
-    const o = this.add.sprite(x, y, anim + (anim === 'gaspard' ? '0' : '_0')).setScale(taille / Z).setDepth(prof).play(anim);
+    const o = this.add.sprite(x, y, anim + (HEROS[anim] ? '0' : '_0')).setScale(taille / Z).setDepth(prof).play(anim);
     o.ombre = this.add.image(x, y, 'ombre').setScale(taille / Z).setDepth(4);
     return o;
   }
   tuer(o) { if (o.ombre) o.ombre.destroy(); o.destroy(); }
   majHud() {
     this.txtScore.setText('Points : ' + this.score);
-    this.coeurs.forEach((c, i) => c.setTexture(i < this.vies ? 'coeur' : 'coeurvide'));
+    this.txtVies.setText(Math.max(0, this.vies));
   }
   bulle(x, y, txt, couleur) {
     const t = texte(this, x, y, txt, 22, couleur);
@@ -367,7 +387,7 @@ class Jeu extends Phaser.Scene {
     const sec = this.t / 1000, g = this.g, k = this.touches, p = this.input.activePointer, tj = sec % JOUR;
     const loin = o => o.x < -20 || o.x > W + 20 || o.y < -20 || o.y > H + 20;
     const rocher = o => this.rochers.find(r => Math.hypot(r.x - o.x, r.y - o.y) < r.r);
-    if (this.t >= this.finT) return aller(this, 1, this.score, this.tour); // journée finie : niveau suivant
+    if (this.t >= this.finT) return aller(this, 1, this.score, this.tour, this.vies); // journée finie : niveau suivant
     this.jour = Math.floor(sec / JOUR) + 1;
     const phase = PHASES.filter(ph => ph[1] <= tj).pop()[0];
     if (phase !== this.phase) this.nouvellePhase(phase);
@@ -405,7 +425,7 @@ class Jeu extends Phaser.Scene {
       const d = this.dir.clone(), cible = tactile && this.dragonProche();
       if (cible) d.set(cible.x - g.x, cible.y - g.y).normalize();
       for (const da of this.triple > 0 ? [-0.22, 0, 0.22] : [0]) { // triple venin : 3 à la fois
-        const a = d.angle() + da, v = this.add.image(g.x + Math.cos(a) * 32, g.y + Math.sin(a) * 32, 'venin').setScale(1 / Z).setDepth(9).setBlendMode('ADD');
+        const a = d.angle() + da, v = this.add.image(g.x + Math.cos(a) * 32, g.y + Math.sin(a) * 32, HEROS[heros(this)].tir).setRotation(a).setScale(1 / Z).setDepth(9).setBlendMode(heros(this) === 'gaspard' ? 'ADD' : 'NORMAL');
         v.vx = Math.cos(a) * 0.55; v.vy = Math.sin(a) * 0.55; this.venins.push(v);
         if (this.registry.get('super')) v.setTint(0xffd21f).setScale(1.4 / Z);
       }
@@ -450,11 +470,11 @@ class Jeu extends Phaser.Scene {
     for (const v of this.venins) {
       v.x += (v.vx + vent) * dt; v.y += v.vy * dt;
       if (loin(v)) { v.destroy(); continue; }
-      if (rocher(v)) { this.fx.vert.explode(5, v.x, v.y); v.destroy(); continue; }
+      if (rocher(v)) { this.fx[HEROS[heros(this)].fx].explode(5, v.x, v.y); v.destroy(); continue; }
       const dr = this.dragons.find(d => d.active && Phaser.Math.Distance.Between(d.x, d.y, v.x, v.y) < (d.r || 28));
       if (!dr) continue;
       v.destroy(); this.score += 10; serie(this, 10); this.bulle(dr.x, dr.y - 22, '+10', '#b6ff5c');
-      this.fx.vert.explode(12, dr.x, dr.y); Son.jouer(dr.pv > 1 ? 'touche' : 'battu');
+      this.fx[HEROS[heros(this)].fx].explode(12, dr.x, dr.y); Son.jouer(dr.pv > 1 ? 'touche' : 'battu');
       dr.pv -= this.registry.get('super') ? 2 : 1;
       if (dr.pv <= 0) {
         this.fx.feu.explode(dr.roi ? 80 : 25, dr.x, dr.y); this.fx.fumee.explode(10, dr.x, dr.y); this.tuer(dr);
@@ -488,8 +508,7 @@ class Jeu extends Phaser.Scene {
       if (m.vie <= 0) m.destroy();
       else if (m.alpha > 0.8 && Phaser.Math.Distance.Between(m.x, m.y, g.x, g.y) < 32) {
         this.fx.or.explode(30, m.x, m.y); m.destroy(); Son.jouer('miel');
-        if (this.vies < 3) { this.vies++; this.majHud(); this.bulle(m.x, m.y, '+1 vie !', '#ffd21f'); }
-        else this.bulle(m.x, m.y, 'Miam !', '#ffd21f');
+        this.vies++; this.majHud(); this.bulle(m.x, m.y, '+1 vie !', '#ffd21f');
       }
     }
     this.bougerPouvoirs(dt);
@@ -525,7 +544,7 @@ class Jeu extends Phaser.Scene {
     if (!sac[n] || n === 'oxy' || !this.scene.isActive()) return;
     if (n === 'bombe') this.bombe();
     sac[n]--;
-    if (n === 'gel') { this.gel = POUVOIRS.gel.duree; Son.jouer('gel'); for (const d of this.dragons) this.fx.vert.explode(10, d.x, d.y); }
+    if (n === 'gel') { this.gel = POUVOIRS.gel.duree; Son.jouer('gel'); for (const d of this.dragons) this.fx[HEROS[heros(this)].fx].explode(10, d.x, d.y); }
     if (n === 'triple') { this.triple = POUVOIRS.triple.duree; Son.jouer('record'); }
     if (n === 'dard') this.dardRoyal();
   }
@@ -569,23 +588,24 @@ const NIVEAUX = [
   { court: 'Volcan', nom: 'Le volcan', but: 'Évite la lave et les pierres qui tombent !', cle: 'volcan', ciel: [0x2a0c0c, 0xa8401a], sol: 0x2a1a14, vit: 0.3, duree: 45 },
   { court: 'Mer', nom: 'La mer', but: 'Remonte à la surface pour respirer !', cle: 'mer', ciel: [0x3aa0d8, 0x0a2a5a], sol: 0xc9b27a, vit: 0.2, duree: 60 }
 ];
-function aller(s, n, score = 0, tour = 1) { s.scene.start('niveau', { n, score, tour }); }
+const VIES = n => n ? 5 : 3; // vies ajoutées en arrivant dans un niveau ; celles qui restent sont gardées, sans maximum
+function aller(s, n, score = 0, tour = 1, vies = 0) { s.scene.start('niveau', { n, score, tour, vies }); }
 
 class Niveau extends Phaser.Scene {
   constructor() { super('niveau'); }
-  create({ n, score, tour }) {
+  create({ n, score, tour, vies = 0 }) {
     decor(this);
     this.add.rectangle(CX, CY, W, H, 0x1a0a00, 0.5).setDepth(2);
     const N = NIVEAUX[n];
     texte(this, CX, 140, `Niveau ${n + 1}` + (tour > 1 ? `  ·  tour ${tour}` : ''), 30, '#fff3b0');
     texte(this, CX, 225, N.nom, 70, '#ffd21f');
     texte(this, CX, 330, N.but, 26);
-    if (n) texte(this, CX, 380, 'Tu as 5 vies : chaque chose touchée en enlève une.', 22);
+    texte(this, CX, 380, (vies ? `Tu gagnes ${VIES(n)} vies : tu en as ${vies + VIES(n)} !` : `Tu as ${VIES(n)} vies.`) + (n ? ' Chaque chose touchée en enlève une.' : ''), 22);
     if (score) texte(this, CX, 430, 'Points : ' + score, 24);
     const go = texte(this, CX, 520, 'Espace ou touche l\'écran pour commencer', 26, '#b6ff5c');
     this.tweens.add({ targets: go, alpha: 0.35, yoyo: true, repeat: -1, duration: 650 });
     Son.changer('Menu');
-    const debut = Date.now(), start = () => { if (Date.now() - debut > 600) this.scene.start(n ? 'course' : 'jeu', { n, score, tour }); };
+    const debut = Date.now(), start = () => { if (Date.now() - debut > 600) this.scene.start(n ? 'course' : 'jeu', { n, score, tour, vies }); };
     this.input.keyboard.on('keydown-SPACE', start); this.input.on('pointerdown', start);
   }
 }
@@ -596,8 +616,9 @@ class Course extends Phaser.Scene {
   create(data) {
     this.depart = data;
     const N = this.N = NIVEAUX[data.n], mer = N.cle === 'mer';
-    Object.assign(this, { n: data.n, tour: data.tour || 1, score: data.score || 0, vies: 5, t: 0, dist: 0, invinc: 0, prochain: 200, ralenti: 0,
-      prochainBonus: 5000, prochainAir: 3000, prochainPouvoir: 20000 + Math.random() * 15000, prochainPierre: 2000, oxy: 100, oxyMax: 100, fini: false, obs: [], bonus: [] });
+    Object.assign(this, { n: data.n, tour: data.tour || 1, score: data.score || 0, vies: 5 + (data.vies || 0), t: 0, dist: 0, invinc: 0, prochain: 200, ralenti: 0,
+      prochainBonus: 5000, prochainAir: 3000, prochainPouvoir: 20000 + Math.random() * 15000, prochainPierre: 2000, oxy: 100, oxyMax: 100, fini: false, obs: [], bonus: [],
+      prochainDragon: 7000, recharge: 0, venins: [] });
     this.cameras.main.setZoom(Z).centerOn(CX, CY);
     const f = this.add.graphics();
     f.fillGradientStyle(N.ciel[0], N.ciel[0], N.ciel[1], N.ciel[1], 1).fillRect(0, 0, W, H);
@@ -608,19 +629,19 @@ class Course extends Phaser.Scene {
     this.add.particles(W + 10, 0, 'etincelle', { y: { min: 50, max: H }, speedX: { min: -520, max: -300 }, speedY: deco[2], lifespan: 3500,
       scale: { min: 0.3 / Z, max: 0.9 / Z }, alpha: 0.6, tint: deco[0], blendMode: deco[1], frequency: 70 }).setDepth(3);
     this.lianes = this.add.graphics().setDepth(5);
-    this.g = this.add.sprite(140, CY, 'gaspard0').setScale(1 / Z).setDepth(8).play('gaspard');
+    this.g = this.add.sprite(140, CY, heros(this) + '0').setScale(1 / Z).setDepth(8).play(heros(this));
     this.touches = this.input.keyboard.createCursorKeys();
     const fx = (tint, add = true) => this.add.particles(0, 0, 'etincelle', { speed: { min: 40, max: 200 }, lifespan: { min: 300, max: 700 },
       scale: { start: 1.3 / Z, end: 0 }, alpha: { start: 1, end: 0 }, tint, blendMode: add ? 'ADD' : 'NORMAL', emitting: false }).setDepth(9);
     this.fx = { or: fx([0xffd21f, 0xfff3b0]), feu: fx([0xff5a00, 0xffd000]), fumee: fx([0x555555, 0x888888], false), air: fx([0xe0f6ff, 0xffffff]) };
     // Tableau de bord
     const hud = this.add.graphics().setDepth(9);
-    hud.fillStyle(0x2a1400, 0.5).fillRoundedRect(10, 10, 190, 40, 12).fillRoundedRect(CX - 110, 10, 220, 40, 12).fillRoundedRect(W - 236, 10, 226, 40, 12);
+    hud.fillStyle(0x2a1400, 0.5).fillRoundedRect(10, 10, 190, 40, 12).fillRoundedRect(CX - 110, 10, 220, 40, 12).fillRoundedRect(W - 130, 10, 120, 40, 12);
     this.txtScore = texte(this, 24, 30, '', 24).setOrigin(0, 0.5);
     texte(this, CX, 30, N.nom, 22);
-    this.coeurs = [0, 1, 2, 3, 4].map(i => this.add.image(W - 210 + i * 44, 30, 'coeur').setScale(1 / Z).setDepth(10));
-    this.add.circle(W - 270, 30, 20, 0x2a1400, 0.6).setStrokeStyle(3, 0xffffff, 0.8).setDepth(10).setInteractive({ useHandCursor: true }).on('pointerdown', () => this.mettrePause());
-    texte(this, W - 270, 30, 'II', 20);
+    this.add.image(W - 104, 30, 'coeur').setScale(1 / Z).setDepth(10); this.txtVies = texte(this, W - 78, 30, '', 26).setOrigin(0, 0.5); // un cœur et le nombre de vies
+    this.add.circle(W - 162, 30, 20, 0x2a1400, 0.6).setStrokeStyle(3, 0xffffff, 0.8).setDepth(10).setInteractive({ useHandCursor: true }).on('pointerdown', () => this.mettrePause());
+    texte(this, W - 162, 30, 'II', 20);
     this.input.keyboard.on('keydown-P', () => this.mettrePause()); this.input.keyboard.on('keydown-ESC', () => this.mettrePause());
     this.btnSon = texte(this, W - 12, H - 12, '', 16).setOrigin(1, 1).setInteractive({ useHandCursor: true }).on('pointerdown', () => Son.basculer());
     if (mer) { this.barreAir = this.add.graphics().setDepth(10); this.txtAir = texte(this, CX - 128, 64, 'Air', 16).setOrigin(1, 0.5); }
@@ -635,7 +656,7 @@ class Course extends Phaser.Scene {
   mettrePause() { if (this.fini || this.vies <= 0 || !this.scene.isActive()) return; this.scene.pause(); this.scene.launch('pause', { de: 'course' }); }
   majHud() {
     this.txtScore.setText('Points : ' + this.score);
-    this.coeurs.forEach((c, i) => c.setTexture(i < this.vies ? 'coeur' : 'coeurvide'));
+    this.txtVies.setText(Math.max(0, this.vies));
   }
   bulle(x, y, txt, couleur) {
     const t = texte(this, x, y, txt, 22, couleur);
@@ -680,13 +701,34 @@ class Course extends Phaser.Scene {
     const img = this.add.image(x, y, 'meduse').setScale(1.1 / Z).setDepth(6), ph = Math.random() * 6;
     this.objet(x, [img], o => [{ x: o.x, y: img.y - 4, r: 22 }]).maj = () => { img.y = y + Math.sin(this.t * 0.0025 + ph) * 45; };
   }
-  poisson(x, y) {
-    const img = this.add.image(x, y, 'poisson').setScale(1 / Z).setDepth(6), ph = Math.random() * 6;
-    this.objet(x, [img], o => [{ x: o.x, y: img.y, r: 18 }]).maj = (o, dt) => { o.x -= 0.12 * dt; img.y = y + Math.sin(this.t * 0.004 + ph) * 25; };
-  }
   algue(x, h) {
     const img = this.add.image(x, H - 22, 'algue').setOrigin(0.5, 1).setScale(1 / Z, h / 160 / Z).setDepth(5);
     this.objet(x, [img], o => { const c = []; for (let y = H - 22 - h + 12; y < H - 22; y += 24) c.push({ x: o.x, y, r: 12 }); return c; });
+  }
+  dragon(x, y) { // un dragon tout seul : il ne tire pas, et un seul venin suffit pour le battre
+    const anim = { foret: 'dragon1', volcan: 'dragon3', mer: 'bleu' }[this.N.cle], ph = Math.random() * 6;
+    const img = this.add.sprite(x, y, anim + '_0').setScale(1 / Z).setDepth(7).setRotation(Math.PI).play(anim);
+    const o = this.objet(x, [img], o => [{ x: o.x, y: img.y, r: 18 }]);
+    const mer = this.N.cle === 'mer'; // dans la mer, il nage comme les anciens poissons
+    o.dragon = img; o.vit = mer ? 0.12 : 0.03;
+    o.maj = (o, dt) => { o.x -= o.vit * dt; img.y = y + Math.sin(this.t * (mer ? 0.004 : 0.002) + ph) * (mer ? 25 : 20); };
+    if (!this.dragonDit) { this.dragonDit = true; this.annonce('Un dragon ! Crache !'); }
+  }
+  cracher(vise, v0) { // droit devant ; à la souris ou au doigt, vers le dragon le plus proche devant Gaspard
+    const g = this.g;
+    let a = 0;
+    if (vise) {
+      const c = this.obs.filter(o => o.dragon && !o.mort && o.x > g.x + 20 && o.x < W).sort((p, q) => p.x - q.x)[0];
+      if (!c) return;
+      let x = c.x; // on vise un peu en avant, là où le dragon va arriver
+      for (let i = 0; i < 4; i++) x = c.x - (v0 + c.vit) * Math.hypot(x - g.x, c.dragon.y - g.y) / 0.6;
+      a = Math.atan2(c.dragon.y - g.y, x - g.x);
+    }
+    this.recharge = 300;
+    const v = this.add.image(g.x + Math.cos(a) * 32, g.y + Math.sin(a) * 32, HEROS[heros(this)].tir).setRotation(a).setScale(1 / Z).setDepth(9);
+    v.vx = Math.cos(a) * 0.6; v.vy = Math.sin(a) * 0.6; this.venins.push(v);
+    if (this.registry.get('super')) v.setTint(0xffd21f).setScale(1.4 / Z);
+    Son.jouer('venin');
   }
   creer() {
     const k = this.N.cle, x = W + 90, deuxieme = this.t > this.N.duree * 500, ecart = Math.max(150, 200 - this.tour * 10);
@@ -704,7 +746,7 @@ class Course extends Phaser.Scene {
     else { // la mer
       const h = Math.random();
       if (h < 0.35) this.meduse(x, Phaser.Math.Between(130, H - 150));
-      else if (h < 0.65) this.poisson(x, Phaser.Math.Between(100, H - 130));
+      else if (h < 0.65) this.dragon(x, Phaser.Math.Between(100, H - 130)); // un dragon bleu : on l'évite ou on l'éclate
       else this.algue(x, Phaser.Math.Between(90, 230));
       this.prochain = 190 + Math.random() * 110;
     }
@@ -759,7 +801,7 @@ class Course extends Phaser.Scene {
       this.fini = true; this.score += 20 * this.vies; serie(this, 20 * this.vies); this.majHud();
       this.annonce(`Bravo, tu as réussi ! +${20 * this.vies}`); Son.jouer('record');
       const suite = this.n + 1 < NIVEAUX.length ? this.n + 1 : 0;
-      this.time.delayedCall(3500, () => aller(this, suite, this.score, suite ? this.tour : this.tour + 1));
+      this.time.delayedCall(3500, () => aller(this, suite, this.score, suite ? this.tour : this.tour + 1, this.vies));
     }
     if (!this.fini && (this.prochain -= v * dt) <= 0) this.creer();
     if (!this.fini && N.cle === 'volcan' && (this.prochainPierre -= dt) <= 0) { // des pierres tombent du ciel
@@ -772,6 +814,22 @@ class Course extends Phaser.Scene {
       if (o.x < -220) o.mort = true;
       if (o.mort) o.parts.forEach(q => q.destroy());
     }
+    // Quelques dragons, et le venin de Gaspard (il passe à travers le décor)
+    if (!this.fini && !mer && (this.prochainDragon -= dt) <= 0 && this.prochain > 80 && this.prochain < 200) { // entre deux obstacles
+      this.prochainDragon = 11000 + Math.random() * 4000; this.dragon(W + 50, Phaser.Math.Between(150, H - 200));
+    }
+    this.recharge -= dt;
+    if (this.recharge <= 0 && (k.space.isDown || doigt)) this.cracher(doigt, v);
+    for (const b of this.venins) {
+      b.x += b.vx * dt; b.y += b.vy * dt;
+      const o = this.obs.find(o => o.dragon && !o.mort && Math.hypot(o.x - b.x, o.dragon.y - b.y) < 32);
+      if (o) {
+        o.mort = true; o.parts.forEach(q => q.destroy()); this.fx.feu.explode(20, o.x, b.y); Son.jouer('battu');
+        this.score += 10; serie(this, 10); this.bulle(o.x, b.y - 22, '+10', '#ffd21f'); this.majHud();
+      }
+      if (o || b.x > W + 30 || b.y < -30 || b.y > H + 30) b.destroy();
+    }
+    this.venins = this.venins.filter(b => b.active);
     this.obs = this.obs.filter(o => !o.mort);
     this.lianes.clear();
     for (const o of this.obs) if (o.pts && o.pts.length) {
@@ -784,8 +842,8 @@ class Course extends Phaser.Scene {
     if (!this.fini) {
       if ((this.prochainBonus -= dt) <= 0) {
         this.prochainBonus = 11000 + Math.random() * 6000;
-        if (mer) this.donner(W + 30, H - 110, 'coeur', () => this.vies < 5 && (this.vies++, this.bulle(g.x, g.y - 30, '+1 vie !', '#ffd21f')));
-        else this.donner(W + 30, Phaser.Math.Between(80, H - 120), 'miel', () => this.vies < 5 && (this.vies++, this.bulle(g.x, g.y - 30, '+1 vie !', '#ffd21f')));
+        if (mer) this.donner(W + 30, H - 110, 'coeur', () => { this.vies++; this.bulle(g.x, g.y - 30, '+1 vie !', '#ffd21f'); });
+        else this.donner(W + 30, Phaser.Math.Between(80, H - 120), 'miel', () => { this.vies++; this.bulle(g.x, g.y - 30, '+1 vie !', '#ffd21f'); });
       }
       if ((this.prochainPouvoir -= dt) <= 0) {
         this.prochainPouvoir = 25000 + Math.random() * 15000;
@@ -833,7 +891,8 @@ class Pause extends Phaser.Scene {
     const continuer = () => { Son.changer(musique); this.scene.resume(de); this.scene.stop(); };
     bouton(300, 'Continuer', continuer);
     bouton(380, 'Recommencer', () => { const d = this.scene.get(de).depart; this.scene.stop(de); this.scene.start(de, d); });
-    texte(this, CX, 460, 'Touche P ou Échap pour continuer', 18);
+    bouton(460, 'Changer de dragon', () => { this.scene.stop(de); this.scene.start('menu'); });
+    texte(this, CX, 530, 'Touche P ou Échap pour continuer', 18);
     this.input.keyboard.once('keydown-P', continuer); this.input.keyboard.once('keydown-ESC', continuer);
   }
 }
