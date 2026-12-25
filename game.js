@@ -141,8 +141,6 @@ function dessins() {
   d.volcan = svg(260, 200, `<defs><linearGradient id="v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a4a3a"/><stop offset="1" stop-color="#2a1610"/></linearGradient>${rad('l', ['#fff3a0', '#ff8a00', '#ff2000:0'], 0.5)}</defs>
     <ellipse cx="130" cy="28" rx="60" ry="30" fill="url(#l)"/><path d="M0 200 L100 30 Q130 20 160 30 L260 200Z" fill="url(#v)" stroke="#1a0c08" stroke-width="2"/>
     <path d="M112 30 Q104 80 120 120 Q110 160 128 200 M150 32 Q160 70 148 110" stroke="#ff5a00" stroke-width="7" fill="none" stroke-linecap="round" opacity=".85"/><ellipse cx="130" cy="30" rx="30" ry="7" fill="#ffb000"/>`);
-  d.meduse = svg(50, 64, `<defs>${rad('m', ['#ffe0f4', '#ff7ac8', '#a0207a'])}</defs><g stroke="#ff9ad8" stroke-width="2.5" fill="none" stroke-linecap="round"><path d="M12 28 Q8 42 14 60 M20 28 Q24 44 18 62 M30 28 Q26 44 32 62 M38 28 Q42 42 36 60"/></g>
-    <path d="M4 30 Q25 -8 46 30 Q25 24 4 30Z" fill="url(#m)" stroke="#a0207a" stroke-width="1.5" opacity=".9"/><circle cx="18" cy="18" r="3" fill="#fff" opacity=".8"/>`);
   d.algue = svg(40, 160, `<path d="M20 160 Q4 130 18 100 Q32 70 16 40 Q8 20 20 0 Q36 24 28 46 Q20 72 32 100 Q40 130 26 160Z" fill="#3fa84a" stroke="#1a5a22" stroke-width="2"/>`);
   d.bulleair = svg(34, 34, `<circle cx="17" cy="17" r="14" fill="#bff3ff" fill-opacity=".35" stroke="#fff" stroke-width="2.5"/><circle cx="12" cy="12" r="4" fill="#fff" opacity=".85"/>`);
   d.viseur = svg(40, 40, `<g fill="none" stroke-linecap="round"><circle cx="20" cy="20" r="13" stroke="#000" stroke-width="6"/><circle cx="20" cy="20" r="13" stroke="#b6ff5c" stroke-width="3"/>
@@ -703,21 +701,17 @@ class Course extends Phaser.Scene {
     const o = this.objet(x, [img], o => [{ x: o.x, y: img.y, r }]);
     o.maj = (o, dt) => { o.x += vx * dt; vy += grav * dt; img.y += vy * dt; img.rotation += dt * 0.003; if (img.y > H + 40) o.mort = true; };
   }
-  meduse(x, y) {
-    const img = this.add.image(x, y, 'meduse').setScale(1.1 / Z).setDepth(6), ph = Math.random() * 6;
-    this.objet(x, [img], o => [{ x: o.x, y: img.y - 4, r: 22 }]).maj = () => { img.y = y + Math.sin(this.t * 0.0025 + ph) * 45; };
-  }
   algue(x, h) {
     const img = this.add.image(x, H - 22, 'algue').setOrigin(0.5, 1).setScale(1 / Z, h / 160 / Z).setDepth(5);
     this.objet(x, [img], o => { const c = []; for (let y = H - 22 - h + 12; y < H - 22; y += 24) c.push({ x: o.x, y, r: 12 }); return c; });
   }
-  dragon(x, y) { // un dragon tout seul : il ne tire pas, et un seul venin suffit pour le battre
+  dragon(x, y, lent) { // un dragon tout seul : il ne tire pas, et un seul venin suffit pour le battre
     const anim = { foret: 'dragon1', volcan: 'dragon3', mer: 'bleu' }[this.N.cle], ph = Math.random() * 6;
     const img = this.add.sprite(x, y, anim + '_0').setScale(1 / Z).setDepth(7).setRotation(Math.PI).play(anim);
     const o = this.objet(x, [img], o => [{ x: o.x, y: img.y, r: 18 }]);
-    const mer = this.N.cle === 'mer'; // dans la mer, il nage comme les anciens poissons
-    o.dragon = img; o.vit = mer ? 0.12 : 0.03;
-    o.maj = (o, dt) => { o.x -= o.vit * dt; img.y = y + Math.sin(this.t * (mer ? 0.004 : 0.002) + ph) * (mer ? 25 : 20); };
+    const mer = this.N.cle === 'mer'; // dans la mer, il nage vite, ou bien (lent) il monte et descend sur place
+    o.dragon = img; o.vit = lent ? 0 : mer ? 0.12 : 0.03;
+    o.maj = (o, dt) => { o.x -= o.vit * dt; img.y = y + Math.sin(this.t * (lent ? 0.0025 : mer ? 0.004 : 0.002) + ph) * (lent ? 45 : mer ? 25 : 20); };
     if (!this.dragonDit) { this.dragonDit = true; this.annonce('Un dragon ! Crache !'); }
   }
   cracher(vise, v0) { // droit devant ; à la souris ou au doigt, vers le dragon le plus proche devant Gaspard
@@ -751,8 +745,8 @@ class Course extends Phaser.Scene {
     } else if (k === 'volcan') { this.volcan(x + 60); this.prochain = 500 + Math.random() * 220; }
     else { // la mer
       const h = Math.random();
-      if (h < 0.35) this.meduse(x, Phaser.Math.Between(130, H - 150));
-      else if (h < 0.65) this.dragon(x, Phaser.Math.Between(100, H - 130)); // un dragon bleu : on l'évite ou on l'éclate
+      if (h < 0.35) this.dragon(x, Phaser.Math.Between(130, H - 150), true); // des dragons bleus : on les évite ou on les éclate
+      else if (h < 0.65) this.dragon(x, Phaser.Math.Between(100, H - 130));
       else this.algue(x, Phaser.Math.Between(90, 230));
       this.prochain = 190 + Math.random() * 110;
     }
