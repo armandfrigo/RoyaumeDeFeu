@@ -43,6 +43,9 @@ function dessinsEnnemis() {
   return d;
 }
 
+// Où est le doigt (ou la souris). Ne pas utiliser pointer.worldX : les scènes jamais ouvertes le faussent (position doublée)
+const doigtX = p => p.x / Z, doigtY = p => p.y / Z;
+
 class Partie extends Phaser.Scene {
   preparer(x, y, score = 0) {
     this.g = this.volant(x, y, 'gaspar', 8);
@@ -77,7 +80,7 @@ class Partie extends Phaser.Scene {
     // Un doigt posé sur un bouton ne fait pas voler Gaspar
     for (const q of this.input.manager.pointers) q.bouton = false;
     this.input.on('pointerdown', (q, dessous) => {
-      const surRond = dist({ x: q.worldX, y: q.worldY }, this.rond) < this.rond.r + 8;
+      const surRond = dist({ x: doigtX(q), y: doigtY(q) }, this.rond) < this.rond.r + 8;
       q.bouton = surRond || dessous.length > 0;
       if (surRond) this.activer();
     });
@@ -133,7 +136,7 @@ class Partie extends Phaser.Scene {
   piloter(dt, ventX = 0, ventY = 0) {
     const g = this.g, k = this.touches, p = this.doigt(), souris = this.input.activePointer;
     this.btnSon.setText(Son.coupe ? 'Son : non (M)' : 'Son : oui (M)');
-    this.viseur.setPosition((p || souris).worldX, (p || souris).worldY).setVisible(p ? true : !souris.wasTouch);
+    this.viseur.setPosition(doigtX(p || souris), doigtY(p || souris)).setVisible(p ? true : !souris.wasTouch);
     let vx = 0, vy = 0, tir = k.space.isDown;
     this.ralenti = Math.max(0, this.ralenti - dt);
     if (this.bloque > 0) { this.bloque -= dt; g.setTint(0xff8080); tir = false; }
@@ -142,7 +145,7 @@ class Partie extends Phaser.Scene {
       vx = k.right.isDown - k.left.isDown; vy = k.down.isDown - k.up.isDown;
       if (p) {
         tir = true;
-        const dx = p.worldX - g.x, dy = p.worldY - g.y, d = Math.hypot(dx, dy);
+        const dx = doigtX(p) - g.x, dy = doigtY(p) - g.y, d = Math.hypot(dx, dy);
         if (d > 12) { vx = dx / d; vy = dy / d; }
       }
     }
