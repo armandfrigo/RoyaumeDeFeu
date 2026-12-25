@@ -15,11 +15,12 @@
 - Les deux versions partagent le même meilleur score (même clé `localStorage`).
 
 ## Ancien jeu (racine) : l'aventure en 4 niveaux (22/12)
-- `NIVEAUX` dans `game.js` : 1 guêpier (scène `Jeu`, finir une journée de 80 s), 2 forêt (arbres + feuillage du haut, puis lianes), 3 volcan (lave, pierres), 4 mer (scène `Course` pour les niveaux 2 à 4, l'air baisse, il faut remonter à la surface, bulles d'air, cœurs et pouvoirs en bas). Après la mer, retour au guêpier, au tour suivant (plus dur). `aller(s, n, score, tour)` affiche l'écran `Niveau` puis lance le niveau.
+- `NIVEAUX` dans `game.js` : 1 guêpier (scène `Jeu`, finir une journée de 80 s), 2 forêt (arbres + feuillage du haut, puis lianes), 3 volcan (lave, pierres), 4 mer (scène `Course` pour les niveaux 2 à 4, l'air baisse, il faut remonter à la surface, bulles d'air rares (7 à 12 s) pour obliger à remonter, cœurs rares et pouvoirs en bas). Après la mer, retour au guêpier, au tour suivant (plus dur). `aller(s, n, score, tour)` affiche l'écran `Niveau` puis lance le niveau.
 - Dans `Course`, Gaspard reste collé au doigt ou à la souris (3 px/ms au plus) ; aux flèches il va moins vite. Dans la forêt, toujours laisser un passage entre le bout des lianes et les arbres.
 - Dans `Course`, quelques dragons seulement (un toutes les 11 à 15 s, sauf dans la mer, où des dragons bleus plus nombreux remplacent les poissons ; 1 venin, +10, ils ne tirent pas) : c'est voulu, ces niveaux sont déjà difficiles. Gaspard y crache avec Espace, ou tout seul vers le dragon quand le doigt ou la souris est appuyé.
-- Dragon au choix dans le menu (`HEROS`, gardé dans `registry.get('heros')`) : guêpe (venin), rouge (feu), boue (brun, feu). Même force pour tous. « Changer de dragon » dans la pause ramène au menu.
-- Vies : un cœur et un nombre en haut. On arrive au guêpier avec +3 vies et dans chaque autre niveau avec +5 (`VIES`) ; celles qui restent sont gardées, sans maximum, et le miel donne toujours +1.
+- Position du doigt ou de la souris : toujours `doigtX(p)` et `doigtY(p)`, jamais `p.worldX` (Phaser le double quand on lance un niveau directement depuis le menu).
+- Dragon au choix dans le menu (`HEROS`, gardé dans `registry.get('heros')`) : guêpe (venin), rouge (feu), boue (brun, feu), glace (blanc-bleu, grandes cornes, boules de glace). Même force pour tous. « Changer de dragon » dans la pause ramène au menu.
+- Vies : un cœur et un nombre en haut. On gagne 3 vies en arrivant dans chaque niveau (`VIES`) ; celles qui restent sont gardées, sans maximum, et le miel donne toujours +1.
 - Pouvoirs gardés d'un niveau à l'autre dans `registry.get('sac')`, avec une case par pouvoir en bas (`barrePouvoirs`, touches 1 à 5) : gel, triple venin, dard royal, bombe (dragons devant Gaspard), oxygène ×2 (mer). Les bulles sont rares (25 à 40 s).
 - Récompenses (`serie`) : 250 points sans perdre de vie donnent une bombe, et 1000 points donnent le super venin (2 PV par coup, jusqu'à la prochaine vie perdue).
 - Le pouvoir d'invisibilité a été refusé : ne pas le remettre.
