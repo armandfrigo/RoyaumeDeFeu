@@ -16,6 +16,7 @@
 
 ## Ancien jeu (racine) : l'aventure en 4 niveaux (22/12)
 - `NIVEAUX` dans `game.js` : 1 guêpier (scène `Jeu`, finir une journée de 80 s), 2 forêt (arbres + feuillage du haut, puis lianes), 3 volcan (lave, pierres), 4 mer (scène `Course` pour les niveaux 2 à 4, 5 vies, l'air baisse, il faut remonter à la surface, bulles d'air, cœurs et pouvoirs en bas). Après la mer, retour au guêpier, au tour suivant (plus dur). `aller(s, n, score, tour)` affiche l'écran `Niveau` puis lance le niveau.
+- Dans `Course`, Gaspard reste collé au doigt ou à la souris (3 px/ms au plus) ; aux flèches il va moins vite. Dans la forêt, toujours laisser un passage entre le bout des lianes et les arbres.
 - Pouvoirs gardés d'un niveau à l'autre dans `registry.get('sac')`, avec une case par pouvoir en bas (`barrePouvoirs`, touches 1 à 5) : gel, triple venin, dard royal, bombe (dragons devant Gaspard), oxygène ×2 (mer). Les bulles sont rares (25 à 40 s).
 - Récompenses (`serie`) : 250 points sans perdre de vie donnent une bombe, et 1000 points donnent le super venin (2 PV par coup, jusqu'à la prochaine vie perdue).
 - Le pouvoir d'invisibilité a été refusé : ne pas le remettre.

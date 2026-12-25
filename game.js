@@ -626,6 +626,7 @@ class Course extends Phaser.Scene {
     if (mer) { this.barreAir = this.add.graphics().setDepth(10); this.txtAir = texte(this, CX - 128, 64, 'Air', 16).setOrigin(1, 0.5); }
     this.viseur = this.add.image(-50, -50, 'viseur').setScale(1 / Z).setDepth(11);
     this.majBarre = barrePouvoirs(this, n => ['gel', 'dard', 'bombe'].includes(n) || (n === 'oxy' && mer));
+    for (const q of this.input.manager.pointers) q.surBouton = false; // on oublie le bouton touché dans le menu
     this.input.on('pointerdown', (q, dessous) => { q.surBouton = dessous.length > 0; });
     Son.changer(N.cle === 'volcan' ? 'Soir' : mer ? 'Nuit' : 'Midi');
     this.annonce(N.but);
@@ -661,7 +662,7 @@ class Course extends Phaser.Scene {
   liane(x, L) {
     const o = this.objet(x, [], o => o.pts.map(p => ({ x: p.x, y: p.y, r: 10 })));
     Object.assign(o, { L, ph: Math.random() * 6, pts: [] });
-    o.maj = o => { const a = 0.35 * Math.sin(this.t * 0.002 + o.ph); o.pts = []; for (let d = 0; d <= o.L; d += 20) o.pts.push({ x: o.x + Math.sin(a) * d, y: Math.cos(a) * d }); };
+    o.maj = o => { const a = 0.2 * Math.sin(this.t * 0.0016 + o.ph); o.pts = []; for (let d = 0; d <= o.L; d += 20) o.pts.push({ x: o.x + Math.sin(a) * d, y: Math.cos(a) * d }); };
   }
   volcan(x) {
     const o = this.objet(x, [this.add.image(x, H - 100, 'volcan').setScale(1 / Z).setDepth(4)], o =>
@@ -696,9 +697,9 @@ class Course extends Phaser.Scene {
       this.prochain = 300 + Math.random() * 80;
     } else if (k === 'foret') { // les lianes qui se balancent
       if (!this.lianesDites) { this.lianesDites = true; this.annonce('Attention aux lianes !'); }
-      this.liane(x, Phaser.Math.Between(170, 400));
-      if (Math.random() < 0.5) this.arbre(x + 130, Phaser.Math.Between(400, 500));
-      this.prochain = 240 + Math.random() * 80;
+      this.liane(x, Phaser.Math.Between(160, 330)); // assez courtes pour toujours laisser un passage au-dessus des arbres
+      if (Math.random() < 0.35) this.arbre(x + 170, Phaser.Math.Between(470, 520));
+      this.prochain = 340 + Math.random() * 100;
     } else if (k === 'volcan') { this.volcan(x + 60); this.prochain = 500 + Math.random() * 220; }
     else { // la mer
       const h = Math.random();
@@ -736,11 +737,16 @@ class Course extends Phaser.Scene {
     const v = N.vit * (1 + 0.15 * (this.tour - 1)) * (1 + this.t * 0.000008) * (this.ralenti > 0 ? 0.45 : 1);
     // Gaspard
     let vx = k.right.isDown - k.left.isDown, vy = k.down.isDown - k.up.isDown;
-    if (p.isDown && !p.surBouton) { const dx = p.worldX - g.x, dy = p.worldY - g.y, d = Math.hypot(dx, dy); if (d > 10) { vx = dx / d; vy = dy / d; } else vx = vy = 0; }
-    const n = Math.hypot(vx, vy) || 1, sp = mer ? 0.24 : 0.3;
-    g.x = Phaser.Math.Clamp(g.x + vx / n * sp * dt, 40, W * 0.6);
+    const doigt = p.isDown && !p.surBouton;
+    let sp = mer ? 0.24 : 0.3;
+    if (doigt) { // Gaspard reste collé au doigt (ou à la souris)
+      const dx = p.worldX - g.x, dy = p.worldY - g.y, d = Math.hypot(dx, dy);
+      vx = d ? dx / d : 0; vy = d ? dy / d : 0; sp = Math.min(3, d / dt);
+    }
+    const n = Math.hypot(vx, vy) || 1;
+    g.x = Phaser.Math.Clamp(g.x + vx / n * sp * dt, 40, doigt ? W - 40 : Math.max(g.x, W * 0.6)); // doigt levé : il reste où il est
     g.y = Phaser.Math.Clamp(g.y + vy / n * sp * dt, mer ? 36 : 20, H - 34);
-    g.rotation = Phaser.Math.Linear(g.rotation, vy / n * 0.35, 0.15);
+    g.rotation = Phaser.Math.Linear(g.rotation, vy / n * 0.35 * Math.min(1, sp / 0.24), 0.15);
     g.setAlpha(this.invinc > 0 && Math.floor(this.t / 100) % 2 ? 0.3 : 1);
     this.viseur.setPosition(p.worldX, p.worldY).setVisible(p.wasTouch === false || p.isDown);
     this.btnSon.setText(Son.coupe ? 'Son : non (M)' : 'Son : oui (M)');
