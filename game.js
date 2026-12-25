@@ -27,8 +27,23 @@ const HEROS = {
   rouge: { nom: 'Rouge', tir: 'flamme', fx: 'feu', corps: ['#ff9a80', '#e0202a', '#8a0010'], tete: ['#ffb09a', '#e8303a', '#a00c1a'], ailes: ['#a00c1a', '#ff7a4a'], bord: '#4a0008', noir: '#3a0006' },
   boue: { nom: 'Boue', tir: 'flamme', fx: 'feu', corps: ['#ffc48a', '#c8691f', '#6e3410'], tete: ['#ffd09c', '#d67a2c', '#86421a'], ailes: ['#7a3a12', '#f0944a'], bord: '#3a1a08', noir: '#4a2209' },
   glace: { nom: 'Glace', tir: 'glacon', fx: 'glace', corps: ['#ffffff', '#c4ecff', '#6fb8e8'], tete: ['#ffffff', '#d6f3ff', '#86c6ee'], ailes: ['#7cc4f2', '#f0fbff'], bord: '#2a6a9a', noir: '#3d8fc9', cornes: true },
-  ombre: { nom: 'Ombre', tir: 'flamme', fx: 'feu', corps: ['#8a4fc4', '#43206e', '#140820'], tete: ['#9a5fd4', '#54298a', '#1c0b30'], ailes: ['#1c0b30', '#8a3fd0'], bord: '#0c0414', noir: '#12061e', oeil: '#ffd21f' }
+  ombre: { nom: 'Nuit', tir: 'flamme', fx: 'feu', corps: ['#8a4fc4', '#43206e', '#140820'], tete: ['#9a5fd4', '#54298a', '#1c0b30'], ailes: ['#1c0b30', '#8a3fd0'], bord: '#0c0414', noir: '#12061e', oeil: '#ffd21f' },
+  // Sable : son feu ne va pas loin (portee), mais son dard tue d'un coup le dragon qu'il touche
+  dune: { nom: 'Sable', tir: 'flamme', fx: 'feu', corps: ['#fff6a8', '#ffdc3a', '#e0a81a'], tete: ['#fffac8', '#ffe358', '#eab52a'], ailes: ['#f2bd22', '#fff0a0'], bord: '#8a6208', noir: '#d9a012', portee: 190, dard: true }
 };
+// Le dard de Sable : il sort vers le dragon touché
+function dard(s, o) {
+  const g = s.g, a = Math.atan2(o.y - g.y, o.x - g.x), long = Math.max(45, Math.hypot(o.x - g.x, o.y - g.y));
+  const d = s.add.image(g.x + Math.cos(a) * 40, g.y + Math.sin(a) * 40, 'aiguillon').setOrigin(0, 0.5).setRotation(a).setDepth(9.5).setScale(0.2 / Z, 1.2 / Z);
+  s.tweens.add({ targets: d, scaleX: long / 60 / Z, duration: 120, yoyo: true, hold: 200, onUpdate: () => d.setPosition(g.x + Math.cos(a) * 40, g.y + Math.sin(a) * 40), onComplete: () => d.destroy() });
+}
+// Le feu de Sable s'éteint vite : vrai quand la flamme a fini sa course
+function eteint(s, v, dt) {
+  const p = HEROS[heros(s)].portee;
+  if (!p) return false;
+  v.loin = (v.loin || 32) + Math.hypot(v.vx, v.vy) * dt; v.setAlpha(Math.min(1, (p - v.loin) / 60 + 0.3));
+  return v.loin > p;
+}
 const heros = s => s.registry.get('heros') || 'gaspard';
 
 function gaspard(f, h = 'gaspard') { // la guêpe est rayée du bout de la queue jusqu'au cou, les autres ont des écailles sur le dos
@@ -40,7 +55,7 @@ function gaspard(f, h = 'gaspard') { // la guêpe est rayée du bout de la queue
   <linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.ailes[0]}"/><stop offset="1" stop-color="${C.ailes[1]}"/></linearGradient>
   <clipPath id="k"><path d="${corps}"/></clipPath></defs>
   <g transform="translate(0 34) scale(1 ${f ? 0.55 : 1}) translate(0 -34)">${aile}<g transform="matrix(1 0 0 -1 0 68)">${aile}</g></g>
-  <path d="M8 30 L0 37 L10 40Z" fill="${C.noir}" stroke="${C.noir}" stroke-linejoin="round"/>
+  ${C.dard ? '<path d="M12 31 L0 38 L13 37Z" fill="#3a2404" stroke="#3a2404" stroke-linejoin="round"/>' : `<path d="M8 30 L0 37 L10 40Z" fill="${C.noir}" stroke="${C.noir}" stroke-linejoin="round"/>`}
   <path d="${corps}" fill="url(#c)"/><g clip-path="url(#k)" stroke="${C.noir}" fill="none">${rayures}</g>
   <path d="${corps}" fill="none" stroke="${C.bord}" stroke-width="1.2"/>
   <path d="${C.cornes ? 'M58 28 Q50 20 38 17 Q52 12 66 25Z M58 40 Q50 48 38 51 Q52 56 66 43Z' : 'M59 27 L49 19 L65 25Z M59 41 L49 49 L65 43Z'}" fill="${C.noir}" stroke="${C.noir}" stroke-width=".8" stroke-linejoin="round"/>
@@ -108,6 +123,7 @@ function dessins() {
   const d = {
     fond: fond(), guepier: guepier(), buissons: buissons(), 
     glacon: svg(26, 26, `<defs>${rad('g', ['#ffffff', '#a8e4ff', '#2f8fe0'])}</defs><circle cx="13" cy="13" r="11" fill="url(#g)" stroke="#1c5fa8" stroke-width="1.5"/><path d="M13 5V21M6 9L20 17M20 9L6 17" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`),
+    aiguillon: svg(60, 14, `<path d="M0 3 Q26 1 60 7 Q26 13 0 11Z" fill="#3a2404" stroke="#fff3b0" stroke-width="1.5" stroke-linejoin="round"/>`),
     flamme: svg(40, 24, `<defs>${rad('f', ['#fff6c0', '#ffb000', '#ff3000'])}</defs><path d="M1 12 Q10 9 8 4 Q17 6 22 2 A10 10 0 0 1 22 22 Q17 18 8 20 Q10 15 1 12Z" fill="url(#f)" stroke="#8a0010" stroke-width="1.5" stroke-linejoin="round"/>`),
     venin: svg(22, 22, `<defs>${rad('v', ['#f4ffd0', '#9dff2e', '#3fbf00:0'], 0.5)}</defs><circle cx="11" cy="11" r="11" fill="url(#v)"/>`),
     feu: svg(28, 28, `<defs>${rad('f', ['#fffbe0', '#ffd000', '#ff5a00', '#ff2000:0'], 0.5)}</defs><circle cx="14" cy="14" r="14" fill="url(#f)"/>`),
@@ -229,10 +245,10 @@ class Menu extends Phaser.Scene {
     // Choisir son dragon (toucher une case, ou flèches haut et bas)
     texte(this, W - 75, 102, 'Ton dragon', 20, '#fff3b0');
     const noms = Object.keys(HEROS), cases = noms.map((h, i) => {
-      const y = 141 + i * 50;
-      this.add.sprite(W - 75, y - 7, h + '0').setScale(0.62 / Z).setDepth(11).play(h);
-      texte(this, W - 75, y + 15, HEROS[h].nom, 14).setDepth(12);
-      return this.add.rectangle(W - 75, y, 116, 46, 0x2a1400, 0.6).setDepth(10).setInteractive({ useHandCursor: true }).on('pointerdown', () => choisir(h));
+      const y = 137 + i * 44;
+      this.add.sprite(W - 75, y - 6, h + '0').setScale(0.55 / Z).setDepth(11).play(h);
+      texte(this, W - 75, y + 13, HEROS[h].nom, 13).setDepth(12);
+      return this.add.rectangle(W - 75, y, 116, 41, 0x2a1400, 0.6).setDepth(10).setInteractive({ useHandCursor: true }).on('pointerdown', () => choisir(h));
     });
     const choisir = h => { this.registry.set('heros', h); g.play(h); cases.forEach((c, i) => c.setStrokeStyle(noms[i] === h ? 5 : 2, noms[i] === h ? 0xffd21f : 0x8a6a40)); };
     const voisin = d => choisir(noms[(noms.indexOf(heros(this)) + d + noms.length) % noms.length]);
@@ -491,10 +507,15 @@ class Jeu extends Phaser.Scene {
         if (this.vies <= 0) return this.scene.start('fin', { score: this.score, jour: this.jour, phase, n: 0 });
       }
     }
+    if (HEROS[heros(this)].dard) for (const dr of this.dragons) { // le dard de Sable tue tout de suite, même le Grand Dragon
+      if (!dr.active || Math.hypot(dr.x - g.x, dr.y - g.y) > 40 + (dr.r || 22)) continue;
+      dard(this, dr); Son.jouer('battu'); this.fx.feu.explode(dr.roi ? 80 : 25, dr.x, dr.y); this.fx.fumee.explode(10, dr.x, dr.y);
+      this.score += dr.roi ? 60 : 10; serie(this, dr.roi ? 60 : 10); this.bulle(dr.x, dr.y - 22, dr.roi ? '+60' : '+10', '#ffd21f'); this.tuer(dr); this.majHud();
+    }
     // Le venin touche les dragons
     for (const v of this.venins) {
       v.x += (v.vx + vent) * dt; v.y += v.vy * dt;
-      if (loin(v)) { v.destroy(); continue; }
+      if (loin(v) || eteint(this, v, dt)) { v.destroy(); continue; }
       if (rocher(v)) { this.fx[HEROS[heros(this)].fx].explode(5, v.x, v.y); v.destroy(); continue; }
       const dr = this.dragons.find(d => d.active && Phaser.Math.Distance.Between(d.x, d.y, v.x, v.y) < (d.r || 28));
       if (!dr) continue;
@@ -750,7 +771,7 @@ class Course extends Phaser.Scene {
     let a = 0;
     if (vise) {
       const c = this.obs.filter(o => o.dragon && !o.mort && o.x > g.x + 20 && o.x < W).sort((p, q) => p.x - q.x)[0];
-      if (!c) return;
+      if (!c || Math.hypot(c.x - g.x, c.dragon.y - g.y) > (HEROS[heros(this)].portee || 9999) * 1.5) return;
       let x = c.x; // on vise un peu en avant, là où le dragon va arriver
       for (let i = 0; i < 4; i++) x = c.x - (v0 + c.vit) * Math.hypot(x - g.x, c.dragon.y - g.y) / 0.6;
       a = Math.atan2(c.dragon.y - g.y, x - g.x);
@@ -862,9 +883,14 @@ class Course extends Phaser.Scene {
         o.mort = true; o.parts.forEach(q => q.destroy()); this.fx.feu.explode(20, o.x, b.y); Son.jouer('battu');
         this.score += 10; serie(this, 10); this.bulle(o.x, b.y - 22, '+10', '#ffd21f'); this.majHud();
       }
-      if (o || b.x > W + 30 || b.y < -30 || b.y > H + 30) b.destroy();
+      if (o || eteint(this, b, dt) || b.x > W + 30 || b.y < -30 || b.y > H + 30) b.destroy();
     }
     this.venins = this.venins.filter(b => b.active);
+    if (HEROS[heros(this)].dard) for (const o of this.obs) if (o.dragon && !o.mort && Math.hypot(o.x - g.x, o.dragon.y - g.y) < 62) { // le dard de Sable
+      dard(this, { x: o.x, y: o.dragon.y }); this.fx.feu.explode(20, o.x, o.dragon.y); Son.jouer('battu');
+      this.score += 10; serie(this, 10); this.bulle(o.x, o.dragon.y - 22, '+10', '#ffd21f'); this.majHud();
+      o.mort = true; o.parts.forEach(q => q.destroy());
+    }
     this.obs = this.obs.filter(o => !o.mort);
     this.lianes.clear();
     for (const o of this.obs) if (o.pts && o.pts.length) {
