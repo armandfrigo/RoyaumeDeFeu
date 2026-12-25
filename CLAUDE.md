@@ -15,14 +15,15 @@
 - Les deux jeux ont un bouton pause (scène `Pause`, touche P ou Échap). Ils se mettent aussi en pause et coupent le son quand la page est cachée (`visibilitychange` dans `son.js`).
 - Les deux versions partagent le même meilleur score (même clé `localStorage`).
 
-## Ancien jeu (racine) : l'aventure en 4 niveaux (22/12)
-- `NIVEAUX` dans `game.js` : 1 guêpier (scène `Jeu`, finir une journée de 80 s), 2 forêt (arbres + feuillage du haut, puis lianes), 3 volcan (lave, pierres), 4 mer (scène `Course` pour les niveaux 2 à 4, l'air baisse, il faut remonter à la surface, bulles d'air rares (7 à 12 s) pour obliger à remonter, cœurs rares et pouvoirs en bas). Après la mer, retour au guêpier, au tour suivant (plus dur). `aller(s, n, score, tour)` affiche l'écran `Niveau` puis lance le niveau.
-- Dans `Course`, Gaspard reste collé au doigt ou à la souris (3 px/ms au plus) ; aux flèches il va moins vite. Dans la forêt, toujours laisser un passage entre le bout des lianes et les arbres.
+## Ancien jeu (racine) : l'aventure en 5 niveaux (22/12)
+- `NIVEAUX` dans `game.js` : 1 guêpier (scène `Jeu`, finir une journée de 80 s), 2 forêt (que des arbres + feuillage du haut), 3 lianes (que des lianes, qui pendent ou poussent du sol), 4 volcan (lave, pierres), 5 mer (scène `Course` pour les niveaux 2 à 5, l'air baisse, il faut remonter à la surface, bulles d'air rares (7 à 12 s) pour obliger à remonter, cœurs rares et pouvoirs en bas). Après la mer, retour au guêpier, au tour suivant (plus dur). `aller(s, n, score, tour)` affiche l'écran `Niveau` puis lance le niveau.
+- Dans `Course`, Gaspard suit le doigt ou la souris (0,9 px/ms au plus, un peu en retard exprès) ; aux flèches il va moins vite. Toujours laisser un passage entre les lianes, et entre l'arbre et le feuillage du haut.
 - Dans `Course`, quelques dragons seulement (un toutes les 11 à 15 s, sauf dans la mer, où des dragons bleus plus nombreux remplacent les poissons et les méduses ; 1 venin, +10, ils ne tirent pas) : c'est voulu, ces niveaux sont déjà difficiles. Gaspard y crache avec Espace, ou tout seul vers le dragon quand le doigt ou la souris est appuyé.
 - Position du doigt ou de la souris (dans les deux jeux) : toujours `doigtX(p)` et `doigtY(p)`, jamais `p.worldX` (Phaser le double quand on lance un niveau directement depuis le menu).
-- Dragon au choix dans le menu (`HEROS`, gardé dans `registry.get('heros')`) : guêpe (venin), rouge (feu), boue (brun, feu), glace (blanc-bleu, grandes cornes, boules de glace). Même force pour tous. « Changer de dragon » dans la pause ramène au menu.
+- Dragon au choix dans le menu (`HEROS`, gardé dans `registry.get('heros')`) : guêpe (venin), rouge (feu), boue (brun orange, feu), glace (blanc-bleu, grandes cornes, boules de glace), ombre (noir-violet, feu). Même force pour tous. « Changer de dragon » dans la pause ramène au menu.
 - Vies : un cœur et un nombre en haut. On gagne 3 vies en arrivant dans chaque niveau (`VIES`) ; celles qui restent sont gardées, sans maximum, et le miel donne toujours +1.
-- Pouvoirs gardés d'un niveau à l'autre dans `registry.get('sac')`, avec une case par pouvoir en bas (`barrePouvoirs`, touches 1 à 5) : gel, triple venin, dard royal, bombe (dragons devant Gaspard), oxygène ×2 (mer). Les bulles sont rares (25 à 40 s).
+- Pouvoirs gardés d'un niveau à l'autre dans `registry.get('sac')`, avec une case par pouvoir en bas (`barrePouvoirs`, touches 1 à 6) : gel, triple venin, dard royal, bombe (dragons devant Gaspard), oxygène ×2 (mer), vol rapide (8 s, dragon ×1,8, pas le décor). Les bulles sont rares (25 à 40 s).
+- Malus : la bulle escargot (`malus()`, toutes les 14 à 26 s) rend le dragon très lent pendant 5 s, dans tous les niveaux. Elle se prend en la touchant, il faut l'éviter.
 - Récompenses (`serie`) : 250 points sans perdre de vie donnent une bombe, et 1000 points donnent le super venin (2 PV par coup, jusqu'à la prochaine vie perdue).
 - Le pouvoir d'invisibilité a été refusé : ne pas le remettre.
 
@@ -52,7 +53,7 @@
   - Soir : arrivée du Grand Dragon (8 + 2×jour PV, 3 boules de feu, +50 points).
   - Nuit : il fait sombre, avec des dragons de nuit semi-invisibles et plus rapides.
 - Chaque jour augmente l'agressivité (+25 %). Les dragons de feu ont 1 PV au début, jusqu'à 2 après 40 s et jusqu'à 3 après 90 s.
-- 3 rochers placés au hasard arrêtent Gaspard, le venin et le feu.
+- 4 rochers, deux de chaque côté du guêpier (un en haut, un en bas), arrêtent Gaspard, le venin et le feu.
 
 ## Tester
 - En local : ouvrir `index.html` dans un navigateur (Internet nécessaire pour Phaser).

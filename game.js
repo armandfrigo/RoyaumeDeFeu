@@ -25,8 +25,9 @@ const rad = (id, stops, c = 0.4) => `<radialGradient id="${id}" cx="${c}" cy="${
 const HEROS = {
   gaspard: { nom: 'Guêpe', tir: 'venin', fx: 'vert', corps: ['#fff8b0', '#ffd21f', '#d98e00'], tete: ['#fffbd0', '#ffd21f', '#e0a000'], ailes: ['#ffb300', '#ffe680'], bord: '#6b4300', noir: '#1a1a1a' },
   rouge: { nom: 'Rouge', tir: 'flamme', fx: 'feu', corps: ['#ff9a80', '#e0202a', '#8a0010'], tete: ['#ffb09a', '#e8303a', '#a00c1a'], ailes: ['#a00c1a', '#ff7a4a'], bord: '#4a0008', noir: '#3a0006' },
-  boue: { nom: 'Boue', tir: 'flamme', fx: 'feu', corps: ['#c9a27a', '#7d5636', '#46301c'], tete: ['#d4b08a', '#8a6240', '#5a3e26'], ailes: ['#4e3520', '#a8805a'], bord: '#2a1a0c', noir: '#2e1d10' },
-  glace: { nom: 'Glace', tir: 'glacon', fx: 'glace', corps: ['#ffffff', '#c4ecff', '#6fb8e8'], tete: ['#ffffff', '#d6f3ff', '#86c6ee'], ailes: ['#7cc4f2', '#f0fbff'], bord: '#2a6a9a', noir: '#3d8fc9', cornes: true }
+  boue: { nom: 'Boue', tir: 'flamme', fx: 'feu', corps: ['#ffc48a', '#c8691f', '#6e3410'], tete: ['#ffd09c', '#d67a2c', '#86421a'], ailes: ['#7a3a12', '#f0944a'], bord: '#3a1a08', noir: '#4a2209' },
+  glace: { nom: 'Glace', tir: 'glacon', fx: 'glace', corps: ['#ffffff', '#c4ecff', '#6fb8e8'], tete: ['#ffffff', '#d6f3ff', '#86c6ee'], ailes: ['#7cc4f2', '#f0fbff'], bord: '#2a6a9a', noir: '#3d8fc9', cornes: true },
+  ombre: { nom: 'Ombre', tir: 'flamme', fx: 'feu', corps: ['#8a4fc4', '#43206e', '#140820'], tete: ['#9a5fd4', '#54298a', '#1c0b30'], ailes: ['#1c0b30', '#8a3fd0'], bord: '#0c0414', noir: '#12061e', oeil: '#ffd21f' }
 };
 const heros = s => s.registry.get('heros') || 'gaspard';
 
@@ -44,7 +45,7 @@ function gaspard(f, h = 'gaspard') { // la guêpe est rayée du bout de la queue
   <path d="${corps}" fill="none" stroke="${C.bord}" stroke-width="1.2"/>
   <path d="${C.cornes ? 'M58 28 Q50 20 38 17 Q52 12 66 25Z M58 40 Q50 48 38 51 Q52 56 66 43Z' : 'M59 27 L49 19 L65 25Z M59 41 L49 49 L65 43Z'}" fill="${C.noir}" stroke="${C.noir}" stroke-width=".8" stroke-linejoin="round"/>
   <path d="M56 34 Q56 24 65 24 Q71 25 75 28.5 Q82 29 82 34 Q82 39 75 39.5 Q71 43 65 44 Q56 44 56 34Z" fill="url(#t)" stroke="${C.bord}" stroke-width="1.2"/>
-  <circle cx="67" cy="28.8" r="3.3" fill="#111"/><circle cx="67" cy="39.2" r="3.3" fill="#111"/>
+  <circle cx="67" cy="28.8" r="3.3" fill="${C.oeil || '#111'}"/><circle cx="67" cy="39.2" r="3.3" fill="${C.oeil || '#111'}"/>
   <circle cx="68" cy="27.9" r="1.2" fill="#fff"/><circle cx="68" cy="38.3" r="1.2" fill="#fff"/>
   <circle cx="78.5" cy="32" r="1" fill="#4a2a00"/><circle cx="78.5" cy="36" r="1" fill="#4a2a00"/>`);
 }
@@ -135,9 +136,20 @@ function dessins() {
   d.p_dard = rond('#ffe36b', '#e08a00', '<path d="M42 9 L20 40 H33 L28 63 L53 30 H39Z" fill="#fff8c0" stroke="#7a4300" stroke-width="3" stroke-linejoin="round"/>');
   d.p_gel = rond('#8fdcff', '#1f78c8', `<g stroke="#123f7a" stroke-width="8" stroke-linecap="round" fill="none">${flocon}</g><g stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none">${flocon}</g>`);
   d.p_triple = rond('#c9a6ff', '#5a2aa0', `<g fill="#b6ff5c" stroke="#23500a" stroke-width="2.5">${goutte(36, 24)}${goutte(22, 47)}${goutte(50, 47)}</g>`);
+  d.p_malus = rond('#8a7a9a', '#2a1a3a', '<path d="M14 54 H54 Q62 54 60 44 L57 34" stroke="#c8d88a" stroke-width="8" fill="none" stroke-linecap="round"/><circle cx="33" cy="39" r="15" fill="#b0703a" stroke="#4a2a10" stroke-width="2.5"/><path d="M33 39 Q38 36 38 41 Q35 47 28 43 Q24 34 33 30 Q43 30 44 41" stroke="#4a2a10" stroke-width="2.5" fill="none"/><path d="M55 34 L52 25 M59 34 L62 25" stroke="#c8d88a" stroke-width="2.5" stroke-linecap="round"/>');
+  d.p_vite = rond('#fff0a0', '#e0701a', '<path d="M14 20 L34 36 L14 52 M36 20 L56 36 L36 52" stroke="#7a3000" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 20 L34 36 L14 52 M36 20 L56 36 L36 52" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>');
   d.p_oxy = rond('#bff3ff', '#1f8fb8', `<g fill="#fff" fill-opacity=".5" stroke="#fff" stroke-width="2"><circle cx="20" cy="22" r="6"/><circle cx="54" cy="52" r="5"/></g><text x="36" y="47" font-size="26" font-weight="bold" text-anchor="middle" fill="#fff" stroke="#0a4a6a" stroke-width="1.5" font-family="Arial">x2</text>`);
   d.p_bombe = rond('#ffb0a0', '#b8261a', `<circle cx="33" cy="42" r="17" fill="#222" stroke="#000" stroke-width="2"/><rect x="38" y="20" width="9" height="8" rx="2" fill="#555" transform="rotate(35 42 24)"/><path d="M46 20 Q52 10 58 14" stroke="#c9a060" stroke-width="3" fill="none"/><circle cx="58" cy="13" r="5" fill="#ffd000"/><circle cx="27" cy="36" r="4" fill="#fff" opacity=".6"/>`);
-  d.feuillage = svg(140, 110, `<defs>${rad('f', ['#b5e07a', '#4f8a2b', '#22450f'])}</defs><g fill="url(#f)" stroke="#1d3a0c" stroke-width="1.5"><circle cx="38" cy="62" r="32"/><circle cx="102" cy="62" r="32"/><circle cx="70" cy="42" r="38"/><circle cx="70" cy="74" r="30"/></g>`);
+  // Le feuillage : trois couches de touffes (ombre, milieu, soleil), puis des petites feuilles ; toujours le même dessin
+  let hasard = 7; const alea = () => (hasard = (hasard * 16807) % 2147483647) / 2147483647;
+  const touffe = (x, y, t) => { let p = ''; for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2, q = t * (0.86 + alea() * 0.28), b = a + Math.PI / 9; p += `${i ? 'Q' + (x + Math.cos(a - Math.PI / 9) * t * 1.28).toFixed(1) + ' ' + (y + Math.sin(a - Math.PI / 9) * t * 1.2).toFixed(1) + ' ' : 'M'}${(x + Math.cos(a) * q).toFixed(1)} ${(y + Math.sin(a) * q).toFixed(1)} `; } return `<path d="${p}Z"/>`; };
+  const couche = (n, rx, ry, dy, t) => { let p = ''; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2 + alea(), e = 0.45 + alea() * 0.55; p += touffe(70 + Math.cos(a) * rx * e, 55 + dy + Math.sin(a) * ry * e, t * (0.8 + alea() * 0.4)); } return p; };
+  let feuilles = ''; for (let i = 0; i < 70; i++) { const a = alea() * 6.28, e = Math.sqrt(alea()), x = 70 + Math.cos(a) * 56 * e, y = 52 + Math.sin(a) * 38 * e; feuilles += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="3.4" ry="1.6" transform="rotate(${Math.round(alea() * 180)} ${x.toFixed(1)} ${y.toFixed(1)})" fill="${['#c9e88a', '#8fc152', '#2f5f1a'][i % 3]}"/>`; }
+  d.feuillage = svg(140, 110, `<g fill="#23480f">${touffe(70, 56, 40)}${couche(12, 50, 34, 4, 17)}</g><g fill="#3c7420">${touffe(68, 50, 32)}${couche(11, 44, 28, -2, 14)}</g><g fill="#5f9e33">${couche(9, 36, 20, -10, 11)}</g><g fill="#8cc653" opacity=".85">${couche(6, 26, 11, -19, 7)}</g><g opacity=".8">${feuilles}</g>`);
+  d.tronc = svg(80, 380, `<defs><linearGradient id="t" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8d6844"/><stop offset=".35" stop-color="#6d4a2c"/><stop offset="1" stop-color="#35200f"/></linearGradient></defs>
+    <path d="M30 0 Q29 180 27 320 Q24 352 4 380 L26 374 L38 380 L52 374 L77 380 Q56 352 53 320 Q51 180 50 0Z" fill="url(#t)" stroke="#28170a" stroke-width="1.5"/>
+    <g fill="none" stroke="#2c1a0b" stroke-width="1.6" opacity=".65" stroke-linecap="round"><path d="M35 5 Q32 60 36 110 M43 20 Q47 80 42 140 M34 130 Q37 180 32 230 M45 160 Q42 220 46 270 M37 240 Q34 300 30 350 M44 290 Q46 330 56 360 M39 60 V95 M39 190 V215"/><ellipse cx="41" cy="150" rx="4" ry="8"/></g>
+    <path d="M33 10 Q31 170 31 310" stroke="#b98d60" stroke-width="2" opacity=".45" fill="none"/><path d="M14 380 Q20 366 24 380 M58 380 Q62 364 68 380" stroke="#5f9e33" stroke-width="3" fill="none"/>`);
   d.volcan = svg(260, 200, `<defs><linearGradient id="v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a4a3a"/><stop offset="1" stop-color="#2a1610"/></linearGradient>${rad('l', ['#fff3a0', '#ff8a00', '#ff2000:0'], 0.5)}</defs>
     <ellipse cx="130" cy="28" rx="60" ry="30" fill="url(#l)"/><path d="M0 200 L100 30 Q130 20 160 30 L260 200Z" fill="url(#v)" stroke="#1a0c08" stroke-width="2"/>
     <path d="M112 30 Q104 80 120 120 Q110 160 128 200 M150 32 Q160 70 148 110" stroke="#ff5a00" stroke-width="7" fill="none" stroke-linecap="round" opacity=".85"/><ellipse cx="130" cy="30" rx="30" ry="7" fill="#ffb000"/>`);
@@ -199,7 +211,7 @@ class Menu extends Phaser.Scene {
       'Protège le guêpier des dragons de feu !',
       'Flèches : voler       Espace : cracher',
       'Sur tablette : pose ton doigt pour voler et cracher',
-      'Miel doré : +1 vie    Bulle magique : un pouvoir (cases en bas, touches 1 à 5)',
+      'Miel doré : +1 vie    Bulle magique : un pouvoir (cases en bas, touches 1 à 6)',
       'Attention : le soir et la nuit, les dragons sont plus forts !',
       'Meilleur score : ' + meilleur()
     ], 20).setLineSpacing(4);
@@ -210,24 +222,24 @@ class Menu extends Phaser.Scene {
       aller(this, n);
     };
     NIVEAUX.forEach((N, i) => { // un bouton par niveau
-      const x = CX + (i - 1.5) * 150;
-      this.add.rectangle(x, 566, 140, 50, i ? 0x1c5a7a : 0x1c7a3a, 0.95).setStrokeStyle(3, 0xffe27a).setDepth(10).setInteractive({ useHandCursor: true }).on('pointerdown', () => start(i));
-      texte(this, x, 566, `${i + 1}. ${N.court}`, 20).setDepth(11);
+      const x = CX + (i - (NIVEAUX.length - 1) / 2) * 122;
+      this.add.rectangle(x, 566, 114, 50, i ? 0x1c5a7a : 0x1c7a3a, 0.95).setStrokeStyle(3, 0xffe27a).setDepth(10).setInteractive({ useHandCursor: true }).on('pointerdown', () => start(i));
+      texte(this, x, 566, `${i + 1}. ${N.court}`, 18).setDepth(11);
     });
     // Choisir son dragon (toucher une case, ou flèches haut et bas)
     texte(this, W - 75, 102, 'Ton dragon', 20, '#fff3b0');
     const noms = Object.keys(HEROS), cases = noms.map((h, i) => {
-      const y = 146 + i * 62;
-      this.add.sprite(W - 75, y - 8, h + '0').setScale(0.75 / Z).setDepth(11).play(h);
-      texte(this, W - 75, y + 19, HEROS[h].nom, 15).setDepth(12);
-      return this.add.rectangle(W - 75, y, 116, 57, 0x2a1400, 0.6).setDepth(10).setInteractive({ useHandCursor: true }).on('pointerdown', () => choisir(h));
+      const y = 141 + i * 50;
+      this.add.sprite(W - 75, y - 7, h + '0').setScale(0.62 / Z).setDepth(11).play(h);
+      texte(this, W - 75, y + 15, HEROS[h].nom, 14).setDepth(12);
+      return this.add.rectangle(W - 75, y, 116, 46, 0x2a1400, 0.6).setDepth(10).setInteractive({ useHandCursor: true }).on('pointerdown', () => choisir(h));
     });
     const choisir = h => { this.registry.set('heros', h); g.play(h); cases.forEach((c, i) => c.setStrokeStyle(noms[i] === h ? 5 : 2, noms[i] === h ? 0xffd21f : 0x8a6a40)); };
     const voisin = d => choisir(noms[(noms.indexOf(heros(this)) + d + noms.length) % noms.length]);
     choisir(heros(this));
     this.input.keyboard.on('keydown-UP', () => voisin(-1)); this.input.keyboard.on('keydown-DOWN', () => voisin(1));
     this.input.keyboard.once('keydown-SPACE', () => start(0));
-    ['ONE', 'TWO', 'THREE', 'FOUR'].forEach((k, i) => this.input.keyboard.once('keydown-' + k, () => start(i)));
+    ['ONE', 'TWO', 'THREE', 'FOUR', 'FIVE'].forEach((k, i) => this.input.keyboard.once('keydown-' + k, () => start(i)));
   }
 }
 
@@ -235,10 +247,13 @@ class Menu extends Phaser.Scene {
 // Les pouvoirs : on les garde d'un niveau à l'autre, et on choisit lequel utiliser
 const POUVOIRS = {
   gel: { nom: 'Gel', couleur: 0x7fd8ff, duree: 4000 }, triple: { nom: 'Triple venin', couleur: 0xb6ff5c, duree: 8000 },
-  dard: { nom: 'Dard royal' }, bombe: { nom: 'Bombe' }, oxy: { nom: 'Oxygène x2' }
+  dard: { nom: 'Dard royal' }, bombe: { nom: 'Bombe' }, oxy: { nom: 'Oxygène x2' },
+  vite: { nom: 'Vol rapide', couleur: 0xffd21f, duree: 8000 } // seul le dragon va plus vite, pas le décor
 };
-const ORDRE = ['gel', 'triple', 'dard', 'bombe', 'oxy'];
-const SAC_VIDE = () => ({ gel: 0, triple: 0, dard: 0, bombe: 0, oxy: 0 });
+const ORDRE = ['gel', 'triple', 'dard', 'bombe', 'oxy', 'vite'];
+const SAC_VIDE = () => ({ gel: 0, triple: 0, dard: 0, bombe: 0, oxy: 0, vite: 0 });
+const caseX = i => CX + (i - (ORDRE.length - 1) / 2) * 74; // place des cases en bas
+const ELAN = 1.8; // vitesse multipliée par le vol rapide
 // Récompenses : 250 points sans perdre de vie = une bombe ; 1000 points = super venin (2 coups à chaque fois)
 function serie(s, pts) {
   const r = s.registry, avant = r.get('serie') || 0, apres = avant + pts;
@@ -250,22 +265,29 @@ function perdreVie(s) {
   s.registry.set('serie', 0);
   if (s.registry.get('super')) { s.registry.set('super', false); s.bulle(s.g.x, s.g.y - 50, 'Super venin perdu', '#ff8080'); }
 }
+const LENT = 5000; // durée du malus escargot
+function malus(s, o) { // la bulle escargot : à éviter ! Le dragon devient très lent
+  s.lent = LENT; s.vite = 0; Son.jouer('aie'); s.fx.fumee.explode(16, o.x, o.y); o.destroy();
+  s.bulle(s.g.x, s.g.y - 34, 'Tout lent !', '#ff8080');
+}
+const elan = s => (s.lent > 0 ? 0.4 : s.vite > 0 ? ELAN : 1); // ce qui multiplie la vitesse du dragon
 function gagnerPouvoir(s, o) {
+  if (o.nom === 'malus') return malus(s, o);
   const sac = s.registry.get('sac') || SAC_VIDE();
   sac[o.nom]++; s.registry.set('sac', sac);
   s.fx.or.explode(24, o.x, o.y); Son.jouer('miel'); o.destroy();
   s.bulle(s.g.x, s.g.y - 34, POUVOIRS[o.nom].nom + ' !', '#ffd21f');
-  if (!s.registry.get('dit')) { s.registry.set('dit', true); s.annonce('Touche sa case en bas (ou 1 à 5) pour l\'utiliser !'); }
+  if (!s.registry.get('dit')) { s.registry.set('dit', true); s.annonce('Touche sa case en bas (ou 1 à 6) pour l\'utiliser !'); }
 }
 function barrePouvoirs(s, utilisable) {
   if (!s.registry.get('sac')) s.registry.set('sac', SAC_VIDE());
   const cases = ORDRE.map((n, i) => {
-    const x = CX + (i - 2) * 74, y = H - 40;
+    const x = caseX(i), y = H - 40;
     s.add.rectangle(x, y, 64, 64, 0x2a1400, 0.55).setStrokeStyle(3, 0xffffff, 0.7).setDepth(10).setInteractive({ useHandCursor: true }).on('pointerdown', () => s.utiliser(n));
     texte(s, x - 24, y - 24, String(i + 1), 14).setDepth(10.5);
     return { n, img: s.add.image(x, y, 'p_' + n).setScale(0.75 / Z).setDepth(10.2), nb: texte(s, x + 20, y + 21, '', 18).setDepth(10.5) };
   });
-  ['ONE', 'TWO', 'THREE', 'FOUR', 'FIVE'].forEach((k, i) => s.input.keyboard.on('keydown-' + k, () => s.utiliser(ORDRE[i])));
+  ['ONE', 'TWO', 'THREE', 'FOUR', 'FIVE', 'SIX'].forEach((k, i) => s.input.keyboard.on('keydown-' + k, () => s.utiliser(ORDRE[i])));
   return () => {
     const sac = s.registry.get('sac');
     for (const c of cases) { c.img.setAlpha(sac[c.n] > 0 && utilisable(c.n) ? 1 : 0.25); c.nb.setText(sac[c.n] ? 'x' + sac[c.n] : ''); }
@@ -284,16 +306,15 @@ class Jeu extends Phaser.Scene {
     this.add.image(CX, CY, 'buissons').setScale(1 / Z).setDepth(3);
     // Les rochers : ils arrêtent Gaspard, le venin et le feu
     this.rochers = [];
-    while (this.rochers.length < 3) {
-      const x = Phaser.Math.Between(80, W - 80), y = Phaser.Math.Between(90, H - 70);
-      if (Math.hypot(x - CX, y - CY) < 170 || this.rochers.some(r => Math.hypot(r.x - x, r.y - y) < 160)) continue;
+    for (const cote of [-1, 1]) for (const haut of [true, false]) { // deux de chaque côté : une en haut, une en bas
+      const x = CX + cote * Phaser.Math.Between(180, CX - 80), y = haut ? Phaser.Math.Between(100, 240) : Phaser.Math.Between(360, 490);
       this.add.image(x, y, 'rocher').setScale(1 / Z).setDepth(3);
       this.rochers.push({ x, y, r: 30 });
     }
     this.g = this.volant(CX, CY - 110, heros(this), 8);
     this.dir = new Phaser.Math.Vector2(1, 0);
     this.dragons = []; this.venins = []; this.feux = []; this.miels = [];
-    Object.assign(this, { score: data.score || 0, vies: VIES + (data.vies || 0), t: (this.tour - 1) * JOUR * 1000, bloque: 0, recharge: 0, prochainDragon: 1000, prochainMiel: 20000, phase: '', tempete: 0, roiDans: -1, objets: [], prochainObjet: 9000, gel: 0, triple: 0 });
+    Object.assign(this, { score: data.score || 0, vies: VIES + (data.vies || 0), t: (this.tour - 1) * JOUR * 1000, bloque: 0, recharge: 0, prochainDragon: 1000, prochainMiel: 20000, phase: '', tempete: 0, roiDans: -1, objets: [], prochainObjet: 9000, gel: 0, vite: 0, triple: 0, lent: 0, prochainMalus: 14000 });
     this.touches = this.input.keyboard.createCursorKeys();
     // Lumière du jour et de la nuit
     this.ciel = this.add.rectangle(CX, CY, W, H, 0xffffff, 0).setDepth(8.5);
@@ -413,7 +434,8 @@ class Jeu extends Phaser.Scene {
     }
     if (Math.hypot(vx, vy)) {
       this.dir.set(vx, vy).normalize();
-      g.x += this.dir.x * 0.26 * dt; g.y += this.dir.y * 0.26 * dt;
+      const vol = 0.23 * elan(this);
+      g.x += this.dir.x * vol * dt; g.y += this.dir.y * vol * dt;
       g.rotation = this.dir.angle(); g.setFlipY(this.dir.x < 0);
     }
     g.x = Phaser.Math.Clamp(g.x + vent * dt, 20, W - 20); g.y = Phaser.Math.Clamp(g.y, 20, H - 20);
@@ -519,9 +541,15 @@ class Jeu extends Phaser.Scene {
   }
   // ---------- Les pouvoirs ----------
   bougerPouvoirs(dt) {
-    if (!this.objets.length && (this.prochainObjet -= dt) <= 0) { // une bulle magique, assez rare
+    this.lent = Math.max(0, this.lent - dt);
+    if ((this.prochainMalus -= dt) <= 0) { // la bulle escargot
+      this.prochainMalus = 18000 + Math.random() * 8000;
+      const c = Math.random() < 0.5 ? -1 : 1, o = this.add.image(CX + c * Phaser.Math.Between(150, CX - 60), Phaser.Math.Between(90, H - 110), 'p_malus').setScale(0.8 / Z).setDepth(7);
+      Object.assign(o, { nom: 'malus', vie: 9000 }); this.objets.push(o);
+    }
+    if (!this.objets.some(o => o.nom !== 'malus') && (this.prochainObjet -= dt) <= 0) { // une bulle magique, assez rare
       this.prochainObjet = 25000 + Math.random() * 15000;
-      const nom = Phaser.Utils.Array.GetRandom(['dard', 'gel', 'gel', 'gel', 'triple', 'triple']);
+      const nom = Phaser.Utils.Array.GetRandom(['dard', 'gel', 'gel', 'gel', 'triple', 'triple', 'vite', 'vite']);
       let q;
       do q = { x: Phaser.Math.Between(70, W - 70), y: Phaser.Math.Between(80, H - 120) };
       while (Math.hypot(q.x - CX, q.y - CY) < 80 || this.rochers.some(r => Math.hypot(r.x - q.x, r.y - q.y) < 50));
@@ -535,10 +563,10 @@ class Jeu extends Phaser.Scene {
       if (o.vie <= 0) o.destroy();
       else if (Math.hypot(o.x - this.g.x, o.y - this.g.y) < 44) gagnerPouvoir(this, o);
     }
-    this.gel = Math.max(0, this.gel - dt); this.triple = Math.max(0, this.triple - dt);
+    this.gel = Math.max(0, this.gel - dt); this.triple = Math.max(0, this.triple - dt); this.vite = Math.max(0, this.vite - dt);
     this.majBarre(); this.anneau.clear();
-    for (const [n, reste] of [['gel', this.gel], ['triple', this.triple]]) if (reste > 0) { // le temps qui reste, autour de la case
-      const x = CX + (ORDRE.indexOf(n) - 2) * 74;
+    for (const [n, reste] of [['gel', this.gel], ['triple', this.triple], ['vite', this.vite]]) if (reste > 0) { // le temps qui reste, autour de la case
+      const x = caseX(ORDRE.indexOf(n));
       this.anneau.lineStyle(6, POUVOIRS[n].couleur, 1).beginPath().arc(x, H - 40, 40, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * reste / POUVOIRS[n].duree).strokePath();
     }
   }
@@ -549,6 +577,7 @@ class Jeu extends Phaser.Scene {
     sac[n]--;
     if (n === 'gel') { this.gel = POUVOIRS.gel.duree; Son.jouer('gel'); for (const d of this.dragons) this.fx[HEROS[heros(this)].fx].explode(10, d.x, d.y); }
     if (n === 'triple') { this.triple = POUVOIRS.triple.duree; Son.jouer('record'); }
+    if (n === 'vite') { this.vite = POUVOIRS.vite.duree; Son.jouer('record'); }
     if (n === 'dard') this.dardRoyal();
   }
   bombe() { // bat tous les dragons qui sont devant Gaspard
@@ -587,7 +616,8 @@ class Jeu extends Phaser.Scene {
 // ---------- L'aventure : les niveaux s'enchaînent ----------
 const NIVEAUX = [
   { court: 'Guêpier', nom: 'Le guêpier', but: 'Tiens toute une journée sans perdre le guêpier !' },
-  { court: 'Forêt', nom: 'La forêt', but: 'Passe entre les arbres et les lianes sans les toucher !', cle: 'foret', ciel: [0x8fd3ff, 0xe6f7ff], sol: 0x4f8a2b, vit: 0.3, duree: 45 },
+  { court: 'Arbres', nom: 'La forêt', but: 'Passe entre les arbres sans les toucher !', cle: 'foret', ciel: [0x8fd3ff, 0xe6f7ff], sol: 0x4f8a2b, vit: 0.3, duree: 45 },
+  { court: 'Lianes', nom: 'Les lianes', but: 'Passe entre les lianes qui se balancent !', cle: 'lianes', ciel: [0x5fae8a, 0xd8f2c8], sol: 0x3f7a24, vit: 0.3, duree: 45 },
   { court: 'Volcan', nom: 'Le volcan', but: 'Évite la lave et les pierres qui tombent !', cle: 'volcan', ciel: [0x2a0c0c, 0xa8401a], sol: 0x2a1a14, vit: 0.3, duree: 45 },
   { court: 'Mer', nom: 'La mer', but: 'Remonte à la surface pour respirer !', cle: 'mer', ciel: [0x3aa0d8, 0x0a2a5a], sol: 0xc9b27a, vit: 0.2, duree: 60 }
 ];
@@ -621,14 +651,14 @@ class Course extends Phaser.Scene {
     const N = this.N = NIVEAUX[data.n], mer = N.cle === 'mer';
     Object.assign(this, { n: data.n, tour: data.tour || 1, score: data.score || 0, vies: VIES + (data.vies || 0), t: 0, dist: 0, invinc: 0, prochain: 200, ralenti: 0,
       prochainBonus: mer ? 12000 : 5000, prochainAir: 7000, prochainPouvoir: 20000 + Math.random() * 15000, prochainPierre: 2000, oxy: 100, oxyMax: 100, fini: false, obs: [], bonus: [],
-      prochainDragon: 7000, recharge: 0, venins: [] });
+      prochainDragon: 7000, recharge: 0, vite: 0, lent: 0, prochainMalus: 12000, venins: [] });
     this.cameras.main.setZoom(Z).centerOn(CX, CY);
     const f = this.add.graphics();
     f.fillGradientStyle(N.ciel[0], N.ciel[0], N.ciel[1], N.ciel[1], 1).fillRect(0, 0, W, H);
     if (mer) { f.fillStyle(0xbfe9ff).fillRect(0, 0, W, 46).fillStyle(0xffffff, 0.7).fillRect(0, 44, W, 4); f.fillStyle(N.sol).fillRect(0, H - 26, W, 26); }
     else f.fillStyle(N.sol).fillRect(0, H - 20, W, 20);
     if (N.cle === 'volcan') this.add.image(W * 0.75, H, 'etincelle').setScale(70 / Z).setTint(0xff4000).setAlpha(0.35).setBlendMode('ADD');
-    const deco = { foret: [[0x6b8e23, 0xa8c66c], 'NORMAL', { min: -20, max: 40 }], volcan: [[0xff6a00, 0xffc000], 'ADD', { min: -70, max: -10 }], mer: [[0xe0f6ff], 'NORMAL', { min: -60, max: -20 }] }[N.cle];
+    const deco = { lianes: [[0x6b8e23, 0xa8c66c], 'NORMAL', { min: -20, max: 40 }], foret: [[0x6b8e23, 0xa8c66c], 'NORMAL', { min: -20, max: 40 }], volcan: [[0xff6a00, 0xffc000], 'ADD', { min: -70, max: -10 }], mer: [[0xe0f6ff], 'NORMAL', { min: -60, max: -20 }] }[N.cle];
     this.add.particles(W + 10, 0, 'etincelle', { y: { min: 50, max: H }, speedX: { min: -520, max: -300 }, speedY: deco[2], lifespan: 3500,
       scale: { min: 0.3 / Z, max: 0.9 / Z }, alpha: 0.6, tint: deco[0], blendMode: deco[1], frequency: 70 }).setDepth(3);
     this.lianes = this.add.graphics().setDepth(5);
@@ -649,14 +679,14 @@ class Course extends Phaser.Scene {
     this.btnSon = texte(this, W - 12, H - 12, '', 16).setOrigin(1, 1).setInteractive({ useHandCursor: true }).on('pointerdown', () => Son.basculer());
     if (mer) { this.barreAir = this.add.graphics().setDepth(10); this.txtAir = texte(this, CX - 128, 64, 'Air', 16).setOrigin(1, 0.5); }
     this.viseur = this.add.image(-50, -50, 'viseur').setScale(1 / Z).setDepth(11);
-    this.majBarre = barrePouvoirs(this, n => ['gel', 'dard', 'bombe'].includes(n) || (n === 'oxy' && mer));
+    this.majBarre = barrePouvoirs(this, n => ['gel', 'dard', 'bombe', 'vite'].includes(n) || (n === 'oxy' && mer));
     for (const q of this.input.manager.pointers) q.surBouton = false; // on oublie le bouton touché dans le menu
     this.input.on('pointerdown', (q, dessous) => { q.surBouton = dessous.length > 0 || this.surBarre(q); });
     Son.changer(N.cle === 'volcan' ? 'Soir' : mer ? 'Nuit' : 'Midi');
     this.annonce(N.but);
     this.majHud();
   }
-  surBarre(q) { return doigtY(q) > H - 85 && Math.abs(doigtX(q) - CX) < 200; } // viser une case de pouvoir n'envoie pas le dragon au fond
+  surBarre(q) { return doigtY(q) > H - 85 && Math.abs(doigtX(q) - CX) < 237; } // viser une case de pouvoir n'envoie pas le dragon au fond
   mettrePause() { if (this.fini || this.vies <= 0 || !this.scene.isActive()) return; this.scene.pause(); this.scene.launch('pause', { de: 'course' }); }
   majHud() {
     this.txtScore.setText('Points : ' + this.score);
@@ -673,7 +703,8 @@ class Course extends Phaser.Scene {
   // ---------- Les obstacles ----------
   objet(x, parts, cercles) { for (const p of parts) p.dx = p.x - x; const o = { x, parts, cercles }; this.obs.push(o); return o; }
   arbre(x, yT) {
-    const tronc = this.add.rectangle(x, (yT + H) / 2, 26, H - yT, 0x6b4423).setStrokeStyle(3, 0x3e2612).setDepth(4);
+    const h = H - yT, tronc = this.add.image(x, H, 'tronc').setOrigin(0.5, 1).setScale(1 / Z).setDepth(4);
+    tronc.setCrop(0, (380 - h) * Z, 80 * Z, h * Z); // le haut du tronc est caché par le feuillage
     this.objet(x, [tronc, this.add.image(x, yT, 'feuillage').setScale(1 / Z).setDepth(5)], o => {
       const c = [{ x: o.x, y: yT - 6, r: 40 }, { x: o.x - 34, y: yT + 8, r: 28 }, { x: o.x + 34, y: yT + 8, r: 28 }];
       for (let y = yT + 46; y < H; y += 26) c.push({ x: o.x, y, r: 12 });
@@ -684,10 +715,10 @@ class Course extends Phaser.Scene {
     const ys = [yB - 40, yB - 115, yB - 190];
     this.objet(x, ys.map(y => this.add.image(x, y, 'feuillage').setScale(1.1 / Z).setDepth(5).setFlipY(true)), o => ys.map(y => ({ x: o.x, y, r: 46 })).concat([{ x: o.x - 38, y: yB - 50, r: 30 }, { x: o.x + 38, y: yB - 50, r: 30 }]));
   }
-  liane(x, L) {
+  liane(x, L, ph, sol) { // sol : elle pousse du sol au lieu de pendre
     const o = this.objet(x, [], o => o.pts.map(p => ({ x: p.x, y: p.y, r: 10 })));
-    Object.assign(o, { L, ph: Math.random() * 6, pts: [] });
-    o.maj = o => { const a = 0.2 * Math.sin(this.t * 0.0016 + o.ph); o.pts = []; for (let d = 0; d <= o.L; d += 20) o.pts.push({ x: o.x + Math.sin(a) * d, y: Math.cos(a) * d }); };
+    Object.assign(o, { L, ph, pts: [] });
+    o.maj = o => { const a = 0.2 * Math.sin(this.t * 0.0016 + o.ph); o.pts = []; for (let d = 0; d <= o.L; d += 20) o.pts.push({ x: o.x + Math.sin(a) * d, y: sol ? H - 20 - Math.cos(a) * d : Math.cos(a) * d }); };
   }
   volcan(x) {
     const o = this.objet(x, [this.add.image(x, H - 100, 'volcan').setScale(1 / Z).setDepth(4)], o =>
@@ -706,7 +737,7 @@ class Course extends Phaser.Scene {
     this.objet(x, [img], o => { const c = []; for (let y = H - 22 - h + 12; y < H - 22; y += 24) c.push({ x: o.x, y, r: 12 }); return c; });
   }
   dragon(x, y, lent) { // un dragon tout seul : il ne tire pas, et un seul venin suffit pour le battre
-    const anim = { foret: 'dragon1', volcan: 'dragon3', mer: 'bleu' }[this.N.cle], ph = Math.random() * 6;
+    const anim = { foret: 'dragon1', lianes: 'dragon2', volcan: 'dragon3', mer: 'bleu' }[this.N.cle], ph = Math.random() * 6;
     const img = this.add.sprite(x, y, anim + '_0').setScale(1 / Z).setDepth(7).setRotation(Math.PI).play(anim);
     const o = this.objet(x, [img], o => [{ x: o.x, y: img.y, r: 18 }]);
     const mer = this.N.cle === 'mer'; // dans la mer, il nage vite, ou bien (lent) il monte et descend sur place
@@ -731,17 +762,18 @@ class Course extends Phaser.Scene {
     Son.jouer('venin');
   }
   creer() {
-    const k = this.N.cle, x = W + 90, deuxieme = this.t > this.N.duree * 500, ecart = Math.max(150, 200 - this.tour * 10);
-    if (k === 'foret' && !deuxieme) { // des arbres, et le feuillage du haut : il faut passer entre les deux
+    const k = this.N.cle, x = W + 90, ecart = Math.max(150, 200 - this.tour * 10);
+    if (k === 'foret') { // des arbres, et le feuillage du haut : il faut passer entre les deux
       const yT = Phaser.Math.Between(240, 480);
       this.arbre(x, yT);
       if (yT - ecart > 100 && Math.random() < 0.75) this.branches(x, yT - ecart);
       this.prochain = 300 + Math.random() * 80;
-    } else if (k === 'foret') { // les lianes qui se balancent
-      if (!this.lianesDites) { this.lianesDites = true; this.annonce('Attention aux lianes !'); }
-      this.liane(x, Phaser.Math.Between(160, 330)); // assez courtes pour toujours laisser un passage au-dessus des arbres
-      if (Math.random() < 0.35) this.arbre(x + 170, Phaser.Math.Between(470, 520));
-      this.prochain = 340 + Math.random() * 100;
+    } else if (k === 'lianes') { // des lianes qui pendent, d'autres qui poussent du sol ; toujours un passage de 200 au moins
+      const libre = H - 20 - ecart - 20, h = Math.random(), ph = Math.random() * 6;
+      if (h < 0.3) this.liane(x, Phaser.Math.Between(200, 350), ph);
+      else if (h < 0.5) this.liane(x, Phaser.Math.Between(180, 320), ph, true);
+      else { const L = Phaser.Math.Between(90, libre - 90); this.liane(x, L, ph); this.liane(x, libre - L, ph, true); }
+      this.prochain = 320 + Math.random() * 100;
     } else if (k === 'volcan') { this.volcan(x + 60); this.prochain = 500 + Math.random() * 220; }
     else { // la mer
       const h = Math.random();
@@ -765,6 +797,7 @@ class Course extends Phaser.Scene {
     if (!sac[n] || this.vies <= 0 || !this.scene.isActive() || n === 'triple' || (n === 'oxy' && !mer)) return;
     sac[n]--;
     if (n === 'gel') { this.ralenti = 5000; Son.jouer('gel'); this.annonce('Gel : tout va lentement !'); }
+    if (n === 'vite') { this.vite = POUVOIRS.vite.duree; Son.jouer('record'); this.annonce('Vol rapide !'); }
     if (n === 'oxy') { this.oxyMax = 200; this.oxy = 200; Son.jouer('miel'); this.annonce('Deux fois plus d\'air !'); }
     if (n === 'dard' || n === 'bombe') { // tout ce qui est devant Gaspard (dard : tout l'écran) disparaît
       Son.jouer(n === 'dard' ? 'eclair' : 'battu'); this.cameras.main.flash(300, 255, 200, 80);
@@ -781,10 +814,11 @@ class Course extends Phaser.Scene {
     let vx = k.right.isDown - k.left.isDown, vy = k.down.isDown - k.up.isDown;
     if (p.isDown && p.surBouton && p.getDistance() > 60 && !this.surBarre(p)) p.surBouton = false; // le doigt a glissé hors du bouton : on le suit
     const doigt = p.isDown && !p.surBouton;
-    let sp = mer ? 0.24 : 0.3;
+    this.vite = Math.max(0, this.vite - dt); this.lent = Math.max(0, this.lent - dt);
+    let sp = (mer ? 0.21 : 0.26) * elan(this);
     if (doigt) { // Gaspard reste collé au doigt (ou à la souris)
       const dx = doigtX(p) - g.x, dy = doigtY(p) - g.y, d = Math.hypot(dx, dy);
-      vx = d ? dx / d : 0; vy = d ? dy / d : 0; sp = Math.min(3, d / dt);
+      vx = d ? dx / d : 0; vy = d ? dy / d : 0; sp = Math.min((this.lent > 0 ? 0.13 : 0.9) * (this.vite > 0 ? ELAN : 1), d / dt); // un peu moins vite que le doigt
     }
     const n = Math.hypot(vx, vy) || 1;
     g.x = Phaser.Math.Clamp(g.x + vx / n * sp * dt, 40, doigt ? W - 40 : Math.max(g.x, W * 0.6)); // doigt levé : il reste où il est
@@ -846,9 +880,13 @@ class Course extends Phaser.Scene {
         if (mer) this.donner(W + 30, H - 110, 'coeur', () => { this.vies++; this.bulle(g.x, g.y - 30, '+1 vie !', '#ffd21f'); });
         else this.donner(W + 30, Phaser.Math.Between(80, H - 120), 'miel', () => { this.vies++; this.bulle(g.x, g.y - 30, '+1 vie !', '#ffd21f'); });
       }
+      if ((this.prochainMalus -= dt) <= 0) { // la bulle escargot, à éviter
+        this.prochainMalus = 14000 + Math.random() * 8000;
+        const b = this.donner(W + 30, Phaser.Math.Between(110, H - 130), 'p_malus', null); b.nom = 'malus'; b.setScale(0.8 / Z);
+      }
       if ((this.prochainPouvoir -= dt) <= 0) {
         this.prochainPouvoir = 25000 + Math.random() * 15000;
-        const nom = Phaser.Utils.Array.GetRandom(mer ? ['oxy', 'oxy', 'oxy', 'gel', 'gel', 'dard'] : ['gel', 'gel', 'gel', 'dard']);
+        const nom = Phaser.Utils.Array.GetRandom(mer ? ['oxy', 'oxy', 'oxy', 'gel', 'gel', 'dard', 'vite'] : ['gel', 'gel', 'gel', 'dard', 'vite']);
         const b = this.donner(W + 30, mer ? H - 110 : Phaser.Math.Between(80, H - 120), 'p_' + nom, null); b.nom = nom; b.setScale(0.8 / Z);
       }
       if (mer && (this.prochainAir -= dt) <= 0) { this.prochainAir = 7000 + Math.random() * 5000; this.donner(W + 30, Phaser.Math.Between(110, H - 150), 'bulleair', () => { this.oxy = Math.min(this.oxyMax, this.oxy + 35); this.bulle(g.x, g.y - 30, '+ air', '#e0f6ff'); }); }
