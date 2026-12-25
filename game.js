@@ -24,7 +24,7 @@ const rad = (id, stops, c = 0.4) => `<radialGradient id="${id}" cx="${c}" cy="${
 // Les dragons qu'on peut choisir : même force, seuls les couleurs et le crachat (tir) changent
 const HEROS = {
   gaspard: { nom: 'Guêpe', tir: 'venin', fx: 'vert', corps: ['#fff8b0', '#ffd21f', '#d98e00'], tete: ['#fffbd0', '#ffd21f', '#e0a000'], ailes: ['#ffb300', '#ffe680'], bord: '#6b4300', noir: '#1a1a1a' },
-  rouge: { nom: 'Rouge', tir: 'flamme', fx: 'feu', corps: ['#ff9a80', '#e0202a', '#8a0010'], tete: ['#ffb09a', '#e8303a', '#a00c1a'], ailes: ['#a00c1a', '#ff7a4a'], bord: '#4a0008', noir: '#3a0006' },
+  rouge: { nom: 'Rouge', tir: 'flamme', fx: 'feu', corps: ['#ff9a80', '#e0202a', '#8a0010'], tete: ['#ffb09a', '#e8303a', '#a00c1a'], ailes: ['#a00c1a', '#ff7a4a'], bord: '#4a0008', noir: '#3a0006', vitesse: 1.5 }, // il vole moitié plus vite que les autres
   boue: { nom: 'Boue', tir: 'flamme', fx: 'feu', corps: ['#ffc48a', '#c8691f', '#6e3410'], tete: ['#ffd09c', '#d67a2c', '#86421a'], ailes: ['#7a3a12', '#f0944a'], bord: '#3a1a08', noir: '#4a2209', ignifuge: true }, // les flammes ne lui font rien
   glace: { nom: 'Glace', tir: 'glacon', fx: 'glace', corps: ['#ffffff', '#c4ecff', '#6fb8e8'], tete: ['#ffffff', '#d6f3ff', '#86c6ee'], ailes: ['#7cc4f2', '#f0fbff'], bord: '#2a6a9a', noir: '#3d8fc9', cornes: true },
   ombre: { nom: 'Nuit', tir: 'flamme', fx: 'feu', corps: ['#8a4fc4', '#43206e', '#140820'], tete: ['#9a5fd4', '#54298a', '#1c0b30'], ailes: ['#1c0b30', '#8a3fd0'], bord: '#0c0414', noir: '#12061e', oeil: '#ffd21f', ligne: true },
@@ -302,7 +302,7 @@ function malus(s, o) { // la bulle escargot : à éviter ! Le dragon devient tr�
   s.lent = LENT; s.vite = 0; Son.jouer('aie'); s.fx.fumee.explode(16, o.x, o.y); o.destroy();
   s.bulle(s.g.x, s.g.y - 34, 'Tout lent !', '#ff8080');
 }
-const elan = s => (s.lent > 0 ? 0.4 : s.vite > 0 ? ELAN : 1); // ce qui multiplie la vitesse du dragon
+const elan = s => (HEROS[heros(s)].vitesse || 1) * (s.lent > 0 ? 0.4 : s.vite > 0 ? ELAN : 1); // ce qui multiplie la vitesse du dragon
 // Une plante carnivore empoisonnée pousse sous le dragon et l'avale
 function planter(s, x, y, dragonImg) {
   const p = s.add.image(x, y + 42, 'plante').setOrigin(0.5, 1).setScale(0).setDepth(9.1), v = s.add.image(x, y, dragonImg.texture.key).setScale(dragonImg.scaleX, dragonImg.scaleY).setRotation(dragonImg.rotation).setDepth(9.2);
@@ -887,7 +887,7 @@ class Course extends Phaser.Scene {
     let sp = (mer ? 0.21 : 0.26) * elan(this);
     if (doigt) { // Gaspard reste collé au doigt (ou à la souris)
       const dx = doigtX(p) - g.x, dy = doigtY(p) - g.y, d = Math.hypot(dx, dy);
-      vx = d ? dx / d : 0; vy = d ? dy / d : 0; sp = Math.min((this.lent > 0 ? 0.13 : 0.9) * (this.vite > 0 ? ELAN : 1), d / dt); // un peu moins vite que le doigt
+      vx = d ? dx / d : 0; vy = d ? dy / d : 0; sp = Math.min((this.lent > 0 ? 0.13 : 0.9) * (this.vite > 0 ? ELAN : 1) * (HEROS[heros(this)].vitesse || 1), d / dt); // un peu moins vite que le doigt
     }
     const n = Math.hypot(vx, vy) || 1;
     g.x = Phaser.Math.Clamp(g.x + vx / n * sp * dt, 40, doigt ? W - 40 : Math.max(g.x, W * 0.6)); // doigt levé : il reste où il est
