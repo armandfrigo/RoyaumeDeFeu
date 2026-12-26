@@ -481,9 +481,9 @@ class Jeu extends Phaser.Scene {
       const dx = g.x - r.x, dy = g.y - r.y, d = Math.hypot(dx, dy) || 1, min = r.r + 14;
       if (d < min) { g.x = r.x + dx / d * min; g.y = r.y + dy / d * min; }
     }
-    // Cracher tout droit, sans s'arrêter tant qu'on appuie : à toi de te mettre en face d'un dragon
+    // Cracher sans s'arrêter tant qu'on appuie ; le tir est un peu guidé vers un dragon qui est à peu près devant
     this.recharge -= dt;
-    const d = this.dir;
+    const d = this.guider();
     ligneTir(this, d.x * 0.55 + vent, d.y * 0.55, tir, (x, y) => rocher({ x, y }) || this.dragons.some(o => o.active && Math.hypot(o.x - x, o.y - y) < (o.r || 28)));
     if (tir && this.recharge <= 0) {
       this.recharge = 250;
@@ -585,6 +585,15 @@ class Jeu extends Phaser.Scene {
     for (const l of ['dragons', 'venins', 'feux', 'miels', 'objets']) this[l] = this[l].filter(o => o.active);
   }
   // ---------- Les pouvoirs ----------
+  guider() { // le dragon ennemi le plus proche, à moins de 60° de là où on regarde et pas trop loin ; sinon, tout droit
+    const g = this.g, a = this.dir.angle();
+    let best = null, min = 450;
+    for (const o of this.dragons) {
+      const e = Math.hypot(o.x - g.x, o.y - g.y);
+      if (o.active && e < min && Math.abs(Phaser.Math.Angle.Wrap(Math.atan2(o.y - g.y, o.x - g.x) - a)) < Math.PI / 3) { min = e; best = o; }
+    }
+    return best ? new Phaser.Math.Vector2(best.x - g.x, best.y - g.y).normalize() : this.dir;
+  }
   bougerPouvoirs(dt) {
     this.lent = Math.max(0, this.lent - dt);
     if ((this.prochainMalus -= dt) <= 0) { // la bulle escargot
