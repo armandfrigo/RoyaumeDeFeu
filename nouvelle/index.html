@@ -17,9 +17,11 @@ html,body{margin:0;width:100%;height:100%;height:100dvh;background:#3c9cc0;overf
 <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
 </head>
 <body>
-<script src="son.js"></script>
-<script src="partie.js"></script>
-<script src="quete.js"></script>
-<script src="game.js"></script>
+<script>
+// Toujours charger la dernière version du jeu, jamais celle gardée en mémoire par le navigateur
+for (const f of ['son.js', 'partie.js', 'quete.js', 'game.js']) {
+  const s = document.createElement('script'); s.src = f + '?v=' + Date.now(); s.async = false; document.body.append(s);
+}
+</script>
 </body>
 </html>

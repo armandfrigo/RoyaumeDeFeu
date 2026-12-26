@@ -29,6 +29,7 @@
 
 ## Technique
 - HTML + JavaScript, **sans étape de build** ni npm. Phaser 3.80.1 chargé depuis jsDelivr dans `index.html`.
+- Les deux `index.html` chargent les scripts avec `?v=` + l'heure : sans ça, la tablette gardait une ancienne version du jeu.
 - Publié par GitHub Pages depuis `main`, racine : https://armandfrigo.github.io/RoyaumeDeFeu/
 - Aucune image ni fichier audio : les dessins sont des SVG écrits en code, et le son est fait avec Web Audio.
 - Meilleur score dans `localStorage` (`gaspard-meilleur-score`), sans serveur.
