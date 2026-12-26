@@ -1,4 +1,4 @@
-# Gaspard, gardien du guêpier — notes pour Claude
+# Jeu de Gaspard — notes pour Claude
 
 ## Le projet
 - Jeu 2D dans le navigateur, imaginé par un enfant de 10 ans (le « game designer ») avec son père. Il joue surtout à la souris sur PC, et aussi sur iPhone.
@@ -9,14 +9,14 @@
 - Toujours demander avant de commit ou de push, sauf si la personne vient de le demander.
 
 ## Deux versions en ligne
-- Racine de `main` : l'ancien jeu (à ne modifier que si on le demande). Adresse : https://armandfrigo.github.io/RoyaumeDeFeu/
+- Racine de `main` : « Gaspard, gardien des œufs » (nommé « gardien du guêpier » jusqu'au 26/12 ; le projet s'appelle toujours « Jeu de Gaspard »), l'ancien jeu (à ne modifier que si on le demande). Adresse : https://armandfrigo.github.io/RoyaumeDeFeu/
 - Dossier `nouvelle/` : le nouveau jeu, « Gaspar, gardien des œufs » (deux mondes). Adresse : https://armandfrigo.github.io/RoyaumeDeFeu/nouvelle/
 - Depuis le 22/12, le nouveau jeu se développe **directement dans `nouvelle/` sur `main`**. La branche `deux-mondes` est gelée (son `CLAUDE.md` décrit encore le code du nouveau jeu).
 - Les deux jeux ont un bouton pause (scène `Pause`, touche P ou Échap). Ils se mettent aussi en pause et coupent le son quand la page est cachée (`visibilitychange` dans `son.js`).
 - Les deux versions partagent le même meilleur score (même clé `localStorage`).
 
 ## Ancien jeu (racine) : l'aventure en 5 niveaux (22/12)
-- `NIVEAUX` dans `game.js` : 1 guêpier (scène `Jeu`, finir une journée de 80 s), 2 forêt (que des arbres + feuillage du haut), 3 lianes (que des lianes, qui pendent ou poussent du sol), 4 volcan (lave, pierres), 5 mer (scène `Course` pour les niveaux 2 à 5, l'air baisse, il faut remonter à la surface, bulles d'air rares (7 à 12 s) pour obliger à remonter, cœurs rares et pouvoirs en bas). Après la mer, retour au guêpier, au tour suivant (plus dur). `aller(s, n, score, tour)` affiche l'écran `Niveau` puis lance le niveau.
+- `NIVEAUX` dans `game.js` : 1 nid (scène `Jeu`, l'ancien guêpier est devenu un nid avec cinq œufs de dragon, finir une journée de 80 s), 2 forêt (que des arbres + feuillage du haut), 3 lianes (que des lianes, qui pendent ou poussent du sol), 4 volcan (lave, pierres), 5 mer (scène `Course` pour les niveaux 2 à 5, l'air baisse, il faut remonter à la surface, bulles d'air rares (7 à 12 s) pour obliger à remonter, cœurs rares et pouvoirs en bas). Après la mer, retour au nid, au tour suivant (plus dur). `aller(s, n, score, tour)` affiche l'écran `Niveau` puis lance le niveau.
 - Dans `Course`, Gaspard suit le doigt ou la souris (0,9 px/ms au plus, un peu en retard exprès) ; aux flèches il va moins vite. Toujours laisser un passage entre les lianes, et entre l'arbre et le feuillage du haut.
 - Dans `Course`, quelques dragons seulement (un toutes les 11 à 15 s, sauf dans la mer, où des dragons bleus plus nombreux remplacent les poissons et les méduses ; 1 venin, +10, ils ne tirent pas) : c'est voulu, ces niveaux sont déjà difficiles. Gaspard y crache tout droit, avec Espace, ou sans s'arrêter tant que le doigt ou la souris est appuyé.
 - Position du doigt ou de la souris (dans les deux jeux) : toujours `doigtX(p)` et `doigtY(p)`, jamais `p.worldX` (Phaser le double quand on lance un niveau directement depuis le menu).
@@ -39,13 +39,13 @@
 - `son.js` : objet `Son`, avec la musique par ambiance (`AMB` : Menu, Matin, Midi, Soir, Nuit, Silence), les bruitages (`Son.jouer('venin' | 'touche' | 'battu' | 'aie' | 'vie' | 'miel' | 'roi' | 'fin' | 'record')`) et la touche M pour couper le son. Il contient des astuces iPhone : déblocage au toucher, `navigator.audioSession`, et un WAV muet en boucle pour jouer malgré le bouton silencieux.
 - `game.js` :
   - Constantes : hauteur logique `H` = 600. La largeur `W` s'adapte à l'écran (800 à 1300). `Z` = 2 : les textures sont dessinées 2× plus grandes, avec `setScale(1 / Z)` et une caméra zoomée ×Z. **Toute nouvelle image doit suivre cette règle**, et les textes passent par `texte()`.
-  - Dessins SVG : `gaspard(f, h)` (h = dragon choisi), `dragon(couleurs, f)` (f = 0 ou 1 pour les battements d'ailes), `fond()`, `guepier()`, `buissons()`, et `dessins()`, qui liste toutes les textures (rocher, soleil, lune, viseur, miel, cœurs, etc.).
+  - Dessins SVG : `gaspard(f, h)` (h = dragon choisi), `dragon(couleurs, f)` (f = 0 ou 1 pour les battements d'ailes), `fond()`, `nid()`, `buissons()`, et `dessins()`, qui liste toutes les textures (rocher, soleil, lune, viseur, miel, cœurs, etc.).
   - Scènes : `Chargement` (convertit les SVG en textures et crée les animations), `Menu`, `Jeu`, `Fin`.
   - Dans `Jeu` : `nouvellePhase()` (événements de chaque moment), `lumiere()` (couleur du ciel), `nouveauDragon(type)` et `update()` (déplacements, tirs, collisions, miel).
 
 ## Règles actuelles
-- Gaspard (dragon guêpe jaune et noir) protège le guêpier au centre du désert. Il se dirige aux flèches, crache avec Espace, ou suit le doigt ou la souris (bouton appuyé) en crachant sans s'arrêter. Dans tous les niveaux, le tir part tout droit devant lui, **sans viser tout seul** (c'est voulu) : il faut se mettre en face du dragon.
-- 10 points par venin qui touche. Le guêpier commence avec 3 vies (sans maximum) : un dragon qui entre enlève 1 vie, le Grand Dragon en enlève 2.
+- Gaspard (dragon guêpe jaune et noir) protège le nid au centre du désert. Il se dirige aux flèches, crache avec Espace, ou suit le doigt ou la souris (bouton appuyé) en crachant sans s'arrêter. Dans tous les niveaux, le tir part tout droit devant lui, **sans viser tout seul** (c'est voulu) : il faut se mettre en face du dragon.
+- 10 points par venin qui touche. Le nid commence avec 3 vies (sans maximum) : un dragon qui entre enlève 1 vie, le Grand Dragon en enlève 2.
 - Le feu ennemi bloque Gaspard 1 s. Le miel doré (toutes les 18 à 30 s) rend une vie.
 - Une journée dure 80 s (`JOUR`, `PHASES`) :
   - Matin : calme.
@@ -53,7 +53,7 @@
   - Soir : arrivée du Grand Dragon (8 + 2×jour PV, 3 boules de feu, +50 points).
   - Nuit : il fait sombre, avec des dragons de nuit semi-invisibles et plus rapides.
 - Chaque jour augmente l'agressivité (+25 %). Les dragons de feu ont 1 PV au début, jusqu'à 2 après 40 s et jusqu'à 3 après 90 s.
-- 4 rochers, deux de chaque côté du guêpier (un en haut, un en bas), arrêtent Gaspard, le venin et le feu.
+- 4 rochers, deux de chaque côté du nid (un en haut, un en bas), arrêtent Gaspard, le venin et le feu.
 
 ## Tester
 - En local : ouvrir `index.html` dans un navigateur (Internet nécessaire pour Phaser).

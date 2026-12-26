@@ -1,4 +1,4 @@
-// Gaspard, gardien du guêpier
+// Gaspard, gardien des œufs
 // La largeur s'adapte à l'écran (paysage de téléphone, écran large) pour remplir tout l'écran
 const H = 600, CY = H / 2, W = Math.round(Math.min(1300, Math.max(800, H * innerWidth / innerHeight))), CX = W / 2;
 const Z = 2; // finesse de l'image : tout est dessiné 2 fois plus grand
@@ -108,13 +108,20 @@ function fond() {
   <g fill="#9a7040" opacity=".35">${p}</g>${r}${c}<rect width="${W}" height="${H}" fill="url(#n)"/>`);
 }
 
-function guepier() {
-  let bandes = '';
-  for (let y = 28; y < 140; y += 16) bandes += `<path d="M5 ${y} Q40 ${y - 12} 75 ${y} T145 ${y}"/>`;
-  return svg(150, 150, `<defs>${rad('n', ['#f2e8d0', '#c9b28a', '#7d6240'])}${rad('o', ['#000:.45', '#000:0'], 0.5)}<clipPath id="k"><circle cx="75" cy="75" r="60"/></clipPath></defs>
-  <circle cx="82" cy="84" r="68" fill="url(#o)"/><circle cx="75" cy="75" r="61" fill="url(#n)" stroke="#6e5535" stroke-width="2"/>
-  <g clip-path="url(#k)" stroke="#9c7f55" stroke-width="2.5" fill="none" opacity=".7">${bandes}</g>
-  <ellipse cx="75" cy="100" rx="16" ry="11" fill="#6e5535"/><ellipse cx="75" cy="101" rx="12" ry="8" fill="#1f1205"/>`);
+function nid() { // un nid de brindilles vu de haut, avec cinq œufs de dragon
+  let h = 11; const alea = () => (h = (h * 16807) % 2147483647) / 2147483647;
+  let brins = '';
+  for (let i = 0; i < 150; i++) { // des brindilles couchées tout autour, un peu de travers
+    const a = alea() * Math.PI * 2, r = 41 + alea() * 19, t = a + Math.PI / 2 + (alea() - 0.5) * 0.9, l = 9 + alea() * 11;
+    const x = 75 + Math.cos(a) * r, y = 75 + Math.sin(a) * r, dx = Math.cos(t) * l, dy = Math.sin(t) * l;
+    brins += `<path d="M${(x - dx).toFixed(1)} ${(y - dy).toFixed(1)} Q${(x + Math.cos(a) * 3).toFixed(1)} ${(y + Math.sin(a) * 3).toFixed(1)} ${(x + dx).toFixed(1)} ${(y + dy).toFixed(1)}" stroke="${['#5a3a1c', '#8a5f33', '#b98a50', '#d9b277', '#74491f'][i % 5]}" stroke-width="${(2 + alea() * 2).toFixed(1)}"/>`;
+  }
+  const oeufs = [[60, 58, -18, 'r'], [88, 57, 16, 'b'], [52, 82, -8, 'v'], [97, 82, 10, 'j'], [75, 83, 0, 'm']].map(([x, y, a, c]) => `<g transform="translate(${x} ${y}) rotate(${a})">
+    <ellipse cx="2" cy="5" rx="13" ry="16" fill="#000" opacity=".3"/><path d="M0 -18 C9 -18 13 -4 13 3 C13 12 7 16 0 16 C-7 16 -13 12 -13 3 C-13 -4 -9 -18 0 -18Z" fill="url(#${c})" stroke="#3a2412" stroke-width="1.3"/>
+    <g fill="#fff" opacity=".55"><circle cx="5" cy="4" r="2.4"/><circle cx="-5" cy="8" r="1.8"/><circle cx="1" cy="-5" r="1.7"/><circle cx="-7" cy="-1" r="1.4"/></g><ellipse cx="-4" cy="-9" rx="2.4" ry="4.5" fill="#fff" opacity=".6" transform="rotate(20 -4 -9)"/></g>`).join('');
+  return svg(150, 150, `<defs>${rad('o', ['#000:.45', '#000:0'], 0.5)}${rad('f', ['#4a2f16', '#2a1808'], 0.5)}${rad('r', ['#ffc0b0', '#e0483a', '#8a1a14'])}${rad('b', ['#d0efff', '#4aa3e0', '#1c4f8a'])}${rad('v', ['#dcf7b0', '#6fbf3a', '#2c6a1a'])}${rad('j', ['#fff6b8', '#ffc928', '#b87a08'])}${rad('m', ['#ead0ff', '#9a55d8', '#4a1f80'])}</defs>
+  <circle cx="82" cy="84" r="68" fill="url(#o)"/><circle cx="75" cy="75" r="58" fill="#6b4522"/><circle cx="75" cy="75" r="43" fill="url(#f)"/>
+  <g fill="none" stroke-linecap="round">${brins}</g>${oeufs}`);
 }
 
 function buissons() {
@@ -132,7 +139,7 @@ const AUTRES = { bleu: ['#d6f6ff', '#2f9dff', '#0b2f8a'], sable: ['#fff0c0', '#c
 function dessins() {
   const couleurs = [['#ffc061', '#e8590c', '#7a2800'], ['#ff7b7b', '#c1121f', '#5c0000'], ['#d49bff', '#6a1b9a', '#2d0045']];
   const d = {
-    fond: fond(), guepier: guepier(), buissons: buissons(), 
+    fond: fond(), nid: nid(), buissons: buissons(), 
     glacon: svg(26, 26, `<defs>${rad('g', ['#ffffff', '#a8e4ff', '#2f8fe0'])}</defs><circle cx="13" cy="13" r="11" fill="url(#g)" stroke="#1c5fa8" stroke-width="1.5"/><path d="M13 5V21M6 9L20 17M20 9L6 17" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`),
     feuillette: svg(30, 18, `<path d="M1 9 Q12 -3 29 9 Q12 21 1 9Z" fill="#8fe04a" stroke="#1f5212" stroke-width="1.5"/><path d="M1 9 H24 M9 9 L14 5 M9 9 L14 13 M16 9 L20 6 M16 9 L20 12" stroke="#1f5212" stroke-width="1" fill="none"/>`),
     flamme: svg(40, 24, `<defs>${rad('f', ['#fff6c0', '#ffb000', '#ff3000'])}</defs><path d="M1 12 Q10 9 8 4 Q17 6 22 2 A10 10 0 0 1 22 22 Q17 18 8 20 Q10 15 1 12Z" fill="url(#f)" stroke="#8a0010" stroke-width="1.5" stroke-linejoin="round"/>`),
@@ -225,7 +232,7 @@ class Menu extends Phaser.Scene {
   create() {
     decor(this);
     const ny = 245;
-    this.add.image(CX, ny, 'guepier').setScale(1 / Z).setDepth(2);
+    this.add.image(CX, ny, 'nid').setScale(1 / Z).setDepth(2);
     this.add.image(CX, ny, 'buissons').setScale(1 / Z).setDepth(3);
     const g = this.add.sprite(0, 0, heros(this) + '0').setScale(1.5 / Z).setDepth(8).play(heros(this));
     const o = this.add.image(0, 0, 'ombre').setScale(1.4 / Z).setDepth(4);
@@ -234,11 +241,11 @@ class Menu extends Phaser.Scene {
       g.setPosition(CX + Math.cos(a) * 140, ny + Math.sin(a) * 85); o.setPosition(g.x + 14, g.y + 22);
       g.rotation = Math.atan2(Math.cos(a) * 85, -Math.sin(a) * 140); g.setFlipY(Math.sin(a) > 0);
     } });
-    texte(this, CX, 62, 'Gaspard, gardien du guêpier', 44, '#ffd21f');
+    texte(this, CX, 62, 'Gaspard, gardien des œufs', 44, '#ffd21f');
     const pan = this.add.graphics().setDepth(9);
     pan.fillStyle(0x2a1400, 0.55); pan.fillRoundedRect(CX - 305, 350, 610, 195, 18);
     texte(this, CX, 448, [
-      'Protège le guêpier des dragons de feu !',
+      'Protège les œufs des dragons de feu !',
       'Flèches : voler       Espace : cracher',
       'Sur tablette : pose ton doigt pour voler et cracher',
       'Miel doré : +1 vie    Bulle magique : un pouvoir (cases en bas, touches 1 à 6)',
@@ -341,7 +348,7 @@ class Jeu extends Phaser.Scene {
   create(data = {}) {
     this.depart = data; this.tour = data.tour || 1; this.finT = this.tour * JOUR * 1000;
     decor(this);
-    this.add.image(CX, CY, 'guepier').setScale(1 / Z).setDepth(2);
+    this.add.image(CX, CY, 'nid').setScale(1 / Z).setDepth(2);
     this.add.image(CX, CY, 'buissons').setScale(1 / Z).setDepth(3);
     // Les rochers : ils arrêtent Gaspard, le venin et le feu
     this.rochers = [];
@@ -414,7 +421,7 @@ class Jeu extends Phaser.Scene {
     this.phase = p; Son.changer(p);
     this.txtPhase.setText(`Jour ${this.jour} · ${p}`);
     this.icone.setTexture(p === 'Nuit' ? 'lune' : 'soleil');
-    if (p === 'Matin') this.annonce(this.jour === 1 ? 'Jour 1 : protège le guêpier !' : `Jour ${this.jour} : le soleil se lève`);
+    if (p === 'Matin') this.annonce(this.jour === 1 ? 'Jour 1 : protège les œufs !' : `Jour ${this.jour} : le soleil se lève`);
     if (p === 'Midi') { this.annonce('Midi : tempête de sable !'); this.tempete = 8000; this.sable.start(); }
     if (p === 'Soir') { this.annonce('Le soir tombe... le Grand Dragon arrive !'); this.roiDans = 3000; Son.jouer('roi'); }
     if (p === 'Nuit') this.annonce('La nuit ! Les dragons de nuit sortent');
@@ -664,7 +671,7 @@ class Jeu extends Phaser.Scene {
 
 // ---------- L'aventure : les niveaux s'enchaînent ----------
 const NIVEAUX = [
-  { court: 'Guêpier', nom: 'Le guêpier', but: 'Tiens toute une journée sans perdre le guêpier !' },
+  { court: 'Nid', nom: 'Le nid', but: 'Tiens toute une journée sans perdre les œufs !' },
   { court: 'Arbres', nom: 'La forêt', but: 'Passe entre les arbres sans les toucher !', cle: 'foret', ciel: [0x8fd3ff, 0xe6f7ff], sol: 0x4f8a2b, vit: 0.3, duree: 45 },
   { court: 'Lianes', nom: 'Les lianes', but: 'Passe entre les lianes qui se balancent !', cle: 'lianes', ciel: [0x5fae8a, 0xd8f2c8], sol: 0x3f7a24, vit: 0.3, duree: 45 },
   { court: 'Volcan', nom: 'Le volcan', but: 'Évite la lave et les pierres qui tombent !', cle: 'volcan', ciel: [0x2a0c0c, 0xa8401a], sol: 0x2a1a14, vit: 0.3, duree: 45 },
@@ -996,7 +1003,7 @@ class Pause extends Phaser.Scene {
 
 class Fin extends Phaser.Scene {
   constructor() { super('fin'); }
-  create({ score, jour, phase, titre = 'Le guêpier est tombé !', detail, n = 0 }) {
+  create({ score, jour, phase, titre = 'Les œufs sont perdus !', detail, n = 0 }) {
     decor(this);
     this.add.rectangle(CX, CY, W, H, 0x1a0a00, 0.45).setDepth(2);
     const record = score > meilleur();
