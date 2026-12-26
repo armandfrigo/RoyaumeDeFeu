@@ -45,7 +45,7 @@
   - Dans `Jeu` : `nouvellePhase()` (événements de chaque moment), `lumiere()` (couleur du ciel), `nouveauDragon(type)` et `update()` (déplacements, tirs, collisions, miel).
 
 ## Règles actuelles
-- Gaspard (dragon guêpe jaune et noir) protège le nid au centre du désert. Il se dirige aux flèches, crache avec Espace, ou suit le doigt ou la souris (bouton appuyé) en crachant sans s'arrêter. Au nid, le tir est un peu guidé (`guider()` : dragon le plus proche à moins de 60° de sa direction et 450 px), car sans aide c'était trop dur. Dans les niveaux 2 à 5, il part tout droit, **sans viser tout seul** (c'est voulu).
+- Gaspard (dragon guêpe jaune et noir) protège le nid au centre du désert. Il se dirige aux flèches, crache avec Espace, ou suit le doigt ou la souris (bouton appuyé) en crachant sans s'arrêter. Au nid, au doigt ou à la souris, le tir vise tout seul le dragon le plus proche (`guider()`) : c'est voulu, sans ça c'était trop dur ; aux flèches, il est seulement un peu guidé (60°, 450 px). Dans les niveaux 2 à 5, il part tout droit, **sans viser tout seul** (c'est voulu).
 - 10 points par venin qui touche. Le nid commence avec 3 vies (sans maximum) : un dragon qui entre enlève 1 vie, le Grand Dragon en enlève 2.
 - Le feu ennemi bloque Gaspard 1 s. Le miel doré (toutes les 18 à 30 s) rend une vie.
 - Une journée dure 80 s (`JOUR`, `PHASES`) :
