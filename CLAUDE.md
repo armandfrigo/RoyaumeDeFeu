@@ -6,7 +6,7 @@
 - Textes du jeu **en français, avec des mots simples**. Répondre en français, brièvement.
 - Abonnement Claude limité : rester sobre (lire seulement les parties utiles des fichiers, pas de refonte non demandée, pas de sous-agents).
 - **Poser systématiquement la question avant de coder si quelque chose n'est pas clair** (mots simples, des choix si possible). Si c'est clair, le faire directement.
-- Toujours demander avant de commit ou de push, sauf si la personne vient de le demander.
+- Accord donné le 26/12 : une fois un changement demandé **testé sans erreur**, le publier directement (commit et push sur `main`), sans redemander. Demander quand même avant de supprimer quelque chose d'important ou si la demande n'est pas claire.
 
 ## Deux versions en ligne
 - Racine de `main` : « Gaspard, gardien des œufs » (nommé « gardien du guêpier » jusqu'au 26/12 ; le projet s'appelle toujours « Jeu de Gaspard »), l'ancien jeu (à ne modifier que si on le demande). Adresse : https://armandfrigo.github.io/RoyaumeDeFeu/
