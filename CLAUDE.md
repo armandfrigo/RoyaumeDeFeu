@@ -53,7 +53,7 @@
   - Midi : tempête de sable (vent), dragons des sables en zigzag, et le feu est plus fréquent.
   - Soir : arrivée du Grand Dragon (10 + 2×jour PV, donc 12 le premier jour, 3 boules de feu, +50 points).
   - Nuit : il fait sombre, avec des dragons de nuit semi-invisibles et plus rapides.
-- Chaque jour augmente l'agressivité (+25 %). Au nid (31/12, demandé car trop dur) : peu de dragons, très lents, et **tous à 2 PV** (sauf le Grand Dragon).
+- Chaque jour augmente l'agressivité (+25 %). Au nid (31/12, demandé car trop dur) : très peu de dragons (environ 20 par journée, Grand Dragon compris), très lents, et **tous à 3 PV** (sauf le Grand Dragon).
 - 4 rochers, deux de chaque côté du nid (un en haut, un en bas), arrêtent Gaspard, le venin et le feu.
 
 ## Tester
