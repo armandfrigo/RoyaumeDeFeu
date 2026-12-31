@@ -26,7 +26,7 @@ const HEROS = {
   gaspard: { nom: 'Guêpe', tir: 'venin', fx: 'vert', corps: ['#fff8b0', '#ffd21f', '#d98e00'], tete: ['#fffbd0', '#ffd21f', '#e0a000'], ailes: ['#ffb300', '#ffe680'], bord: '#6b4300', noir: '#1a1a1a' },
   rouge: { nom: 'Rouge', tir: 'flamme', fx: 'feu', corps: ['#ff9a80', '#e0202a', '#8a0010'], tete: ['#ffb09a', '#e8303a', '#a00c1a'], ailes: ['#a00c1a', '#ff7a4a'], bord: '#4a0008', noir: '#3a0006', vitesse: 1.5 }, // il vole moitié plus vite que les autres
   boue: { nom: 'Boue', tir: 'flamme', fx: 'feu', corps: ['#ffc48a', '#c8691f', '#6e3410'], tete: ['#ffd09c', '#d67a2c', '#86421a'], ailes: ['#7a3a12', '#f0944a'], bord: '#3a1a08', noir: '#4a2209', ignifuge: true }, // les flammes ne lui font rien
-  glace: { nom: 'Glace', tir: 'glacon', fx: 'glace', corps: ['#ffffff', '#c4ecff', '#6fb8e8'], tete: ['#ffffff', '#d6f3ff', '#86c6ee'], ailes: ['#7cc4f2', '#f0fbff'], bord: '#2a6a9a', noir: '#3d8fc9', cornes: true, degats: 1.5 }, // chaque boule de glace enlève une vie et demie
+  glace: { nom: 'Glace', tir: 'glacon', fx: 'glace', corps: ['#ffffff', '#c4ecff', '#6fb8e8'], tete: ['#ffffff', '#d6f3ff', '#86c6ee'], ailes: ['#7cc4f2', '#f0fbff'], bord: '#2a6a9a', noir: '#3d8fc9', cornes: true, degats: 1.5, gelDouble: true }, // il gagne les gels par deux ; chaque boule de glace enlève une vie et demie
   ombre: { nom: 'Nuit', tir: 'flamme', fx: 'feu', corps: ['#8a4fc4', '#43206e', '#140820'], tete: ['#9a5fd4', '#54298a', '#1c0b30'], ailes: ['#1c0b30', '#8a3fd0'], bord: '#0c0414', noir: '#12061e', oeil: '#ffd21f', ligne: true },
   // Sable : son feu ne va pas loin (portee), mais il tue d'un coup le dragon qu'il touche
   dune: { nom: 'Sable', tir: 'flamme', fx: 'feu', corps: ['#fff6a8', '#ffdc3a', '#e0a81a'], tete: ['#fffac8', '#ffe358', '#eab52a'], ailes: ['#f2bd22', '#fff0a0'], bord: '#8a6208', noir: '#d9a012', portee: 190, contact: true },
@@ -320,9 +320,10 @@ function planter(s, x, y, dragonImg) {
 function gagnerPouvoir(s, o) {
   if (o.nom === 'malus') return malus(s, o);
   const sac = s.registry.get('sac') || SAC_VIDE();
-  sac[o.nom]++; s.registry.set('sac', sac);
+  const nb = o.nom === 'gel' && HEROS[heros(s)].gelDouble ? 2 : 1;
+  sac[o.nom] += nb; s.registry.set('sac', sac);
   s.fx.or.explode(24, o.x, o.y); Son.jouer('miel'); o.destroy();
-  s.bulle(s.g.x, s.g.y - 34, POUVOIRS[o.nom].nom + ' !', '#ffd21f');
+  s.bulle(s.g.x, s.g.y - 34, POUVOIRS[o.nom].nom + (nb > 1 ? ' x' + nb : '') + ' !', '#ffd21f');
   if (!s.registry.get('dit')) { s.registry.set('dit', true); s.annonce('Touche sa case en bas (ou son numéro) pour l\'utiliser !'); }
 }
 function barrePouvoirs(s, utilisable) {
