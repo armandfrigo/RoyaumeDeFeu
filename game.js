@@ -687,6 +687,7 @@ const NIVEAUX = [
   { court: 'Volcan', nom: 'Le volcan', but: 'Évite la lave et les pierres qui tombent !', cle: 'volcan', ciel: [0x2a0c0c, 0xa8401a], sol: 0x2a1a14, vit: 0.3, duree: 45 },
   { court: 'Mer', nom: 'La mer', but: 'Remonte à la surface pour respirer !', cle: 'mer', ciel: [0x3aa0d8, 0x0a2a5a], sol: 0xc9b27a, vit: 0.2, duree: 60 }
 ];
+const TABLETTE = 1.15; // au doigt, c'est plus facile qu'aux flèches : les niveaux 2 à 5 vont un peu plus vite
 const VIES = 3; // vies ajoutées en arrivant dans un niveau ; celles qui restent sont gardées, sans maximum
 function aller(s, n, score = 0, tour = 1, vies = 0) { s.scene.start('niveau', { n, score, tour, vies }); }
 
@@ -877,7 +878,7 @@ class Course extends Phaser.Scene {
     this.t += dt;
     const N = this.N, g = this.g, k = this.touches, p = this.input.activePointer, mer = N.cle === 'mer';
     this.ralenti = Math.max(0, this.ralenti - dt); this.invinc -= dt;
-    const v = N.vit * (1 + 0.15 * (this.tour - 1)) * (1 + this.t * 0.000008) * (this.ralenti > 0 ? 0.45 : 1);
+    const v = N.vit * (p.wasTouch ? TABLETTE : 1) * (1 + 0.15 * (this.tour - 1)) * (1 + this.t * 0.000008) * (this.ralenti > 0 ? 0.45 : 1);
     // Gaspard
     let vx = k.right.isDown - k.left.isDown, vy = k.down.isDown - k.up.isDown;
     if (p.isDown && p.surBouton && p.getDistance() > 60 && !this.surBarre(p)) p.surBouton = false; // le doigt a glissé hors du bouton : on le suit
