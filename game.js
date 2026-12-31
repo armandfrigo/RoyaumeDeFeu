@@ -682,7 +682,7 @@ class Jeu extends Phaser.Scene {
 // ---------- L'aventure : les niveaux s'enchaînent ----------
 const NIVEAUX = [
   { court: 'Nid', nom: 'Le nid', but: 'Tiens toute une journée sans perdre les œufs !' },
-  { court: 'Arbres', nom: 'La forêt', but: 'Passe entre les arbres sans les toucher !', cle: 'foret', ciel: [0x8fd3ff, 0xe6f7ff], sol: 0x4f8a2b, vit: 0.3, duree: 45 },
+  { court: 'Arbres', nom: 'La forêt', but: 'Passe entre les arbres sans les toucher !', cle: 'foret', ciel: [0x8fd3ff, 0xe6f7ff], sol: 0x4f8a2b, vit: 0.4, duree: 45 },
   { court: 'Lianes', nom: 'Les lianes', but: 'Passe entre les lianes qui se balancent !', cle: 'lianes', ciel: [0x5fae8a, 0xd8f2c8], sol: 0x3f7a24, vit: 0.3, duree: 45 },
   { court: 'Volcan', nom: 'Le volcan', but: 'Évite la lave et les pierres qui tombent !', cle: 'volcan', ciel: [0x2a0c0c, 0xa8401a], sol: 0x2a1a14, vit: 0.3, duree: 45 },
   { court: 'Mer', nom: 'La mer', but: 'Remonte à la surface pour respirer !', cle: 'mer', ciel: [0x3aa0d8, 0x0a2a5a], sol: 0xc9b27a, vit: 0.2, duree: 60 }
@@ -825,7 +825,7 @@ class Course extends Phaser.Scene {
       const yT = Phaser.Math.Between(240, 480);
       this.arbre(x, yT);
       if (yT - ecart > 100 && Math.random() < 0.75) this.branches(x, yT - ecart);
-      this.prochain = 300 + Math.random() * 80;
+      this.prochain = 370 + Math.random() * 80; // assez d'écart pour avoir le temps de changer de hauteur, même aux flèches
     } else if (k === 'lianes') { // des lianes qui pendent, d'autres qui poussent du sol ; toujours un passage de 200 au moins
       const libre = H - 20 - ecart - 20, h = Math.random(), ph = Math.random() * 6;
       if (h < 0.3) this.liane(x, Phaser.Math.Between(200, 350), ph);
