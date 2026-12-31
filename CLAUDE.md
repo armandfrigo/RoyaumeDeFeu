@@ -51,9 +51,9 @@
 - Une journée dure 80 s (`JOUR`, `PHASES`) :
   - Matin : calme.
   - Midi : tempête de sable (vent), dragons des sables en zigzag, et le feu est plus fréquent.
-  - Soir : arrivée du Grand Dragon (8 + 2×jour PV, 3 boules de feu, +50 points).
+  - Soir : arrivée du Grand Dragon (5 + 2×jour PV, 3 boules de feu, +50 points).
   - Nuit : il fait sombre, avec des dragons de nuit semi-invisibles et plus rapides.
-- Chaque jour augmente l'agressivité (+25 %). Les dragons de feu ont 1 PV au début, jusqu'à 2 après 40 s et jusqu'à 3 après 90 s.
+- Chaque jour augmente l'agressivité (+25 %). Les dragons de feu ont 1 PV au début, jusqu'à 2 après 50 s et jusqu'à 3 après 100 s. Niveau 1 rendu plus facile le 31/12 (dragons moins nombreux, plus lents, moins de feu) : il était trop dur à passer.
 - 4 rochers, deux de chaque côté du nid (un en haut, un en bas), arrêtent Gaspard, le venin et le feu.
 
 ## Tester
