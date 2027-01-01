@@ -270,7 +270,8 @@ class Menu extends Phaser.Scene {
   create() {
     decor(this);
     const g = nidEtDragon(this);
-    texte(this, CX, 72, 'Gaspard, gardien des œufs', 44, '#ffd21f');
+    const titre = texte(this, CX, 72, (joueur() ? joueur().nom : 'Gaspard') + ', gardien des œufs', 44, '#ffd21f'); // le joueur est le gardien
+    if (titre.width > W - 190) titre.setScale((W - 190) / titre.width);
     const pan = this.add.graphics().setDepth(9);
     pan.fillStyle(0x2a1400, 0.55); pan.fillRoundedRect(CX - 305, 350, 610, 195, 18);
     texte(this, CX, 448, [
