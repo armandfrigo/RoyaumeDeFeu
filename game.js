@@ -294,7 +294,7 @@ class Menu extends Phaser.Scene {
       texte(this, x, 566, `${i + 1}. ${N.court}`, 18).setDepth(11);
     });
     // Choisir son dragon (toucher une case, ou flèches haut et bas)
-    for (const [i, txt, page, data] of [[-1, 'Créer un compte', 'compte'], [0, 'Classement', 'scores', { page: 'classement' }], [1, 'Mon compte', 'scores', { page: 'moi' }]]) {
+    for (const [i, txt, page, data] of [[-0.5, 'Classement', 'scores', { page: 'classement' }], [0.5, 'Mon compte', 'scores', { page: 'moi' }]]) {
       const x = CX + i * 172; // en haut, côte à côte
       this.add.rectangle(x, 23, 162, 34, 0x1c5a7a, 0.95).setStrokeStyle(3, 0xffe27a).setDepth(10).setInteractive({ useHandCursor: true }).on('pointerdown', () => this.scene.start(page, data));
       texte(this, x, 23, txt, 16).setDepth(11);
@@ -305,7 +305,7 @@ class Menu extends Phaser.Scene {
     texte(this, 64, 116, 'Retour', 16).setDepth(11);
     texte(this, 10, 14, joueur() ? 'Utilisateur :' : '', 13, '#fff3b0').setOrigin(0, 0.5); // en haut à gauche : qui joue
     const qui = texte(this, 10, joueur() ? 34 : 23, joueur() ? joueur().nom : 'Tous les utilisateurs', 17, '#b6ff5c').setOrigin(0, 0.5);
-    if (qui.width > CX - 268) qui.setScale((CX - 268) / qui.width); // ne pas toucher les boutons
+    if (qui.width > CX - 182) qui.setScale((CX - 182) / qui.width); // ne pas toucher les boutons
     texte(this, W - 75, 102, 'Ton dragon', 20, '#fff3b0');
     const noms = Object.keys(HEROS), cases = noms.map((h, i) => {
       const y = 135 + i * 39;
