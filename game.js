@@ -3,7 +3,7 @@
 const H = 600, CY = H / 2, W = Math.round(Math.min(1300, Math.max(800, H * innerWidth / innerHeight))), CX = W / 2;
 const Z = 2; // finesse de l'image : tout est dessiné 2 fois plus grand
 const CLE = 'gaspard-meilleur-score';
-// Les comptes : gardés seulement sur cet appareil (localStorage), sans mot de passe ni Internet. [{ nom, dragon, meilleur, scores: [[points, date]], semaine: [lundi, meilleur de la semaine] }]
+// Les comptes : gardés seulement sur cet appareil (localStorage), sans mot de passe ni Internet. [{ nom, dragon, meilleur, scores: [[points, date]], semaine: [lundi, meilleur de la semaine], precedente: la semaine d'avant }]
 const CLE_COMPTES = 'gaspard-comptes', CLE_JOUEUR = 'gaspard-joueur', MAX_COMPTES = 5;
 const comptes = () => { try { const l = JSON.parse(localStorage.getItem(CLE_COMPTES)); return Array.isArray(l) ? l : []; } catch { return []; } };
 const joueur = () => comptes().find(c => c.nom === localStorage.getItem(CLE_JOUEUR));
@@ -14,11 +14,14 @@ function garder(quoi) { // note le dragon ou le meilleur score du joueur
 const CLE_SCORES = 'gaspard-scores'; // les scores faits sans compte
 const mesScores = () => { if (joueur()) return joueur().scores || []; try { const l = JSON.parse(localStorage.getItem(CLE_SCORES)); return Array.isArray(l) ? l : []; } catch { return []; } };
 // Le classement repart de zéro chaque lundi à minuit (les records de « Mon compte » restent)
-const lundi = () => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d.getTime(); };
-const scoreSemaine = c => Math.max(0, c.semaine && c.semaine[0] === lundi() ? c.semaine[1] : 0, ...(c.scores || []).filter(x => x[1] >= lundi()).map(x => x[0]));
+const lundi = (avant = 0) => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7 - 7 * avant); return d.getTime(); }; // avant = 1 : le lundi de la semaine d'avant
+const scoreSemaine = (c, avant = 0) => { // le meilleur score de cette semaine, ou de la semaine d'avant
+  const debut = lundi(avant), fin = avant ? lundi(avant - 1) : Infinity;
+  return Math.max(0, ...[c.semaine, c.precedente].filter(x => x && x[0] === debut).map(x => x[1]), ...(c.scores || []).filter(x => x[1] >= debut && x[1] < fin).map(x => x[0]));
+};
 function noterScore(pts) { // les 100 dernières parties
   const l = [[pts, Date.now()], ...mesScores()].slice(0, 100);
-  if (joueur()) garder({ meilleur: Math.max(pts, meilleur()), scores: l, semaine: [lundi(), Math.max(pts, scoreSemaine(joueur()))] }); else localStorage.setItem(CLE_SCORES, JSON.stringify(l));
+  if (joueur()) garder({ meilleur: Math.max(pts, meilleur()), scores: l, semaine: [lundi(), Math.max(pts, scoreSemaine(joueur()))], precedente: [lundi(1), scoreSemaine(joueur(), 1)] }); else localStorage.setItem(CLE_SCORES, JSON.stringify(l));
 }
 const meilleur = () => (joueur() ? joueur().meilleur || 0 : +localStorage.getItem(CLE) || 0);
 const POLICE = "'Trebuchet MS', Verdana, sans-serif";
@@ -159,6 +162,7 @@ function dessins() {
     fond: fond(), nid: nid(), buissons: buissons(), 
     glacon: svg(26, 26, `<defs>${rad('g', ['#ffffff', '#a8e4ff', '#2f8fe0'])}</defs><circle cx="13" cy="13" r="11" fill="url(#g)" stroke="#1c5fa8" stroke-width="1.5"/><path d="M13 5V21M6 9L20 17M20 9L6 17" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`),
     feuillette: svg(30, 18, `<path d="M1 9 Q12 -3 29 9 Q12 21 1 9Z" fill="#8fe04a" stroke="#1f5212" stroke-width="1.5"/><path d="M1 9 H24 M9 9 L14 5 M9 9 L14 13 M16 9 L20 6 M16 9 L20 12" stroke="#1f5212" stroke-width="1" fill="none"/>`),
+    couronne: svg(36, 28, `<path d="M3 24 L1 6 L11 14 L18 2 L25 14 L35 6 L33 24Z" fill="#ffd21f" stroke="#8a5000" stroke-width="2" stroke-linejoin="round"/><circle cx="18" cy="18" r="3" fill="#e0202a"/><circle cx="9" cy="19" r="2" fill="#2f9dff"/><circle cx="27" cy="19" r="2" fill="#3fbf4a"/>`),
     flamme: svg(40, 24, `<defs>${rad('f', ['#fff6c0', '#ffb000', '#ff3000'])}</defs><path d="M1 12 Q10 9 8 4 Q17 6 22 2 A10 10 0 0 1 22 22 Q17 18 8 20 Q10 15 1 12Z" fill="url(#f)" stroke="#8a0010" stroke-width="1.5" stroke-linejoin="round"/>`),
     venin: svg(22, 22, `<defs>${rad('v', ['#f4ffd0', '#9dff2e', '#3fbf00:0'], 0.5)}</defs><circle cx="11" cy="11" r="11" fill="url(#v)"/>`),
     feu: svg(28, 28, `<defs>${rad('f', ['#fffbe0', '#ffd000', '#ff5a00', '#ff2000:0'], 0.5)}</defs><circle cx="14" cy="14" r="14" fill="url(#f)"/>`),
@@ -392,7 +396,13 @@ class Scores extends Phaser.Scene {
         texte(this, CX - 130, y, c.nom, 26).setOrigin(0, 0.5);
         texte(this, CX + 285, y, c.pts + ' points', 26, coul).setOrigin(1, 0.5);
       });
-      texte(this, CX, 470, 'Les joueurs de cet appareil  ·  tout repart à zéro chaque lundi à minuit', 16, '#fff3b0');
+      // Le gagnant de la semaine d'avant (ou les gagnants, en cas d'égalité)
+      const max = Math.max(0, ...l.map(c => scoreSemaine(c, 1))), rois = l.filter(c => max && scoreSemaine(c, 1) === max).map(c => c.nom);
+      if (rois.length) {
+        const t = texte(this, CX + 18, 443, `Semaine d'avant : ${rois.length > 2 ? rois.length + ' gagnants' : rois.join(' et ')}, ${max} points`, 20, '#ffd21f');
+        this.add.image(t.x - t.width / 2 - 24, 441, 'couronne').setScale(1 / Z).setDepth(10);
+      }
+      texte(this, CX, 472, 'Les joueurs de cet appareil  ·  tout repart à zéro chaque lundi à minuit', 16, '#fff3b0');
       return;
     }
     const c = joueur(), tous = mesScores().sort((a, b) => b[0] - a[0]), h = heros(this), parPage = 12; // du meilleur au moins bon
