@@ -693,7 +693,7 @@ const TABLETTE = 1.15; // au doigt, c'est plus facile qu'aux flèches : les nive
 const VIES = 3, VIES_MAX = 15; // vies ajoutées en arrivant dans un niveau ; celles qui restent sont gardées, jusqu'à 15 en tout
 const arrivee = vies => Math.min(VIES_MAX, VIES + (vies || 0));
 function gagnerVie(s, x, y) {
-  if (s.vies >= VIES_MAX) return s.bulle(x, y, 'Déjà ' + VIES_MAX + ' vies !', '#ffd21f');
+  if (s.vies >= VIES_MAX) { s.score += 20; serie(s, 20); s.majHud(); return s.bulle(x, y, '+20 points !', '#ffd21f'); } // déjà au maximum : des points
   s.vies++; s.majHud(); s.bulle(x, y, '+1 vie !', '#ffd21f');
 }
 function aller(s, n, score = 0, tour = 1, vies = 0) { s.scene.start('niveau', { n, score, tour, vies }); }
