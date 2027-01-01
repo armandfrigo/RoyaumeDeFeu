@@ -684,7 +684,7 @@ class Jeu extends Phaser.Scene {
 // ---------- L'aventure : les niveaux s'enchaînent ----------
 const NIVEAUX = [
   { court: 'Nid', nom: 'Le nid', but: 'Tiens toute une journée sans perdre les œufs !' },
-  { court: 'Arbres', nom: 'La forêt', but: 'Passe entre les arbres sans les toucher !', cle: 'foret', ciel: [0x8fd3ff, 0xe6f7ff], sol: 0x4f8a2b, vit: 0.4, duree: 45 },
+  { court: 'Arbres', nom: 'La forêt', but: 'Passe entre les arbres sans les toucher !', cle: 'foret', ciel: [0x8fd3ff, 0xe6f7ff], sol: 0x4f8a2b, vit: 0.5, duree: 45 },
   { court: 'Lianes', nom: 'Les lianes', but: 'Passe entre les lianes qui se balancent !', cle: 'lianes', ciel: [0x5fae8a, 0xd8f2c8], sol: 0x3f7a24, vit: 0.3, duree: 45 },
   { court: 'Volcan', nom: 'Le volcan', but: 'Évite la lave et les pierres qui tombent !', cle: 'volcan', ciel: [0x2a0c0c, 0xa8401a], sol: 0x2a1a14, vit: 0.3, duree: 45 },
   { court: 'Mer', nom: 'La mer', but: 'Remonte à la surface pour respirer !', cle: 'mer', ciel: [0x3aa0d8, 0x0a2a5a], sol: 0xc9b27a, vit: 0.2, duree: 60 }
@@ -833,13 +833,12 @@ class Course extends Phaser.Scene {
       const yT = Phaser.Math.Between(240, 480);
       this.arbre(x, yT);
       if (yT - ecart > 100 && Math.random() < 0.75) this.branches(x, yT - ecart);
-      this.prochain = 370 + Math.random() * 80; // assez d'écart pour avoir le temps de changer de hauteur, même aux flèches
-    } else if (k === 'lianes') { // des lianes qui pendent, d'autres qui poussent du sol ; toujours un passage de 200 au moins
-      const libre = H - 20 - ecart - 20, h = Math.random(), ph = Math.random() * 6;
-      if (h < 0.3) this.liane(x, Phaser.Math.Between(200, 350), ph);
-      else if (h < 0.5) this.liane(x, Phaser.Math.Between(180, 320), ph, true);
-      else { const L = Phaser.Math.Between(90, libre - 90); this.liane(x, L, ph); this.liane(x, libre - L, ph, true); }
-      this.prochain = 320 + Math.random() * 100;
+      this.prochain = 450 + Math.random() * 80; // assez d'écart pour avoir le temps de changer de hauteur, même aux flèches
+    } else if (k === 'lianes') { // une liane du bas, puis une du haut... : assez longues pour qu'on ne puisse pas rester à la même hauteur
+      const ph = 0; // toutes se balancent ensemble, sinon le passage entre deux lianes se fermerait
+      if (Math.random() < 0.2) { const libre = H - 40 - ecart, L = Phaser.Math.Between(90, libre - 90); this.liane(x, L, ph); this.liane(x, libre - L, ph, true); } // parfois, un passage tout droit entre deux
+      else { this.lianeBas = !this.lianeBas; this.liane(x, this.lianeBas ? Phaser.Math.Between(300, 350) : Phaser.Math.Between(325, 370), ph, this.lianeBas); }
+      this.prochain = 330 + Math.random() * 50;
     } else if (k === 'volcan') { this.volcan(x + 60); this.prochain = 500 + Math.random() * 220; }
     else { // la mer
       const h = Math.random();
