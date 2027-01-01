@@ -340,7 +340,7 @@ class Compte extends Phaser.Scene {
     champ.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') creer(); }); // M et les flèches écrivent, sans toucher au jeu
     bouton(CX + 152, 433, 146, 'Créer', 0x1c7a3a, creer, 46);
     bouton(moi ? CX - 110 : CX, 548, 200, 'Retour', 0x1c5a7a, () => this.scene.start('menu'));
-    if (moi) bouton(CX + 110, 548, 200, 'Sans compte', 0x1c5a7a, () => { localStorage.removeItem(CLE_JOUEUR); this.scene.start('menu'); });
+    if (moi) bouton(CX + 110, 548, 200, 'Pas de compte', 0x1c5a7a, () => { localStorage.removeItem(CLE_JOUEUR); this.scene.start('menu'); });
     // Les comptes déjà créés : les toucher pour jouer, × deux fois pour les enlever
     if (liste.length) texte(this, W - 90, 102, 'Les joueurs', 20, '#fff3b0');
     liste.forEach((c, i) => {
@@ -830,10 +830,13 @@ class Niveau extends Phaser.Scene {
     texte(this, CX, 380, (vies >= VIES_MAX ? `Tu as ${VIES_MAX} vies, c'est le maximum !` : vies ? `Tu gagnes ${arrivee(vies) - vies} vie${arrivee(vies) - vies > 1 ? 's' : ''} : tu en as ${arrivee(vies)} !` : `Tu as ${VIES} vies.`) + (n ? ' Chaque chose touchée en enlève une.' : ''), 22);
     if (score) texte(this, CX, 430, 'Points : ' + score, 24);
     const debut = Date.now(), start = () => { if (Date.now() - debut > 600) this.scene.start(n ? 'course' : 'jeu', { n, score, tour, vies }); };
-    const demander = this.registry.get('quiJoue') && comptes().length; // seulement en venant du menu, pas entre deux niveaux
+    const menu = this.registry.get('quiJoue'), demander = menu && comptes().length; // seulement en venant du menu, pas entre deux niveaux
     this.registry.set('quiJoue', false); Son.changer('Menu');
     const go = texte(this, CX, demander ? 438 : 520, demander ? 'Qui es-tu ? Touche ton nom pour jouer' : 'Espace ou touche l\'écran pour commencer', 26, '#b6ff5c');
     this.tweens.add({ targets: go, alpha: 0.35, yoyo: true, repeat: -1, duration: 650 });
+    if (menu && !demander) { // personne n'a encore de compte
+      this.add.rectangle(CX, 452, 170, 46, 0x1c5a7a, 0.95).setStrokeStyle(3, 0xffe27a).setDepth(10); texte(this, CX, 452, 'Pas de compte', 18).setDepth(11);
+    }
     if (!demander) { this.input.keyboard.on('keydown-SPACE', start); this.input.on('pointerdown', start); return; }
     const moi = joueur(), choix = [...comptes().map(c => c.nom), null]; // null : jouer sans compte
     choix.forEach((nom, i) => {
@@ -842,7 +845,7 @@ class Niveau extends Phaser.Scene {
         if (nom) { localStorage.setItem(CLE_JOUEUR, nom); garder({ dragon: heros(this) }); } else localStorage.removeItem(CLE_JOUEUR);
         start();
       });
-      texte(this, x, 505, nom || 'Sans compte', 16).setDepth(11);
+      texte(this, x, 505, nom || 'Pas de compte', 16).setDepth(11);
     });
     if (moi) this.input.keyboard.on('keydown-SPACE', () => { garder({ dragon: heros(this) }); start(); });
   }
