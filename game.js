@@ -282,7 +282,7 @@ class Menu extends Phaser.Scene {
     const titre = texte(this, CX, 72, (joueur() ? joueur().nom : 'Gaspard') + (joueur() && gardienne(joueur()) ? ', gardienne' : ', gardien') + ' des œufs', 44, '#ffd21f'); // le joueur est le gardien
     if (titre.width > W - 190) titre.setScale((W - 190) / titre.width);
     const pan = this.add.graphics().setDepth(9);
-    pan.fillStyle(0x2a1400, 0.55); pan.fillRoundedRect(CX - 305, 350, 610, 195, 18);
+    pan.fillStyle(V.fond, 0.72); pan.fillRoundedRect(CX - 305, 350, 610, 195, 18);
     texte(this, CX, 448, [
       'Protège les œufs des dragons de feu !',
       'Flèches : voler       Espace : cracher',
@@ -300,16 +300,16 @@ class Menu extends Phaser.Scene {
     };
     NIVEAUX.forEach((N, i) => { // un bouton par niveau
       const x = CX + (i - (NIVEAUX.length - 1) / 2) * 122;
-      this.add.rectangle(x, 566, 114, 50, i ? 0x1c5a7a : 0x1c7a3a, 0.95).setStrokeStyle(3, 0xffe27a).setDepth(10).setInteractive({ useHandCursor: true }).on('pointerdown', () => start(i));
+      this.add.rectangle(x, 566, 114, 50, [V.orange, V.vert, V.turquoise, V.rouge, V.bleu][i], 0.97).setStrokeStyle(3, 0xffe27a).setDepth(10).setInteractive({ useHandCursor: true }).on('pointerdown', () => start(i));
       texte(this, x, 566, `${i + 1}. ${N.court}`, 18).setDepth(11);
     });
     // Choisir son dragon (toucher une case, ou flèches haut et bas)
     for (const [i, txt, page, data] of [[-0.5, 'Classement', 'scores', { page: 'classement' }], [0.5, 'Mon compte', 'scores', { page: 'moi' }]]) {
       const x = CX + i * 172; // en haut, côte à côte
-      this.add.rectangle(x, 23, 162, 34, 0x1c5a7a, 0.95).setStrokeStyle(3, 0xffe27a).setDepth(10).setInteractive({ useHandCursor: true }).on('pointerdown', () => this.scene.start(page, data));
+      this.add.rectangle(x, 23, 162, 34, i < 0 ? V.violet : V.rose, 0.97).setStrokeStyle(3, 0xffe27a).setDepth(10).setInteractive({ useHandCursor: true }).on('pointerdown', () => this.scene.start(page, data));
       texte(this, x, 23, txt, 16).setDepth(11);
     }
-    this.add.rectangle(64, 116, 108, 34, 0x7a3a1c, 0.95).setStrokeStyle(3, 0xffe27a).setDepth(10).setInteractive({ useHandCursor: true }).on('pointerdown', () => { // quitter sa session
+    this.add.rectangle(64, 116, 108, 34, V.rouge, 0.97).setStrokeStyle(3, 0xffe27a).setDepth(10).setInteractive({ useHandCursor: true }).on('pointerdown', () => { // quitter sa session
       localStorage.removeItem(CLE_JOUEUR); this.registry.remove('heros'); this.scene.start('qui');
     });
     texte(this, 64, 116, 'Retour', 16).setDepth(11);
@@ -321,9 +321,9 @@ class Menu extends Phaser.Scene {
       const y = 135 + i * 39;
       this.add.sprite(W - 75, y - 5, h + '0').setScale(0.5 / Z).setDepth(11).play(h);
       texte(this, W - 75, y + 11, HEROS[h].nom, 12).setDepth(12);
-      return this.add.rectangle(W - 75, y, 116, 36, 0x2a1400, 0.6).setDepth(10).setInteractive({ useHandCursor: true }).on('pointerdown', () => choisir(h));
+      return this.add.rectangle(W - 75, y, 116, 36, [V.violet, V.turquoise, V.bleu, V.rose, V.vert, V.rouge, V.orange][i % 7], 0.92).setDepth(10).setInteractive({ useHandCursor: true }).on('pointerdown', () => choisir(h));
     });
-    const choisir = h => { this.registry.set('heros', h); g.play(h); cases.forEach((c, i) => c.setStrokeStyle(noms[i] === h ? 5 : 2, noms[i] === h ? 0xffd21f : 0x8a6a40)); };
+    const choisir = h => { this.registry.set('heros', h); g.play(h); cases.forEach((c, i) => c.setStrokeStyle(noms[i] === h ? 6 : 2, noms[i] === h ? 0xffe600 : 0xffffff)); };
     const voisin = d => choisir(noms[(noms.indexOf(heros(this)) + d + noms.length) % noms.length]);
     choisir(heros(this));
     this.input.keyboard.on('keydown-UP', () => voisin(-1)); this.input.keyboard.on('keydown-DOWN', () => voisin(1));
@@ -333,6 +333,8 @@ class Menu extends Phaser.Scene {
 }
 
 // Une couleur vive différente pour chaque compte ; chacun garde la sienne (couleur) même si on en supprime un autre
+// Les couleurs vives de toutes les cases et de tous les boutons (pas de noir ni de marron : demandé)
+const V = { rouge: 0xf0403c, orange: 0xff8a1a, vert: 0x2fb344, turquoise: 0x12b5a0, bleu: 0x2a8cff, violet: 0x8f4dff, rose: 0xe04bc8, jaune: 0xf2b200, fond: 0x5b2fc0 };
 const VIVES = [0xf0403c, 0xff951a, 0x35b845, 0x2a8cff, 0xe04bc8];
 function couleurs(l) { // { nom: numéro de couleur }
   const pris = new Set(), res = {};
@@ -352,13 +354,13 @@ function appui(s, zone, court, long) {
 // « Supprimer ce compte ? », avec deux boutons : Annuler et Supprimer
 function demanderSupprimer(s, nom, suite) {
   const fond = s.add.rectangle(CX, CY, W, H, 0x1a0a00, 0.65).setDepth(20).setInteractive(); // bloque le reste de la page
-  const tout = [fond, s.add.rectangle(CX, 265, 460, 190, 0x2a1400, 0.97).setStrokeStyle(4, 0xffe27a).setDepth(21),
-    texte(s, CX, 212, 'Supprimer le compte ' + nom + ' ?', 24, '#ffd21f').setDepth(22), texte(s, CX, 248, 'Tous ses scores seront effacés', 17, '#ffb080').setDepth(22)];
+  const tout = [fond, s.add.rectangle(CX, 265, 460, 190, V.fond, 0.98).setStrokeStyle(4, 0xffe27a).setDepth(21),
+    texte(s, CX, 212, 'Supprimer le compte ' + nom + ' ?', 24, '#ffd21f').setDepth(22), texte(s, CX, 248, 'Tous ses scores seront effacés', 17, '#ffe08a').setDepth(22)];
   tout[2].setScale(Math.min(1, 430 / tout[2].width));
   const bouton = (x, txt, couleur, action) => tout.push(
     s.add.rectangle(x, 310, 195, 52, couleur, 1).setStrokeStyle(3, 0xffe27a).setDepth(22).setInteractive({ useHandCursor: true }).on('pointerdown', action), texte(s, x, 310, txt, 20).setDepth(23));
-  bouton(CX - 108, 'Annuler', 0x1c5a7a, () => tout.forEach(o => o.destroy()));
-  bouton(CX + 108, 'Supprimer', 0xa01c1c, () => {
+  bouton(CX - 108, 'Annuler', V.bleu, () => tout.forEach(o => o.destroy()));
+  bouton(CX + 108, 'Supprimer', V.rouge, () => {
     localStorage.setItem(CLE_COMPTES, JSON.stringify(comptes().filter(c => c.nom !== nom)));
     if (localStorage.getItem(CLE_JOUEUR) === nom) localStorage.removeItem(CLE_JOUEUR);
     suite();
@@ -384,8 +386,8 @@ class Qui extends Phaser.Scene {
     nidEtDragon(this, l.length ? 315 : 270);
     if (l.length) texte(this, CX, 98, 'Tu as déjà un compte ? Touche ton nom  (appui long : supprimer)', 20, '#b6ff5c'); // en haut : les comptes
     l.forEach((c, i) => bouton(CX + (i - (l.length - 1) / 2) * 130, 146, 122, c.nom, VIVES[teinte[c.nom]], () => entrer(c.nom), () => demanderSupprimer(this, c.nom, () => this.scene.restart())));
-    bouton(CX - 125, 510, 232, 'Créer un compte', 0x1c7a3a, () => this.scene.start('compte', { de: 'qui' }));
-    bouton(CX + 125, 510, 232, 'Aucun utilisateur', 0x1c5a7a, () => entrer(null)); // le compte commun
+    bouton(CX - 125, 510, 232, 'Créer un compte', V.vert, () => this.scene.start('compte', { de: 'qui' }));
+    bouton(CX + 125, 510, 232, 'Aucun utilisateur', V.violet, () => entrer(null)); // le compte commun
     if (moi) this.input.keyboard.once('keydown-SPACE', () => entrer(moi.nom));
   }
 }
@@ -399,7 +401,7 @@ class Compte extends Phaser.Scene {
     Son.changer('Menu');
     const moi = joueur(), liste = comptes(), teinte = couleurs(liste);
     texte(this, CX, 62, 'Créer un compte', 44, '#ffd21f');
-    this.add.graphics().setDepth(9).fillStyle(0x2a1400, 0.55).fillRoundedRect(CX - 250, 362, 500, 138, 18);
+    this.add.graphics().setDepth(9).fillStyle(V.fond, 0.72).fillRoundedRect(CX - 250, 362, 500, 138, 18);
     texte(this, CX, 388, 'Écris ton nom (un surnom, c\'est encore mieux)', 20);
     const info = texte(this, CX, 480, 'Ton compte reste sur cet appareil', 16, '#fff3b0');
     const bouton = (x, y, l, txt, couleur, action, h = 48, long) => {
@@ -431,16 +433,16 @@ class Compte extends Phaser.Scene {
       localStorage.setItem(CLE_COMPTES, JSON.stringify([...liste.map(c => ({ ...c, couleur: teinte[c.nom] })), { nom, couleur: couleurs([...liste, { nom }])[nom], dragon: heros(this), meilleur: 0, scores: [] }])); entrer(nom);
     };
     champ.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') creer(); }); // M et les flèches écrivent, sans toucher au jeu
-    bouton(CX + 152, 433, 146, 'Créer', 0x1c7a3a, creer, 46);
-    bouton(moi ? CX - 110 : CX, 548, 200, 'Retour', 0x1c5a7a, () => this.scene.start(de));
-    if (moi) bouton(CX + 110, 548, 200, 'Aucun utilisateur', 0x1c5a7a, () => { localStorage.removeItem(CLE_JOUEUR); this.scene.start('menu'); });
+    bouton(CX + 152, 433, 146, 'Créer', V.vert, creer, 46);
+    bouton(moi ? CX - 110 : CX, 548, 200, 'Retour', V.orange, () => this.scene.start(de));
+    if (moi) bouton(CX + 110, 548, 200, 'Aucun utilisateur', V.violet, () => { localStorage.removeItem(CLE_JOUEUR); this.scene.start('menu'); });
     // Les comptes déjà créés : les toucher pour jouer, appui long ou × pour les supprimer
     if (liste.length) texte(this, W - 90, 102, 'Les joueurs', 20, '#fff3b0');
     liste.forEach((c, i) => {
       const y = 140 + i * 46;
       const supprimer = () => demanderSupprimer(this, c.nom, () => this.scene.restart({ de }));
       bouton(W - 106, y, 128, c.nom, VIVES[teinte[c.nom]], () => entrer(c.nom), 38, supprimer);
-      bouton(W - 22, y, 32, '×', 0x7a1c1c, supprimer, 38);
+      bouton(W - 22, y, 32, '×', V.rouge, supprimer, 38);
     });
   }
 }
@@ -451,9 +453,9 @@ class Scores extends Phaser.Scene {
   create({ page, debut = 0 }) {
     decor(this);
     this.add.rectangle(CX, CY, W, H, 0x1a0a00, 0.45).setDepth(2);
-    this.add.graphics().setDepth(3).fillStyle(0x2a1400, 0.6).fillRoundedRect(CX - 310, 105, 620, 385, 18);
+    this.add.graphics().setDepth(3).fillStyle(V.fond, 0.85).fillRoundedRect(CX - 310, 105, 620, 385, 18);
     const bouton = (x, txt, action) => {
-      this.add.rectangle(x, 545, 190, 48, 0x1c5a7a, 0.95).setStrokeStyle(3, 0xffe27a).setDepth(10).setInteractive({ useHandCursor: true }).on('pointerdown', action);
+      this.add.rectangle(x, 545, 190, 48, x < CX ? V.turquoise : x > CX ? V.bleu : V.orange, 0.97).setStrokeStyle(3, 0xffe27a).setDepth(10).setInteractive({ useHandCursor: true }).on('pointerdown', action);
       texte(this, x, 545, txt, 18).setDepth(11);
     };
     bouton(CX, 'Retour', () => this.scene.start('menu'));
@@ -464,7 +466,7 @@ class Scores extends Phaser.Scene {
       l.forEach((c, i) => {
         const y = 150 + i * 62, coul = (c.pts && ['#ffd21f', '#e8eef4', '#f0a060'][i]) || '#fff', h = HEROS[c.dragon] ? c.dragon : 'gaspard';
         const rang = l.findIndex(o => o.pts === c.pts) + 1; // même score, même place
-        if (moi && moi.nom === c.nom) this.add.rectangle(CX, y, 596, 54, 0x1c7a3a, 0.6).setDepth(4);
+        if (moi && moi.nom === c.nom) this.add.rectangle(CX, y, 596, 54, V.rose, 0.75).setDepth(4);
         texte(this, CX - 270, y, c.pts ? rang + (rang === 1 ? 'er' : 'e') : '-', 26, coul);
         this.add.sprite(CX - 195, y, h + '0').setScale(0.9 / Z).setDepth(10).play(h);
         texte(this, CX - 130, y, c.nom, 26).setOrigin(0, 0.5);
@@ -484,7 +486,7 @@ class Scores extends Phaser.Scene {
     this.add.sprite(CX - 245, 150, h + '0').setScale(1.1 / Z).setDepth(10).play(h);
     texte(this, CX, 150, (c ? 'Mon record : ' : 'Record : ') + meilleur(), 36, '#ffd21f');
     if (c) { // le jeu devine gardien ou gardienne d'après le prénom ; ce bouton corrige s'il se trompe
-      this.add.rectangle(CX + 238, 150, 126, 36, 0x1c7a3a, 0.95).setStrokeStyle(3, 0xffe27a).setDepth(10).setInteractive({ useHandCursor: true }).on('pointerdown', () => { garder({ genre: gardienne(c) ? 'm' : 'f' }); this.scene.restart({ page, debut }); });
+      this.add.rectangle(CX + 238, 150, 126, 36, V.rose, 0.97).setStrokeStyle(3, 0xffe27a).setDepth(10).setInteractive({ useHandCursor: true }).on('pointerdown', () => { garder({ genre: gardienne(c) ? 'm' : 'f' }); this.scene.restart({ page, debut }); });
       texte(this, CX + 238, 150, gardienne(c) ? 'Gardienne' : 'Gardien', 17).setDepth(11);
     }
     texte(this, CX, 200, tous.length ? `${c ? 'Tes scores' : 'Les scores de tout le monde, ensemble'} (${tous.length} partie${tous.length > 1 ? 's' : ''})` : 'Pas encore de score : joue une partie !', 20, '#fff3b0');
@@ -550,7 +552,7 @@ function barrePouvoirs(s, utilisable) {
   if (!s.registry.get('sac')) s.registry.set('sac', SAC_VIDE());
   const cases = ordre(s).map((n, i) => {
     const x = caseX(s, i), y = H - 40;
-    s.add.rectangle(x, y, 64, 64, 0x2a1400, 0.55).setStrokeStyle(3, 0xffffff, 0.7).setDepth(10).setInteractive({ useHandCursor: true }).on('pointerdown', () => s.utiliser(n));
+    s.add.rectangle(x, y, 64, 64, { gel: V.bleu, triple: V.vert, dard: V.jaune, bombe: V.rouge, oxy: V.turquoise, vite: V.orange, plante: V.violet }[n], 0.75).setStrokeStyle(3, 0xffffff, 0.7).setDepth(10).setInteractive({ useHandCursor: true }).on('pointerdown', () => s.utiliser(n));
     texte(s, x - 24, y - 24, String(i + 1), 14).setDepth(10.5);
     return { n, img: s.add.image(x, y, 'p_' + n).setScale(0.75 / Z).setDepth(10.2), nb: texte(s, x + 20, y + 21, '', 18).setDepth(10.5) };
   });
@@ -598,14 +600,14 @@ class Jeu extends Phaser.Scene {
     }).setDepth(9);
     // Tableau de bord
     const hud = this.add.graphics().setDepth(9);
-    hud.fillStyle(0x2a1400, 0.5); hud.fillRoundedRect(10, 10, 190, 40, 12); hud.fillRoundedRect(W - 130, 10, 120, 40, 12); hud.fillRoundedRect(CX - 110, 10, 220, 40, 12);
+    hud.fillStyle(V.fond, 0.7); hud.fillRoundedRect(10, 10, 190, 40, 12); hud.fillRoundedRect(W - 130, 10, 120, 40, 12); hud.fillRoundedRect(CX - 110, 10, 220, 40, 12);
     this.txtScore = texte(this, 24, 30, '', 24).setOrigin(0, 0.5);
     this.icone = this.add.image(CX - 88, 30, 'soleil').setScale(1 / Z).setDepth(10);
     this.txtPhase = texte(this, CX + 12, 30, '', 22);
     this.add.image(W - 104, 30, 'coeur').setScale(1 / Z).setDepth(10); this.txtVies = texte(this, W - 78, 30, '', 26).setOrigin(0, 0.5); // un cœur et le nombre de vies
     this.btnSon = texte(this, W - 12, H - 12, '', 16).setOrigin(1, 1).setInteractive({ useHandCursor: true }).on('pointerdown', () => Son.basculer());
     // Bouton pause, en haut (ou touche P / Échap)
-    this.add.circle(W - 162, 30, 20, 0x2a1400, 0.6).setStrokeStyle(3, 0xffffff, 0.8).setDepth(10).setInteractive({ useHandCursor: true })
+    this.add.circle(W - 162, 30, 20, V.rose, 0.95).setStrokeStyle(3, 0xffffff, 0.8).setDepth(10).setInteractive({ useHandCursor: true })
       .on('pointerdown', (q, x, y, e) => { e.stopPropagation(); this.mettrePause(); });
     texte(this, W - 162, 30, 'II', 20);
     this.input.keyboard.on('keydown-P', () => this.mettrePause());
@@ -963,11 +965,11 @@ class Course extends Phaser.Scene {
     this.fx = { vert: fx([0x9dff2e, 0xeaffb0]), or: fx([0xffd21f, 0xfff3b0]), feu: fx([0xff5a00, 0xffd000]), fumee: fx([0x555555, 0x888888], false), air: fx([0xe0f6ff, 0xffffff]) };
     // Tableau de bord
     const hud = this.add.graphics().setDepth(9);
-    hud.fillStyle(0x2a1400, 0.5).fillRoundedRect(10, 10, 190, 40, 12).fillRoundedRect(CX - 110, 10, 220, 40, 12).fillRoundedRect(W - 130, 10, 120, 40, 12);
+    hud.fillStyle(V.fond, 0.7).fillRoundedRect(10, 10, 190, 40, 12).fillRoundedRect(CX - 110, 10, 220, 40, 12).fillRoundedRect(W - 130, 10, 120, 40, 12);
     this.txtScore = texte(this, 24, 30, '', 24).setOrigin(0, 0.5);
     texte(this, CX, 30, N.nom, 22);
     this.add.image(W - 104, 30, 'coeur').setScale(1 / Z).setDepth(10); this.txtVies = texte(this, W - 78, 30, '', 26).setOrigin(0, 0.5); // un cœur et le nombre de vies
-    this.add.circle(W - 162, 30, 20, 0x2a1400, 0.6).setStrokeStyle(3, 0xffffff, 0.8).setDepth(10).setInteractive({ useHandCursor: true }).on('pointerdown', () => this.mettrePause());
+    this.add.circle(W - 162, 30, 20, V.rose, 0.95).setStrokeStyle(3, 0xffffff, 0.8).setDepth(10).setInteractive({ useHandCursor: true }).on('pointerdown', () => this.mettrePause());
     texte(this, W - 162, 30, 'II', 20);
     this.input.keyboard.on('keydown-P', () => this.mettrePause()); this.input.keyboard.on('keydown-ESC', () => this.mettrePause());
     this.btnSon = texte(this, W - 12, H - 12, '', 16).setOrigin(1, 1).setInteractive({ useHandCursor: true }).on('pointerdown', () => Son.basculer());
@@ -1226,7 +1228,7 @@ class Pause extends Phaser.Scene {
     this.add.rectangle(CX, CY, W, H, 0x1a0a00, 0.55);
     texte(this, CX, 190, 'Pause', 64, '#ffd21f');
     const bouton = (y, txt, action) => {
-      this.add.rectangle(CX, y, 270, 58, 0x1c7a3a, 0.95).setStrokeStyle(4, 0xffe27a).setDepth(10).setInteractive({ useHandCursor: true }).on('pointerdown', action);
+      this.add.rectangle(CX, y, 270, 58, { 300: V.vert, 380: V.orange, 460: V.bleu }[y], 0.97).setStrokeStyle(4, 0xffe27a).setDepth(10).setInteractive({ useHandCursor: true }).on('pointerdown', action);
       texte(this, CX, y, txt, 24).setDepth(11);
     };
     const continuer = () => { this.scene.get(de).input.keyboard.resetKeys(); Son.changer(musique); this.scene.resume(de); this.scene.stop(); };
