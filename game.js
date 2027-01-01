@@ -341,6 +341,7 @@ function barrePouvoirs(s, utilisable) {
   };
 }
 const JOUR = 80;
+const NID = { ecart: 2100, vit: 0.016, feu: 5000 }; // réglages du nid : temps entre deux dragons, leur vitesse, temps entre deux flammes
 const PHASES = [['Matin', 0], ['Midi', 20], ['Soir', 40], ['Nuit', 55]];
 const LUMIERE = [[0, 0xff9a40, 0.22], [12, 0xffffff, 0], [38, 0xffffff, 0], [46, 0xff6a20, 0.25], [55, 0x101a50, 0.55], [76, 0x101a50, 0.55], [80, 0xff9a40, 0.22]];
 
@@ -442,7 +443,7 @@ class Jeu extends Phaser.Scene {
     else if (type === 'sable') { dr = this.volant(x, y, 'sable', 6, 1.1); dr.pv = 3; dr.zig = Math.random() * 6; }
     else if (type === 'nuit') { dr = this.volant(x, y, 'nuit', 8.7, 1.25); dr.pv = 3; this.tweens.add({ targets: dr, alpha: { from: 0.3, to: 0.95 }, yoyo: true, repeat: -1, duration: 700 }); }
     else { dr = this.volant(x, y, 'roi', 6, 2.6); dr.pv = 10 + this.jour * 2; dr.roi = true; dr.r = 55; dr.degats = 2; }
-    dr.vit = (dr.roi ? 0.025 : Math.min(0.08, 0.022 + sec * 0.0004) * (0.8 + Math.random() * 0.4)) * agg * (type === 'nuit' ? 1.3 : 1);
+    dr.vit = (dr.roi ? 0.025 : Math.min(0.05, NID.vit + sec * 0.0001) * (0.8 + Math.random() * 0.4)) * agg * (type === 'nuit' ? 1.3 : 1);
     dr.feu = 1500 + Math.random() * 2500; dr.rotation = Math.atan2(CY - dr.y, CX - dr.x); dr.setFlipY(dr.x > CX);
     this.dragons.push(dr);
   }
@@ -501,7 +502,7 @@ class Jeu extends Phaser.Scene {
     if (this.gel <= 0) this.prochainDragon -= dt; // aucun nouveau dragon pendant le gel
     if (this.prochainDragon <= 0) {
       const agg = 1 + (this.jour - 1) * 0.25 + (phase === 'Nuit' ? 0.3 : 0);
-      this.prochainDragon = 4700 / agg; // environ 20 dragons par journée
+      this.prochainDragon = NID.ecart / agg;
       const hasard = Math.random();
       this.nouveauDragon(phase === 'Midi' && hasard < 0.5 ? 'sable' : phase === 'Nuit' && hasard < 0.5 ? 'nuit' : 'feu', sec);
     }
@@ -514,7 +515,7 @@ class Jeu extends Phaser.Scene {
       dr.y += (Math.sin(dr.rotation) * dr.vit + Math.cos(dr.rotation) * lat) * dt;
       dr.ombre.setPosition(dr.x + 14, dr.y + 22);
       if ((dr.feu -= dt) <= 0) {
-        dr.feu = (2800 + Math.random() * 2800) / (phase === 'Midi' ? 1.8 : 1);
+        dr.feu = NID.feu * (1 + Math.random()) / (phase === 'Midi' ? 1.8 : 1);
         if (Phaser.Math.Distance.Between(dr.x, dr.y, g.x, g.y) < 380) {
           const a = Math.atan2(g.y - dr.y, g.x - dr.x);
           for (const da of dr.roi ? [-0.3, 0, 0.3] : [0]) {
