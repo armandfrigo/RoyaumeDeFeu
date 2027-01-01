@@ -3,7 +3,7 @@
 const H = 600, CY = H / 2, W = Math.round(Math.min(1300, Math.max(800, H * innerWidth / innerHeight))), CX = W / 2;
 const Z = 2; // finesse de l'image : tout est dessiné 2 fois plus grand
 const CLE = 'gaspard-meilleur-score';
-// Les comptes : gardés seulement sur cet appareil (localStorage), sans mot de passe ni Internet. [{ nom, dragon, fille (gardienne), meilleur, scores: [[points, date]], semaine: [lundi, meilleur de la semaine], precedente: la semaine d'avant }]
+// Les comptes : gardés seulement sur cet appareil (localStorage), sans mot de passe ni Internet. [{ nom, dragon, genre ('f' ou 'm', seulement si on l'a corrigé), meilleur, scores: [[points, date]], semaine: [lundi, meilleur de la semaine], precedente: la semaine d'avant }]
 const CLE_COMPTES = 'gaspard-comptes', CLE_JOUEUR = 'gaspard-joueur', MAX_COMPTES = 5;
 const comptes = () => { try { const l = JSON.parse(localStorage.getItem(CLE_COMPTES)); return Array.isArray(l) ? l : []; } catch { return []; } };
 const joueur = () => comptes().find(c => c.nom === localStorage.getItem(CLE_JOUEUR));
@@ -11,6 +11,14 @@ function garder(quoi) { // note le dragon ou le meilleur score du joueur
   const l = comptes(), c = l.find(c => c.nom === localStorage.getItem(CLE_JOUEUR));
   if (c) { Object.assign(c, quoi); localStorage.setItem(CLE_COMPTES, JSON.stringify(l)); }
 }
+// « gardienne » si le prénom est féminin : une liste, puis la fin du mot. Ça peut se tromper : on le corrige dans « Mon compte »
+const FILLES = new Set('agathe alice alix ambre anais apolline astrid aude axelle beatrice brune camille capucine carole cecile celeste charlene charlotte chloe claire clarisse clemence cleo colombe constance daphne diane edith eleonore elisabeth elise eloise emy esther eve flore florence france gwenaelle helene heloise hermione ines iris isis jade jane jeanne joyce judith juliette laure laurence lily lise lola lou louise lucile lucy maelys margaux margot marguerite marion marthe mathilde maud maylis megane mary monique morgane myriam nolwenn noemie oceane odile olympe ophelie penelope prune rachel romane rose roxane ruth salome sarah segolene sibylle solene soline solveig suzanne swann sybille tess thais victoire violette yasmine zelie zoe manon lilou lison ninon marie maryam nour hanae maeve mya lea mia'.split(' '));
+const GARCONS = new Set('luca noa noah sacha andrea elie jeremie zacharie ismael mustafa moussa issa mika joshua nikola ilya isaia barnabe zakaria yahya garcia attila goliath elia costa papa charlie eddie freddie jackie willie antoine etienne timothee amedee nikita'.split(' '));
+const auFeminin = nom => {
+  const p = nom.toLowerCase().normalize('NFD').replace(/[^a-z -]/g, '').trim().split(/[ -]/)[0];
+  return FILLES.has(p) || (!GARCONS.has(p) && p.length > 2 && /(a|ie|ee|ine|elle|ette|anne|enne|yne|ise|esse)$/.test(p));
+};
+const gardienne = c => (c.genre ? c.genre === 'f' : auFeminin(c.nom));
 const CLE_SCORES = 'gaspard-scores'; // les scores faits sans compte
 const mesScores = () => { if (joueur()) return joueur().scores || []; try { const l = JSON.parse(localStorage.getItem(CLE_SCORES)); return Array.isArray(l) ? l : []; } catch { return []; } };
 // Le classement repart de zéro chaque lundi à minuit (les records de « Mon compte » restent)
@@ -270,7 +278,7 @@ class Menu extends Phaser.Scene {
   create() {
     decor(this);
     const g = nidEtDragon(this);
-    const titre = texte(this, CX, 72, (joueur() ? joueur().nom : 'Gaspard') + (joueur() && joueur().fille ? ', gardienne' : ', gardien') + ' des œufs', 44, '#ffd21f'); // le joueur est le gardien
+    const titre = texte(this, CX, 72, (joueur() ? joueur().nom : 'Gaspard') + (joueur() && gardienne(joueur()) ? ', gardienne' : ', gardien') + ' des œufs', 44, '#ffd21f'); // le joueur est le gardien
     if (titre.width > W - 190) titre.setScale((W - 190) / titre.width);
     const pan = this.add.graphics().setDepth(9);
     pan.fillStyle(0x2a1400, 0.55); pan.fillRoundedRect(CX - 305, 350, 610, 195, 18);
@@ -356,22 +364,13 @@ class Compte extends Phaser.Scene {
     Son.changer('Menu');
     const moi = joueur(), liste = comptes();
     texte(this, CX, 62, 'Créer un compte', 44, '#ffd21f');
-    this.add.graphics().setDepth(9).fillStyle(0x2a1400, 0.55).fillRoundedRect(CX - 250, 362, 500, 170, 18);
+    this.add.graphics().setDepth(9).fillStyle(0x2a1400, 0.55).fillRoundedRect(CX - 250, 362, 500, 138, 18);
     texte(this, CX, 388, 'Écris ton nom (un surnom, c\'est encore mieux)', 20);
-    const info = texte(this, CX, 515, 'Ton compte reste sur cet appareil', 16, '#fff3b0');
+    const info = texte(this, CX, 480, 'Ton compte reste sur cet appareil', 16, '#fff3b0');
     const bouton = (x, y, l, txt, couleur, action, h = 48) => {
       this.add.rectangle(x, y, l, h, couleur, 0.95).setStrokeStyle(3, 0xffe27a).setDepth(10).setInteractive({ useHandCursor: true }).on('pointerdown', action);
       return texte(this, x, y, txt, 18).setDepth(11);
     };
-    // Gardien ou gardienne
-    let fille = false;
-    const choix = [[false, 'Gardien', -74], [true, 'Gardienne', 74]].map(([f, txt, dx]) => {
-      const c = this.add.rectangle(CX + dx, 481, 138, 36, 0x2a1400, 0.95).setDepth(10).setInteractive({ useHandCursor: true }).on('pointerdown', () => choisir(f));
-      texte(this, CX + dx, 481, txt, 17).setDepth(11);
-      return [f, c];
-    });
-    const choisir = f => { fille = f; for (const [g, c] of choix) c.setFillStyle(g === f ? 0x1c7a3a : 0x2a1400, 0.95).setStrokeStyle(g === f ? 4 : 2, g === f ? 0xffd21f : 0x8a6a40); };
-    choisir(false);
     // La case pour écrire : une vraie case de la page web, posée sur le jeu (le clavier de la tablette s'ouvre)
     const champ = document.createElement('input');
     Object.assign(champ, { type: 'text', maxLength: 12, placeholder: 'Ton nom', autocomplete: 'off', spellcheck: false });
@@ -393,12 +392,12 @@ class Compte extends Phaser.Scene {
       if (!nom) return info.setText('Écris d\'abord ton nom !').setColor('#ffb080');
       if (deja) return info.setText('« ' + deja.nom + ' » est déjà pris : choisis un autre nom !').setColor('#ffb080');
       if (liste.length >= MAX_COMPTES) return info.setText('Il y a déjà ' + MAX_COMPTES + ' comptes : enlève-en un avec ×').setColor('#ffb080');
-      localStorage.setItem(CLE_COMPTES, JSON.stringify([...liste, { nom, dragon: heros(this), fille, meilleur: 0, scores: [] }])); entrer(nom);
+      localStorage.setItem(CLE_COMPTES, JSON.stringify([...liste, { nom, dragon: heros(this), meilleur: 0, scores: [] }])); entrer(nom);
     };
     champ.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') creer(); }); // M et les flèches écrivent, sans toucher au jeu
     bouton(CX + 152, 433, 146, 'Créer', 0x1c7a3a, creer, 46);
-    bouton(moi ? CX - 110 : CX, 565, 200, 'Retour', 0x1c5a7a, () => this.scene.start(de));
-    if (moi) bouton(CX + 110, 565, 200, 'Aucun utilisateur', 0x1c5a7a, () => { localStorage.removeItem(CLE_JOUEUR); this.scene.start('menu'); });
+    bouton(moi ? CX - 110 : CX, 548, 200, 'Retour', 0x1c5a7a, () => this.scene.start(de));
+    if (moi) bouton(CX + 110, 548, 200, 'Aucun utilisateur', 0x1c5a7a, () => { localStorage.removeItem(CLE_JOUEUR); this.scene.start('menu'); });
     // Les comptes déjà créés : les toucher pour jouer, × deux fois pour les enlever
     if (liste.length) texte(this, W - 90, 102, 'Les joueurs', 20, '#fff3b0');
     liste.forEach((c, i) => {
@@ -453,9 +452,9 @@ class Scores extends Phaser.Scene {
     texte(this, CX, 58, c ? c.nom : 'Aucun utilisateur', 44, '#ffd21f');
     this.add.sprite(CX - 245, 150, h + '0').setScale(1.1 / Z).setDepth(10).play(h);
     texte(this, CX, 150, (c ? 'Mon record : ' : 'Record : ') + meilleur(), 36, '#ffd21f');
-    if (c) { // changer gardien ou gardienne
-      this.add.rectangle(CX + 238, 150, 126, 36, 0x1c7a3a, 0.95).setStrokeStyle(3, 0xffe27a).setDepth(10).setInteractive({ useHandCursor: true }).on('pointerdown', () => { garder({ fille: !c.fille }); this.scene.restart({ page, debut }); });
-      texte(this, CX + 238, 150, c.fille ? 'Gardienne' : 'Gardien', 17).setDepth(11);
+    if (c) { // le jeu devine gardien ou gardienne d'après le prénom ; ce bouton corrige s'il se trompe
+      this.add.rectangle(CX + 238, 150, 126, 36, 0x1c7a3a, 0.95).setStrokeStyle(3, 0xffe27a).setDepth(10).setInteractive({ useHandCursor: true }).on('pointerdown', () => { garder({ genre: gardienne(c) ? 'm' : 'f' }); this.scene.restart({ page, debut }); });
+      texte(this, CX + 238, 150, gardienne(c) ? 'Gardienne' : 'Gardien', 17).setDepth(11);
     }
     texte(this, CX, 200, tous.length ? `${c ? 'Tes scores' : 'Les scores de tout le monde, ensemble'} (${tous.length} partie${tous.length > 1 ? 's' : ''})` : 'Pas encore de score : joue une partie !', 20, '#fff3b0');
     tous.slice(debut, debut + parPage).forEach(([pts, date], i) => {
