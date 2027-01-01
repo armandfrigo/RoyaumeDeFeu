@@ -252,8 +252,7 @@ class Chargement extends Phaser.Scene {
   }
 }
 
-function nidEtDragon(s) { // le nid, et le dragon choisi qui vole autour (menu et page du compte)
-  const ny = 245;
+function nidEtDragon(s, ny = 245) { // le nid, et le dragon choisi qui vole autour (menu et page du compte)
   s.add.image(CX, ny, 'nid').setScale(1 / Z).setDepth(2);
   s.add.image(CX, ny, 'buissons').setScale(1 / Z).setDepth(3);
   const g = s.add.sprite(0, 0, heros(s) + '0').setScale(1.5 / Z).setDepth(8).play(heros(s));
@@ -300,8 +299,12 @@ class Menu extends Phaser.Scene {
       this.add.rectangle(x, 23, 162, 34, 0x1c5a7a, 0.95).setStrokeStyle(3, 0xffe27a).setDepth(10).setInteractive({ useHandCursor: true }).on('pointerdown', () => this.scene.start(page, data));
       texte(this, x, 23, txt, 16).setDepth(11);
     }
+    this.add.rectangle(64, 116, 108, 34, 0x7a3a1c, 0.95).setStrokeStyle(3, 0xffe27a).setDepth(10).setInteractive({ useHandCursor: true }).on('pointerdown', () => { // quitter sa session
+      localStorage.removeItem(CLE_JOUEUR); this.registry.remove('heros'); this.scene.start('qui');
+    });
+    texte(this, 64, 116, 'Retour', 16).setDepth(11);
     texte(this, 10, 14, joueur() ? 'Utilisateur :' : '', 13, '#fff3b0').setOrigin(0, 0.5); // en haut à gauche : qui joue
-    const qui = texte(this, 10, joueur() ? 34 : 23, joueur() ? joueur().nom : 'Pas d\'utilisateur', 17, '#b6ff5c').setOrigin(0, 0.5);
+    const qui = texte(this, 10, joueur() ? 34 : 23, joueur() ? joueur().nom : 'Tous les utilisateurs', 17, '#b6ff5c').setOrigin(0, 0.5);
     if (qui.width > CX - 268) qui.setScale((CX - 268) / qui.width); // ne pas toucher les boutons
     texte(this, W - 75, 102, 'Ton dragon', 20, '#fff3b0');
     const noms = Object.keys(HEROS), cases = noms.map((h, i) => {
@@ -319,13 +322,12 @@ class Menu extends Phaser.Scene {
   }
 }
 
-// À l'ouverture du jeu : on choisit son utilisateur, ou « Pas d'utilisateur »
+// À l'ouverture du jeu : on choisit son utilisateur, ou « Tous les utilisateurs » (le compte commun)
 class Qui extends Phaser.Scene {
   constructor() { super('qui'); }
   create() {
-    decor(this); nidEtDragon(this); Son.changer('Menu');
-    texte(this, CX, 62, 'Qui es-tu ?', 50, '#ffd21f');
-    this.add.graphics().setDepth(9).fillStyle(0x2a1400, 0.55).fillRoundedRect(CX - 335, 362, 670, 205, 18);
+    decor(this); Son.changer('Menu');
+    texte(this, CX, 50, 'Qui es-tu ?', 46, '#ffd21f');
     const moi = joueur(), l = comptes();
     const bouton = (x, y, larg, txt, couleur, action) => {
       this.add.rectangle(x, y, larg, 54, couleur, 0.95).setStrokeStyle(3, 0xffe27a).setDepth(10).setInteractive({ useHandCursor: true }).on('pointerdown', action);
@@ -335,11 +337,11 @@ class Qui extends Phaser.Scene {
       if (nom) { localStorage.setItem(CLE_JOUEUR, nom); this.registry.set('heros', joueur().dragon); } else localStorage.removeItem(CLE_JOUEUR);
       this.scene.start('menu');
     };
-    texte(this, CX, 388, l.length ? 'Touche ton nom' : 'Crée un compte pour garder tes scores', 20, '#b6ff5c');
-    l.forEach((c, i) => bouton(CX + (i - (l.length - 1) / 2) * 130, 438, 122, c.nom, moi && moi.nom === c.nom ? 0x1c7a3a : 0x2a1400, () => entrer(c.nom)));
-    const y = l.length ? 520 : 470;
-    bouton(CX - 115, y, 210, 'Pas d\'utilisateur', 0x1c5a7a, () => entrer(null));
-    bouton(CX + 115, y, 210, 'Créer un compte', 0x1c5a7a, () => this.scene.start('compte', { de: 'qui' }));
+    nidEtDragon(this, l.length ? 315 : 270);
+    if (l.length) texte(this, CX, 98, 'Tu as déjà un compte ? Touche ton nom', 20, '#b6ff5c'); // en haut : les comptes
+    l.forEach((c, i) => bouton(CX + (i - (l.length - 1) / 2) * 130, 146, 122, c.nom, moi && moi.nom === c.nom ? 0x1c7a3a : 0x2a1400, () => entrer(c.nom)));
+    bouton(CX - 125, 510, 232, 'Créer un compte', 0x1c7a3a, () => this.scene.start('compte', { de: 'qui' }));
+    bouton(CX + 125, 510, 232, 'Tous les utilisateurs', 0x1c5a7a, () => entrer(null)); // le compte commun
     if (moi) this.input.keyboard.once('keydown-SPACE', () => entrer(moi.nom));
   }
 }
@@ -386,7 +388,7 @@ class Compte extends Phaser.Scene {
     champ.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') creer(); }); // M et les flèches écrivent, sans toucher au jeu
     bouton(CX + 152, 433, 146, 'Créer', 0x1c7a3a, creer, 46);
     bouton(moi ? CX - 110 : CX, 548, 200, 'Retour', 0x1c5a7a, () => this.scene.start(de));
-    if (moi) bouton(CX + 110, 548, 200, 'Pas d\'utilisateur', 0x1c5a7a, () => { localStorage.removeItem(CLE_JOUEUR); this.scene.start('menu'); });
+    if (moi) bouton(CX + 110, 548, 200, 'Tous les utilisateurs', 0x1c5a7a, () => { localStorage.removeItem(CLE_JOUEUR); this.scene.start('menu'); });
     // Les comptes déjà créés : les toucher pour jouer, × deux fois pour les enlever
     if (liste.length) texte(this, W - 90, 102, 'Les joueurs', 20, '#fff3b0');
     liste.forEach((c, i) => {
@@ -438,7 +440,7 @@ class Scores extends Phaser.Scene {
       return;
     }
     const c = joueur(), tous = mesScores().sort((a, b) => b[0] - a[0]), h = heros(this), parPage = 12; // du meilleur au moins bon
-    texte(this, CX, 58, c ? c.nom : 'Pas d\'utilisateur', 44, '#ffd21f');
+    texte(this, CX, 58, c ? c.nom : 'Tous les utilisateurs', 44, '#ffd21f');
     this.add.sprite(CX - 245, 150, h + '0').setScale(1.1 / Z).setDepth(10).play(h);
     texte(this, CX, 150, (c ? 'Mon record : ' : 'Record : ') + meilleur(), 36, '#ffd21f');
     texte(this, CX, 200, tous.length ? `${c ? 'Tes scores' : 'Les scores de tout le monde, ensemble'} (${tous.length} partie${tous.length > 1 ? 's' : ''})` : 'Pas encore de score : joue une partie !', 20, '#fff3b0');
@@ -1186,7 +1188,7 @@ class Pause extends Phaser.Scene {
     const continuer = () => { this.scene.get(de).input.keyboard.resetKeys(); Son.changer(musique); this.scene.resume(de); this.scene.stop(); };
     bouton(300, 'Continuer', continuer);
     bouton(380, 'Recommencer', () => { const d = this.scene.get(de).depart; this.scene.stop(de); this.scene.start(de, d); });
-    bouton(460, 'Changer de dragon', () => { this.scene.stop(de); this.scene.start('menu'); });
+    bouton(460, 'Page du début', () => { this.scene.stop(de); this.scene.start('menu'); });
     texte(this, CX, 530, 'Touche P ou Échap pour continuer', 18);
     this.input.keyboard.once('keydown-P', continuer); this.input.keyboard.once('keydown-ESC', continuer);
   }
@@ -1211,10 +1213,10 @@ class Fin extends Phaser.Scene {
         tint: [0xffd21f, 0xb6ff5c, 0xffffff], blendMode: 'ADD', emitting: false }).setDepth(11);
       this.time.addEvent({ delay: 500, repeat: 8, callback: () => or.explode(30, Phaser.Math.Between(150, W - 150), Phaser.Math.Between(150, 350)) });
     }
-    const re = texte(this, CX, 525, 'Espace ou touche l\'écran pour rejouer', 26, '#b6ff5c').setAlpha(0);
+    const re = texte(this, CX, 525, 'Espace ou touche l\'écran pour revenir au début', 26, '#b6ff5c').setAlpha(0);
     this.time.delayedCall(1000, () => {
       this.tweens.add({ targets: re, alpha: { from: 1, to: 0.35 }, yoyo: true, repeat: -1, duration: 650 });
-      const go = () => aller(this, n);
+      const go = () => this.scene.start('menu'); // on recommence à la page du début
       this.input.keyboard.once('keydown-SPACE', go);
       this.input.once('pointerdown', go);
     });
