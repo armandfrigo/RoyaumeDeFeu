@@ -304,7 +304,7 @@ class Menu extends Phaser.Scene {
     });
     texte(this, 64, 116, 'Retour', 16).setDepth(11);
     texte(this, 10, 14, joueur() ? 'Utilisateur :' : '', 13, '#fff3b0').setOrigin(0, 0.5); // en haut à gauche : qui joue
-    const qui = texte(this, 10, joueur() ? 34 : 23, joueur() ? joueur().nom : 'Tous les utilisateurs', 17, '#b6ff5c').setOrigin(0, 0.5);
+    const qui = texte(this, 10, joueur() ? 34 : 23, joueur() ? joueur().nom : 'Aucun utilisateur', 17, '#b6ff5c').setOrigin(0, 0.5);
     if (qui.width > CX - 182) qui.setScale((CX - 182) / qui.width); // ne pas toucher les boutons
     texte(this, W - 75, 102, 'Ton dragon', 20, '#fff3b0');
     const noms = Object.keys(HEROS), cases = noms.map((h, i) => {
@@ -322,7 +322,7 @@ class Menu extends Phaser.Scene {
   }
 }
 
-// À l'ouverture du jeu : on choisit son utilisateur, ou « Tous les utilisateurs » (le compte commun)
+// À l'ouverture du jeu : on choisit son utilisateur, ou « Aucun utilisateur » (le compte commun)
 class Qui extends Phaser.Scene {
   constructor() { super('qui'); }
   create() {
@@ -341,7 +341,7 @@ class Qui extends Phaser.Scene {
     if (l.length) texte(this, CX, 98, 'Tu as déjà un compte ? Touche ton nom', 20, '#b6ff5c'); // en haut : les comptes
     l.forEach((c, i) => bouton(CX + (i - (l.length - 1) / 2) * 130, 146, 122, c.nom, moi && moi.nom === c.nom ? 0x1c7a3a : 0x2a1400, () => entrer(c.nom)));
     bouton(CX - 125, 510, 232, 'Créer un compte', 0x1c7a3a, () => this.scene.start('compte', { de: 'qui' }));
-    bouton(CX + 125, 510, 232, 'Tous les utilisateurs', 0x1c5a7a, () => entrer(null)); // le compte commun
+    bouton(CX + 125, 510, 232, 'Aucun utilisateur', 0x1c5a7a, () => entrer(null)); // le compte commun
     if (moi) this.input.keyboard.once('keydown-SPACE', () => entrer(moi.nom));
   }
 }
@@ -388,7 +388,7 @@ class Compte extends Phaser.Scene {
     champ.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') creer(); }); // M et les flèches écrivent, sans toucher au jeu
     bouton(CX + 152, 433, 146, 'Créer', 0x1c7a3a, creer, 46);
     bouton(moi ? CX - 110 : CX, 548, 200, 'Retour', 0x1c5a7a, () => this.scene.start(de));
-    if (moi) bouton(CX + 110, 548, 200, 'Tous les utilisateurs', 0x1c5a7a, () => { localStorage.removeItem(CLE_JOUEUR); this.scene.start('menu'); });
+    if (moi) bouton(CX + 110, 548, 200, 'Aucun utilisateur', 0x1c5a7a, () => { localStorage.removeItem(CLE_JOUEUR); this.scene.start('menu'); });
     // Les comptes déjà créés : les toucher pour jouer, × deux fois pour les enlever
     if (liste.length) texte(this, W - 90, 102, 'Les joueurs', 20, '#fff3b0');
     liste.forEach((c, i) => {
@@ -440,7 +440,7 @@ class Scores extends Phaser.Scene {
       return;
     }
     const c = joueur(), tous = mesScores().sort((a, b) => b[0] - a[0]), h = heros(this), parPage = 12; // du meilleur au moins bon
-    texte(this, CX, 58, c ? c.nom : 'Tous les utilisateurs', 44, '#ffd21f');
+    texte(this, CX, 58, c ? c.nom : 'Aucun utilisateur', 44, '#ffd21f');
     this.add.sprite(CX - 245, 150, h + '0').setScale(1.1 / Z).setDepth(10).play(h);
     texte(this, CX, 150, (c ? 'Mon record : ' : 'Record : ') + meilleur(), 36, '#ffd21f');
     texte(this, CX, 200, tous.length ? `${c ? 'Tes scores' : 'Les scores de tout le monde, ensemble'} (${tous.length} partie${tous.length > 1 ? 's' : ''})` : 'Pas encore de score : joue une partie !', 20, '#fff3b0');
