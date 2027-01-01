@@ -362,7 +362,7 @@ class Jeu extends Phaser.Scene {
     this.g = this.volant(CX, CY - 110, heros(this), 8);
     this.dir = new Phaser.Math.Vector2(1, 0);
     this.dragons = []; this.venins = []; this.feux = []; this.miels = [];
-    Object.assign(this, { score: data.score || 0, vies: VIES + (data.vies || 0), t: (this.tour - 1) * JOUR * 1000, bloque: 0, recharge: 0, prochainDragon: 1000, prochainMiel: 20000, phase: '', tempete: 0, roiDans: -1, objets: [], prochainObjet: 9000, gel: 0, vite: 0, triple: 0, lent: 0, prochainMalus: 14000 });
+    Object.assign(this, { score: data.score || 0, vies: arrivee(data.vies), t: (this.tour - 1) * JOUR * 1000, bloque: 0, recharge: 0, prochainDragon: 1000, prochainMiel: 20000, phase: '', tempete: 0, roiDans: -1, objets: [], prochainObjet: 9000, gel: 0, vite: 0, triple: 0, lent: 0, prochainMalus: 14000 });
     this.touches = this.input.keyboard.createCursorKeys();
     // Lumière du jour et de la nuit
     this.ciel = this.add.rectangle(CX, CY, W, H, 0xffffff, 0).setDepth(8.5);
@@ -581,7 +581,7 @@ class Jeu extends Phaser.Scene {
       if (m.vie <= 0) m.destroy();
       else if (m.alpha > 0.8 && Phaser.Math.Distance.Between(m.x, m.y, g.x, g.y) < 32) {
         this.fx.or.explode(30, m.x, m.y); m.destroy(); Son.jouer('miel');
-        this.vies++; this.majHud(); this.bulle(m.x, m.y, '+1 vie !', '#ffd21f');
+        gagnerVie(this, m.x, m.y);
       }
     }
     this.bougerPouvoirs(dt);
@@ -690,7 +690,12 @@ const NIVEAUX = [
   { court: 'Mer', nom: 'La mer', but: 'Remonte à la surface pour respirer !', cle: 'mer', ciel: [0x3aa0d8, 0x0a2a5a], sol: 0xc9b27a, vit: 0.2, duree: 60 }
 ];
 const TABLETTE = 1.15; // au doigt, c'est plus facile qu'aux flèches : les niveaux 2 à 5 vont un peu plus vite
-const VIES = 3; // vies ajoutées en arrivant dans un niveau ; celles qui restent sont gardées, sans maximum
+const VIES = 3, VIES_MAX = 15; // vies ajoutées en arrivant dans un niveau ; celles qui restent sont gardées, jusqu'à 15 en tout
+const arrivee = vies => Math.min(VIES_MAX, VIES + (vies || 0));
+function gagnerVie(s, x, y) {
+  if (s.vies >= VIES_MAX) return s.bulle(x, y, 'Déjà ' + VIES_MAX + ' vies !', '#ffd21f');
+  s.vies++; s.majHud(); s.bulle(x, y, '+1 vie !', '#ffd21f');
+}
 function aller(s, n, score = 0, tour = 1, vies = 0) { s.scene.start('niveau', { n, score, tour, vies }); }
 
 class Niveau extends Phaser.Scene {
@@ -702,7 +707,7 @@ class Niveau extends Phaser.Scene {
     texte(this, CX, 140, `Niveau ${n + 1}` + (tour > 1 ? `  ·  tour ${tour}` : ''), 30, '#fff3b0');
     texte(this, CX, 225, N.nom, 70, '#ffd21f');
     texte(this, CX, 330, N.but, 26);
-    texte(this, CX, 380, (vies ? `Tu gagnes ${VIES} vies : tu en as ${vies + VIES} !` : `Tu as ${VIES} vies.`) + (n ? ' Chaque chose touchée en enlève une.' : ''), 22);
+    texte(this, CX, 380, (vies >= VIES_MAX ? `Tu as ${VIES_MAX} vies, c'est le maximum !` : vies ? `Tu gagnes ${arrivee(vies) - vies} vie${arrivee(vies) - vies > 1 ? 's' : ''} : tu en as ${arrivee(vies)} !` : `Tu as ${VIES} vies.`) + (n ? ' Chaque chose touchée en enlève une.' : ''), 22);
     if (score) texte(this, CX, 430, 'Points : ' + score, 24);
     const go = texte(this, CX, 520, 'Espace ou touche l\'écran pour commencer', 26, '#b6ff5c');
     this.tweens.add({ targets: go, alpha: 0.35, yoyo: true, repeat: -1, duration: 650 });
@@ -718,7 +723,7 @@ class Course extends Phaser.Scene {
   create(data) {
     this.depart = data;
     const N = this.N = NIVEAUX[data.n], mer = N.cle === 'mer';
-    Object.assign(this, { n: data.n, tour: data.tour || 1, score: data.score || 0, vies: VIES + (data.vies || 0), t: 0, dist: 0, invinc: 0, prochain: 200, ralenti: 0,
+    Object.assign(this, { n: data.n, tour: data.tour || 1, score: data.score || 0, vies: arrivee(data.vies), t: 0, dist: 0, invinc: 0, prochain: 200, ralenti: 0,
       prochainBonus: mer ? 12000 : 5000, prochainAir: 7000, prochainPouvoir: 20000 + Math.random() * 15000, prochainPierre: 2000, oxy: 100, oxyMax: 100, fini: false, obs: [], bonus: [],
       prochainDragon: 7000, recharge: 0, vite: 0, lent: 0, prochainMalus: 12000, venins: [] });
     this.cameras.main.setZoom(Z).centerOn(CX, CY);
@@ -955,8 +960,8 @@ class Course extends Phaser.Scene {
     if (!this.fini) {
       if ((this.prochainBonus -= dt) <= 0) {
         this.prochainBonus = (11000 + Math.random() * 6000) * (mer ? 2 : 1); // deux fois moins de cœurs dans la mer
-        if (mer) this.donner(W + 30, H - 110, 'coeur', () => { this.vies++; this.bulle(g.x, g.y - 30, '+1 vie !', '#ffd21f'); });
-        else this.donner(W + 30, Phaser.Math.Between(80, H - 120), 'miel', () => { this.vies++; this.bulle(g.x, g.y - 30, '+1 vie !', '#ffd21f'); });
+        if (mer) this.donner(W + 30, H - 110, 'coeur', () => gagnerVie(this, g.x, g.y - 30));
+        else this.donner(W + 30, Phaser.Math.Between(80, H - 120), 'miel', () => gagnerVie(this, g.x, g.y - 30));
       }
       if ((this.prochainMalus -= dt) <= 0) { // la bulle escargot, à éviter
         this.prochainMalus = 14000 + Math.random() * 8000;
