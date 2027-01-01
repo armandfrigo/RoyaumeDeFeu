@@ -331,6 +331,15 @@ class Menu extends Phaser.Scene {
   }
 }
 
+// Une couleur vive différente pour chaque compte ; chacun garde la sienne (couleur) même si on en supprime un autre
+const VIVES = [0xf0403c, 0xff951a, 0x35b845, 0x2a8cff, 0xe04bc8];
+function couleurs(l) { // { nom: numéro de couleur }
+  const pris = new Set(), res = {};
+  for (const c of l) if (c.couleur >= 0 && !pris.has(c.couleur)) pris.add(res[c.nom] = c.couleur);
+  for (const c of l) if (!(c.nom in res)) pris.add(res[c.nom] = Math.max(0, VIVES.findIndex((_, i) => !pris.has(i))));
+  return res;
+}
+
 // Appui court : court() quand on lâche ; appui long (0,6 s) : long()
 function appui(s, zone, court, long) {
   let minuteur = 0; // la vraie horloge, pas celle du jeu, qui ralentit quand l'image rame
@@ -361,7 +370,7 @@ class Qui extends Phaser.Scene {
   create() {
     decor(this); Son.changer('Menu');
     texte(this, CX, 50, 'Qui es-tu ?', 46, '#ffd21f');
-    const moi = joueur(), l = comptes();
+    const moi = joueur(), l = comptes(), teinte = couleurs(l);
     const bouton = (x, y, larg, txt, couleur, action, long) => {
       const zone = this.add.rectangle(x, y, larg, 54, couleur, 0.95).setStrokeStyle(3, 0xffe27a).setDepth(10).setInteractive({ useHandCursor: true });
       if (long) appui(this, zone, action, long); else zone.on('pointerdown', action);
@@ -373,7 +382,7 @@ class Qui extends Phaser.Scene {
     };
     nidEtDragon(this, l.length ? 315 : 270);
     if (l.length) texte(this, CX, 98, 'Tu as déjà un compte ? Touche ton nom  (appui long : supprimer)', 20, '#b6ff5c'); // en haut : les comptes
-    l.forEach((c, i) => bouton(CX + (i - (l.length - 1) / 2) * 130, 146, 122, c.nom, moi && moi.nom === c.nom ? 0x1c7a3a : 0x2a1400, () => entrer(c.nom), () => demanderSupprimer(this, c.nom, () => this.scene.restart())));
+    l.forEach((c, i) => bouton(CX + (i - (l.length - 1) / 2) * 130, 146, 122, c.nom, VIVES[teinte[c.nom]], () => entrer(c.nom), () => demanderSupprimer(this, c.nom, () => this.scene.restart())));
     bouton(CX - 125, 510, 232, 'Créer un compte', 0x1c7a3a, () => this.scene.start('compte', { de: 'qui' }));
     bouton(CX + 125, 510, 232, 'Aucun utilisateur', 0x1c5a7a, () => entrer(null)); // le compte commun
     if (moi) this.input.keyboard.once('keydown-SPACE', () => entrer(moi.nom));
@@ -387,7 +396,7 @@ class Compte extends Phaser.Scene {
     decor(this);
     nidEtDragon(this);
     Son.changer('Menu');
-    const moi = joueur(), liste = comptes();
+    const moi = joueur(), liste = comptes(), teinte = couleurs(liste);
     texte(this, CX, 62, 'Créer un compte', 44, '#ffd21f');
     this.add.graphics().setDepth(9).fillStyle(0x2a1400, 0.55).fillRoundedRect(CX - 250, 362, 500, 138, 18);
     texte(this, CX, 388, 'Écris ton nom (un surnom, c\'est encore mieux)', 20);
@@ -418,7 +427,7 @@ class Compte extends Phaser.Scene {
       if (!nom) return info.setText('Écris d\'abord ton nom !').setColor('#ffb080');
       if (deja) return info.setText('« ' + deja.nom + ' » est déjà pris : choisis un autre nom !').setColor('#ffb080');
       if (liste.length >= MAX_COMPTES) return info.setText('Il y a déjà ' + MAX_COMPTES + ' comptes : enlève-en un avec ×').setColor('#ffb080');
-      localStorage.setItem(CLE_COMPTES, JSON.stringify([...liste, { nom, dragon: heros(this), meilleur: 0, scores: [] }])); entrer(nom);
+      localStorage.setItem(CLE_COMPTES, JSON.stringify([...liste.map(c => ({ ...c, couleur: teinte[c.nom] })), { nom, couleur: couleurs([...liste, { nom }])[nom], dragon: heros(this), meilleur: 0, scores: [] }])); entrer(nom);
     };
     champ.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') creer(); }); // M et les flèches écrivent, sans toucher au jeu
     bouton(CX + 152, 433, 146, 'Créer', 0x1c7a3a, creer, 46);
@@ -429,7 +438,7 @@ class Compte extends Phaser.Scene {
     liste.forEach((c, i) => {
       const y = 140 + i * 46;
       const supprimer = () => demanderSupprimer(this, c.nom, () => this.scene.restart({ de }));
-      bouton(W - 106, y, 128, c.nom, moi && moi.nom === c.nom ? 0x1c7a3a : 0x2a1400, () => entrer(c.nom), 38, supprimer);
+      bouton(W - 106, y, 128, c.nom, VIVES[teinte[c.nom]], () => entrer(c.nom), 38, supprimer);
       bouton(W - 22, y, 32, '×', 0x7a1c1c, supprimer, 38);
     });
   }
