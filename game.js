@@ -3,7 +3,7 @@
 const H = 600, CY = H / 2, W = Math.round(Math.min(1300, Math.max(800, H * innerWidth / innerHeight))), CX = W / 2;
 const Z = 2; // finesse de l'image : tout est dessiné 2 fois plus grand
 const CLE = 'gaspard-meilleur-score';
-// Les comptes : gardés seulement sur cet appareil (localStorage), sans mot de passe ni Internet. [{ nom, dragon, meilleur, scores: [[points, date]] }]
+// Les comptes : gardés seulement sur cet appareil (localStorage), sans mot de passe ni Internet. [{ nom, dragon, meilleur, scores: [[points, date]], semaine: [lundi, meilleur de la semaine] }]
 const CLE_COMPTES = 'gaspard-comptes', CLE_JOUEUR = 'gaspard-joueur', MAX_COMPTES = 5;
 const comptes = () => { try { const l = JSON.parse(localStorage.getItem(CLE_COMPTES)); return Array.isArray(l) ? l : []; } catch { return []; } };
 const joueur = () => comptes().find(c => c.nom === localStorage.getItem(CLE_JOUEUR));
@@ -13,9 +13,12 @@ function garder(quoi) { // note le dragon ou le meilleur score du joueur
 }
 const CLE_SCORES = 'gaspard-scores'; // les scores faits sans compte
 const mesScores = () => { if (joueur()) return joueur().scores || []; try { const l = JSON.parse(localStorage.getItem(CLE_SCORES)); return Array.isArray(l) ? l : []; } catch { return []; } };
+// Le classement repart de zéro chaque lundi à minuit (les records de « Mon compte » restent)
+const lundi = () => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d.getTime(); };
+const scoreSemaine = c => Math.max(0, c.semaine && c.semaine[0] === lundi() ? c.semaine[1] : 0, ...(c.scores || []).filter(x => x[1] >= lundi()).map(x => x[0]));
 function noterScore(pts) { // les 100 dernières parties
   const l = [[pts, Date.now()], ...mesScores()].slice(0, 100);
-  if (joueur()) garder({ meilleur: Math.max(pts, meilleur()), scores: l }); else localStorage.setItem(CLE_SCORES, JSON.stringify(l));
+  if (joueur()) garder({ meilleur: Math.max(pts, meilleur()), scores: l, semaine: [lundi(), Math.max(pts, scoreSemaine(joueur()))] }); else localStorage.setItem(CLE_SCORES, JSON.stringify(l));
 }
 const meilleur = () => (joueur() ? joueur().meilleur || 0 : +localStorage.getItem(CLE) || 0);
 const POLICE = "'Trebuchet MS', Verdana, sans-serif";
@@ -377,19 +380,19 @@ class Scores extends Phaser.Scene {
     };
     bouton(CX, 'Retour', () => this.scene.start('menu'));
     if (page === 'classement') {
-      texte(this, CX, 58, 'Classement', 44, '#ffd21f');
-      const l = comptes().sort((a, b) => (b.meilleur || 0) - (a.meilleur || 0)), moi = joueur();
+      texte(this, CX, 58, 'Classement de la semaine', 44, '#ffd21f');
+      const l = comptes().map(c => ({ ...c, pts: scoreSemaine(c) })).sort((a, b) => b.pts - a.pts), moi = joueur();
       if (!l.length) texte(this, CX, 290, 'Pas encore de joueur : crée un compte !', 24);
       l.forEach((c, i) => {
-        const y = 150 + i * 62, coul = ['#ffd21f', '#e8eef4', '#f0a060'][i] || '#fff', h = HEROS[c.dragon] ? c.dragon : 'gaspard';
-        const rang = l.findIndex(o => (o.meilleur || 0) === (c.meilleur || 0)) + 1; // même score, même place
+        const y = 150 + i * 62, coul = (c.pts && ['#ffd21f', '#e8eef4', '#f0a060'][i]) || '#fff', h = HEROS[c.dragon] ? c.dragon : 'gaspard';
+        const rang = l.findIndex(o => o.pts === c.pts) + 1; // même score, même place
         if (moi && moi.nom === c.nom) this.add.rectangle(CX, y, 596, 54, 0x1c7a3a, 0.6).setDepth(4);
-        texte(this, CX - 270, y, rang + (rang === 1 ? 'er' : 'e'), 26, coul);
+        texte(this, CX - 270, y, c.pts ? rang + (rang === 1 ? 'er' : 'e') : '-', 26, coul);
         this.add.sprite(CX - 195, y, h + '0').setScale(0.9 / Z).setDepth(10).play(h);
         texte(this, CX - 130, y, c.nom, 26).setOrigin(0, 0.5);
-        texte(this, CX + 285, y, (c.meilleur || 0) + ' points', 26, coul).setOrigin(1, 0.5);
+        texte(this, CX + 285, y, c.pts + ' points', 26, coul).setOrigin(1, 0.5);
       });
-      texte(this, CX, 470, 'Les joueurs de cet appareil', 16, '#fff3b0');
+      texte(this, CX, 470, 'Les joueurs de cet appareil  ·  tout repart à zéro chaque lundi à minuit', 16, '#fff3b0');
       return;
     }
     const c = joueur(), tous = mesScores().sort((a, b) => b[0] - a[0]), h = heros(this), parPage = 12; // du meilleur au moins bon
