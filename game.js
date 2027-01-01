@@ -23,7 +23,11 @@ function noterScore(pts) { // les 100 dernières parties
   const l = [[pts, Date.now()], ...mesScores()].slice(0, 100);
   if (joueur()) garder({ meilleur: Math.max(pts, meilleur()), scores: l, semaine: [lundi(), Math.max(pts, scoreSemaine(joueur()))], precedente: [lundi(1), scoreSemaine(joueur(), 1)] }); else localStorage.setItem(CLE_SCORES, JSON.stringify(l));
 }
-const meilleur = () => (joueur() ? joueur().meilleur || 0 : +localStorage.getItem(CLE) || 0);
+const meilleur = () => {
+  if (joueur()) return joueur().meilleur || 0;
+  const vieux = +localStorage.getItem(CLE) || 0, aUnCompte = comptes().some(c => c.meilleur === vieux); // l'ancien record de l'appareil compte, sauf s'il est à un joueur
+  return Math.max(0, aUnCompte ? 0 : vieux, ...mesScores().map(x => x[0]));
+};
 const POLICE = "'Trebuchet MS', Verdana, sans-serif";
 
 function texte(s, x, y, txt, taille = 24, couleur = '#fff') {
@@ -241,7 +245,7 @@ class Chargement extends Phaser.Scene {
         for (const h of Object.keys(HEROS)) this.anims.create({ key: h, frames: [{ key: h + '0' }, { key: h + '1' }], frameRate: 14, repeat: -1 });
         for (const k of Object.keys(AUTRES)) this.anims.create({ key: k, frames: [{ key: k + '_0' }, { key: k + '_1' }], frameRate: k === 'roi' ? 4 : 9, repeat: -1 });
         for (const i of [1, 2, 3]) this.anims.create({ key: 'dragon' + i, frames: [{ key: `dragon${i}_0` }, { key: `dragon${i}_1` }], frameRate: 7, repeat: -1 });
-        this.scene.start('menu');
+        this.scene.start('qui');
       };
       img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(code);
     }
@@ -282,7 +286,7 @@ class Menu extends Phaser.Scene {
     texte(this, W - 12, H - 14, 'M : couper le son', 14).setOrigin(1, 1);
     const start = n => { // plein écran quand c'est possible (pas sur iPhone)
       if (this.scale.fullscreen.available && matchMedia('(pointer: coarse)').matches) this.scale.startFullscreen();
-      this.registry.set('quiJoue', true); // la page du niveau demandera qui joue
+      garder({ dragon: heros(this) });
       aller(this, n);
     };
     NIVEAUX.forEach((N, i) => { // un bouton par niveau
@@ -296,6 +300,9 @@ class Menu extends Phaser.Scene {
       this.add.rectangle(x, 23, 162, 34, 0x1c5a7a, 0.95).setStrokeStyle(3, 0xffe27a).setDepth(10).setInteractive({ useHandCursor: true }).on('pointerdown', () => this.scene.start(page, data));
       texte(this, x, 23, txt, 16).setDepth(11);
     }
+    texte(this, 10, 14, joueur() ? 'Utilisateur :' : '', 13, '#fff3b0').setOrigin(0, 0.5); // en haut à gauche : qui joue
+    const qui = texte(this, 10, joueur() ? 34 : 23, joueur() ? joueur().nom : 'Pas d\'utilisateur', 17, '#b6ff5c').setOrigin(0, 0.5);
+    if (qui.width > CX - 268) qui.setScale((CX - 268) / qui.width); // ne pas toucher les boutons
     texte(this, W - 75, 102, 'Ton dragon', 20, '#fff3b0');
     const noms = Object.keys(HEROS), cases = noms.map((h, i) => {
       const y = 135 + i * 39;
@@ -312,10 +319,35 @@ class Menu extends Phaser.Scene {
   }
 }
 
+// À l'ouverture du jeu : on choisit son utilisateur, ou « Pas d'utilisateur »
+class Qui extends Phaser.Scene {
+  constructor() { super('qui'); }
+  create() {
+    decor(this); nidEtDragon(this); Son.changer('Menu');
+    texte(this, CX, 62, 'Qui es-tu ?', 50, '#ffd21f');
+    this.add.graphics().setDepth(9).fillStyle(0x2a1400, 0.55).fillRoundedRect(CX - 335, 362, 670, 205, 18);
+    const moi = joueur(), l = comptes();
+    const bouton = (x, y, larg, txt, couleur, action) => {
+      this.add.rectangle(x, y, larg, 54, couleur, 0.95).setStrokeStyle(3, 0xffe27a).setDepth(10).setInteractive({ useHandCursor: true }).on('pointerdown', action);
+      texte(this, x, y, txt, 18).setDepth(11);
+    };
+    const entrer = nom => {
+      if (nom) { localStorage.setItem(CLE_JOUEUR, nom); this.registry.set('heros', joueur().dragon); } else localStorage.removeItem(CLE_JOUEUR);
+      this.scene.start('menu');
+    };
+    texte(this, CX, 388, l.length ? 'Touche ton nom' : 'Crée un compte pour garder tes scores', 20, '#b6ff5c');
+    l.forEach((c, i) => bouton(CX + (i - (l.length - 1) / 2) * 130, 438, 122, c.nom, moi && moi.nom === c.nom ? 0x1c7a3a : 0x2a1400, () => entrer(c.nom)));
+    const y = l.length ? 520 : 470;
+    bouton(CX - 115, y, 210, 'Pas d\'utilisateur', 0x1c5a7a, () => entrer(null));
+    bouton(CX + 115, y, 210, 'Créer un compte', 0x1c5a7a, () => this.scene.start('compte', { de: 'qui' }));
+    if (moi) this.input.keyboard.once('keydown-SPACE', () => entrer(moi.nom));
+  }
+}
+
 // La page du compte : le nid, le dragon choisi, et une case pour écrire son nom
 class Compte extends Phaser.Scene {
   constructor() { super('compte'); }
-  create() {
+  create({ de = 'menu' } = {}) {
     decor(this);
     nidEtDragon(this);
     Son.changer('Menu');
@@ -353,8 +385,8 @@ class Compte extends Phaser.Scene {
     };
     champ.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') creer(); }); // M et les flèches écrivent, sans toucher au jeu
     bouton(CX + 152, 433, 146, 'Créer', 0x1c7a3a, creer, 46);
-    bouton(moi ? CX - 110 : CX, 548, 200, 'Retour', 0x1c5a7a, () => this.scene.start('menu'));
-    if (moi) bouton(CX + 110, 548, 200, 'Pas de compte', 0x1c5a7a, () => { localStorage.removeItem(CLE_JOUEUR); this.scene.start('menu'); });
+    bouton(moi ? CX - 110 : CX, 548, 200, 'Retour', 0x1c5a7a, () => this.scene.start(de));
+    if (moi) bouton(CX + 110, 548, 200, 'Pas d\'utilisateur', 0x1c5a7a, () => { localStorage.removeItem(CLE_JOUEUR); this.scene.start('menu'); });
     // Les comptes déjà créés : les toucher pour jouer, × deux fois pour les enlever
     if (liste.length) texte(this, W - 90, 102, 'Les joueurs', 20, '#fff3b0');
     liste.forEach((c, i) => {
@@ -365,7 +397,7 @@ class Compte extends Phaser.Scene {
         if (!sur) { sur = true; x.setText('?'); return info.setText('Encore une fois pour enlever ' + c.nom).setColor('#ffb080'); }
         localStorage.setItem(CLE_COMPTES, JSON.stringify(comptes().filter(o => o.nom !== c.nom)));
         if (moi && moi.nom === c.nom) localStorage.removeItem(CLE_JOUEUR);
-        this.scene.restart();
+        this.scene.restart({ de });
       }, 38);
     });
   }
@@ -406,16 +438,17 @@ class Scores extends Phaser.Scene {
       return;
     }
     const c = joueur(), tous = mesScores().sort((a, b) => b[0] - a[0]), h = heros(this), parPage = 12; // du meilleur au moins bon
-    texte(this, CX, 58, c ? c.nom : 'Mes scores (pas de compte)', c ? 44 : 36, '#ffd21f');
+    texte(this, CX, 58, c ? c.nom : 'Pas d\'utilisateur', 44, '#ffd21f');
     this.add.sprite(CX - 245, 150, h + '0').setScale(1.1 / Z).setDepth(10).play(h);
-    texte(this, CX, 150, (c ? 'Mon record : ' : 'Record de cet appareil : ') + meilleur(), c ? 36 : 28, '#ffd21f');
-    texte(this, CX, 200, tous.length ? `Tes scores, du meilleur au moins bon (${tous.length} partie${tous.length > 1 ? 's' : ''})` : 'Pas encore de score : joue une partie !', 20, '#fff3b0');
+    texte(this, CX, 150, (c ? 'Mon record : ' : 'Record : ') + meilleur(), 36, '#ffd21f');
+    texte(this, CX, 200, tous.length ? `${c ? 'Tes scores' : 'Les scores de tout le monde, ensemble'} (${tous.length} partie${tous.length > 1 ? 's' : ''})` : 'Pas encore de score : joue une partie !', 20, '#fff3b0');
     tous.slice(debut, debut + parPage).forEach(([pts, date], i) => {
       const x = CX - 285 + Math.floor(i / 6) * 300, y = 240 + (i % 6) * 40;
       texte(this, x + 18, y, debut + i + 1 + '.', 18, '#fff3b0');
       texte(this, x + 50, y, new Date(date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }), 18).setOrigin(0, 0.5);
       texte(this, x + 265, y, pts + ' points', 20, pts === meilleur() && pts ? '#ffd21f' : '#fff').setOrigin(1, 0.5);
     });
+    if (!debut) bouton(CX - 205, 'Changer de joueur', () => this.scene.start('qui'));
     if (debut > 0) bouton(CX - 205, 'Meilleurs', () => this.scene.restart({ page, debut: debut - parPage }));
     if (debut + parPage < tous.length) bouton(CX + 205, 'Suivants', () => this.scene.restart({ page, debut: debut + parPage }));
   }
@@ -851,24 +884,10 @@ class Niveau extends Phaser.Scene {
     texte(this, CX, 380, (vies >= VIES_MAX ? `Tu as ${VIES_MAX} vies, c'est le maximum !` : vies ? `Tu gagnes ${arrivee(vies) - vies} vie${arrivee(vies) - vies > 1 ? 's' : ''} : tu en as ${arrivee(vies)} !` : `Tu as ${VIES} vies.`) + (n ? ' Chaque chose touchée en enlève une.' : ''), 22);
     if (score) texte(this, CX, 430, 'Points : ' + score, 24);
     const debut = Date.now(), start = () => { if (Date.now() - debut > 600) this.scene.start(n ? 'course' : 'jeu', { n, score, tour, vies }); };
-    const menu = this.registry.get('quiJoue'), demander = menu && comptes().length; // seulement en venant du menu, pas entre deux niveaux
-    this.registry.set('quiJoue', false); Son.changer('Menu');
-    const go = texte(this, CX, demander ? 438 : 520, demander ? 'Qui es-tu ? Touche ton nom pour jouer' : 'Espace ou touche l\'écran pour commencer', 26, '#b6ff5c');
+    Son.changer('Menu');
+    const go = texte(this, CX, 520, 'Espace ou touche l\'écran pour commencer', 26, '#b6ff5c');
     this.tweens.add({ targets: go, alpha: 0.35, yoyo: true, repeat: -1, duration: 650 });
-    if (menu && !demander) { // personne n'a encore de compte
-      this.add.rectangle(CX, 452, 170, 46, 0x1c5a7a, 0.95).setStrokeStyle(3, 0xffe27a).setDepth(10); texte(this, CX, 452, 'Pas de compte', 18).setDepth(11);
-    }
-    if (!demander) { this.input.keyboard.on('keydown-SPACE', start); this.input.on('pointerdown', start); return; }
-    const moi = joueur(), choix = [...comptes().map(c => c.nom), null]; // null : jouer sans compte
-    choix.forEach((nom, i) => {
-      const x = CX + (i - (choix.length - 1) / 2) * 130;
-      this.add.rectangle(x, 505, 122, 56, nom === null ? 0x1c5a7a : moi && moi.nom === nom ? 0x1c7a3a : 0x2a1400, 0.95).setStrokeStyle(3, 0xffe27a).setDepth(10).setInteractive({ useHandCursor: true }).on('pointerdown', () => {
-        if (nom) { localStorage.setItem(CLE_JOUEUR, nom); garder({ dragon: heros(this) }); } else localStorage.removeItem(CLE_JOUEUR);
-        start();
-      });
-      texte(this, x, 505, nom || 'Pas de compte', 16).setDepth(11);
-    });
-    if (moi) this.input.keyboard.on('keydown-SPACE', () => { garder({ dragon: heros(this) }); start(); });
+    this.input.keyboard.on('keydown-SPACE', start); this.input.on('pointerdown', start);
   }
 }
 
@@ -1205,7 +1224,7 @@ class Fin extends Phaser.Scene {
 window.game = new Phaser.Game({
   type: Phaser.AUTO, width: W * Z, height: H * Z, backgroundColor: '#e9c07a',
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
-  scene: [Chargement, Menu, Compte, Scores, Niveau, Jeu, Course, Fin, Pause]
+  scene: [Chargement, Qui, Menu, Compte, Scores, Niveau, Jeu, Course, Fin, Pause]
 });
 
 // Si on tourne l'écran en dehors d'une partie, on recharge pour reprendre toute la place
