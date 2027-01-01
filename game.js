@@ -11,6 +11,12 @@ function garder(quoi) { // note le dragon ou le meilleur score du joueur
   const l = comptes(), c = l.find(c => c.nom === localStorage.getItem(CLE_JOUEUR));
   if (c) { Object.assign(c, quoi); localStorage.setItem(CLE_COMPTES, JSON.stringify(l)); }
 }
+const CLE_SCORES = 'gaspard-scores'; // les scores faits sans compte
+const mesScores = () => { if (joueur()) return joueur().scores || []; try { const l = JSON.parse(localStorage.getItem(CLE_SCORES)); return Array.isArray(l) ? l : []; } catch { return []; } };
+function noterScore(pts) { // les 100 dernières parties
+  const l = [[pts, Date.now()], ...mesScores()].slice(0, 100);
+  if (joueur()) garder({ meilleur: Math.max(pts, meilleur()), scores: l }); else localStorage.setItem(CLE_SCORES, JSON.stringify(l));
+}
 const meilleur = () => (joueur() ? joueur().meilleur || 0 : +localStorage.getItem(CLE) || 0);
 const POLICE = "'Trebuchet MS', Verdana, sans-serif";
 
@@ -254,7 +260,7 @@ class Menu extends Phaser.Scene {
   create() {
     decor(this);
     const g = nidEtDragon(this);
-    texte(this, CX, 62, 'Gaspard, gardien des œufs', 44, '#ffd21f');
+    texte(this, CX, 72, 'Gaspard, gardien des œufs', 44, '#ffd21f');
     const pan = this.add.graphics().setDepth(9);
     pan.fillStyle(0x2a1400, 0.55); pan.fillRoundedRect(CX - 305, 350, 610, 195, 18);
     texte(this, CX, 448, [
@@ -278,9 +284,10 @@ class Menu extends Phaser.Scene {
       texte(this, x, 566, `${i + 1}. ${N.court}`, 18).setDepth(11);
     });
     // Choisir son dragon (toucher une case, ou flèches haut et bas)
-    for (const [y, txt, page, data] of [[24, 'Créer un compte', 'compte'], [116, 'Classement', 'scores', { page: 'classement' }], [156, 'Mon compte', joueur() ? 'scores' : 'compte', { page: 'moi' }]]) {
-      this.add.rectangle(88, y, 160, 34, 0x1c5a7a, 0.95).setStrokeStyle(3, 0xffe27a).setDepth(10).setInteractive({ useHandCursor: true }).on('pointerdown', () => this.scene.start(page, data));
-      texte(this, 88, y, txt, 16).setDepth(11);
+    for (const [i, txt, page, data] of [[-1, 'Créer un compte', 'compte'], [0, 'Classement', 'scores', { page: 'classement' }], [1, 'Mon compte', 'scores', { page: 'moi' }]]) {
+      const x = CX + i * 172; // en haut, côte à côte
+      this.add.rectangle(x, 23, 162, 34, 0x1c5a7a, 0.95).setStrokeStyle(3, 0xffe27a).setDepth(10).setInteractive({ useHandCursor: true }).on('pointerdown', () => this.scene.start(page, data));
+      texte(this, x, 23, txt, 16).setDepth(11);
     }
     texte(this, W - 75, 102, 'Ton dragon', 20, '#fff3b0');
     const noms = Object.keys(HEROS), cases = noms.map((h, i) => {
@@ -385,18 +392,19 @@ class Scores extends Phaser.Scene {
       texte(this, CX, 470, 'Les joueurs de cet appareil', 16, '#fff3b0');
       return;
     }
-    const c = joueur(), tous = (c && c.scores) || [], h = heros(this), parPage = 12;
-    texte(this, CX, 58, c ? c.nom : 'Mon compte', 44, '#ffd21f');
+    const c = joueur(), tous = mesScores().sort((a, b) => b[0] - a[0]), h = heros(this), parPage = 12; // du meilleur au moins bon
+    texte(this, CX, 58, c ? c.nom : 'Mes scores (pas de compte)', c ? 44 : 36, '#ffd21f');
     this.add.sprite(CX - 245, 150, h + '0').setScale(1.1 / Z).setDepth(10).play(h);
-    texte(this, CX, 150, 'Meilleur score : ' + meilleur(), 32, '#b6ff5c');
-    texte(this, CX, 200, tous.length ? `Tous tes scores (${tous.length} partie${tous.length > 1 ? 's' : ''})` : 'Pas encore de score : joue une partie !', 20, '#fff3b0');
-    tous.slice(debut, debut + parPage).forEach(([pts, date], i) => { // du plus récent au plus ancien, sur deux colonnes
+    texte(this, CX, 150, (c ? 'Mon record : ' : 'Record de cet appareil : ') + meilleur(), c ? 36 : 28, '#ffd21f');
+    texte(this, CX, 200, tous.length ? `Tes scores, du meilleur au moins bon (${tous.length} partie${tous.length > 1 ? 's' : ''})` : 'Pas encore de score : joue une partie !', 20, '#fff3b0');
+    tous.slice(debut, debut + parPage).forEach(([pts, date], i) => {
       const x = CX - 285 + Math.floor(i / 6) * 300, y = 240 + (i % 6) * 40;
-      texte(this, x, y, new Date(date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }), 18).setOrigin(0, 0.5);
+      texte(this, x + 18, y, debut + i + 1 + '.', 18, '#fff3b0');
+      texte(this, x + 50, y, new Date(date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }), 18).setOrigin(0, 0.5);
       texte(this, x + 265, y, pts + ' points', 20, pts === meilleur() && pts ? '#ffd21f' : '#fff').setOrigin(1, 0.5);
     });
-    if (debut > 0) bouton(CX - 205, 'Plus récents', () => this.scene.restart({ page, debut: debut - parPage }));
-    if (debut + parPage < tous.length) bouton(CX + 205, 'Plus anciens', () => this.scene.restart({ page, debut: debut + parPage }));
+    if (debut > 0) bouton(CX - 205, 'Meilleurs', () => this.scene.restart({ page, debut: debut - parPage }));
+    if (debut + parPage < tous.length) bouton(CX + 205, 'Suivants', () => this.scene.restart({ page, debut: debut + parPage }));
   }
 }
 
@@ -1158,7 +1166,7 @@ class Fin extends Phaser.Scene {
     decor(this);
     this.add.rectangle(CX, CY, W, H, 0x1a0a00, 0.45).setDepth(2);
     const record = score > meilleur();
-    if (joueur()) garder({ meilleur: Math.max(score, meilleur()), scores: [[score, Date.now()], ...(joueur().scores || [])].slice(0, 100) });
+    noterScore(score);
     if (score > (+localStorage.getItem(CLE) || 0)) localStorage.setItem(CLE, score);
     Son.changer('Silence'); Son.jouer(record ? 'record' : 'fin');
     texte(this, CX, 100, titre, 42);
