@@ -21,6 +21,7 @@
 - Dans `Course`, quelques dragons seulement (un toutes les 11 à 15 s, sauf dans la mer, où des dragons bleus plus nombreux remplacent les poissons et les méduses ; 1 venin, +10, ils ne tirent pas) : c'est voulu, ces niveaux sont déjà difficiles. Gaspard y crache tout droit, avec Espace, ou sans s'arrêter tant que le doigt ou la souris est appuyé.
 - Position du doigt ou de la souris (dans les deux jeux) : toujours `doigtX(p)` et `doigtY(p)`, jamais `p.worldX` (Phaser le double quand on lance un niveau directement depuis le menu).
 - Dragon au choix dans le menu (`HEROS`, gardé dans `registry.get('heros')`) : guêpe (venin), rouge (feu, `vitesse: 1.5`), boue (brun orange, feu ; `ignifuge` : les flammes des dragons ne le bloquent pas, la lave du volcan si), glace (blanc-bleu, grandes cornes, boules de glace, `degats: 1.5`, `gelDouble` : gagne deux gels à la fois ; les PV peuvent donc être à virgule), ombre (affiché « Nuit », noir-violet, feu ; la clé `nuit` est déjà prise par un ennemi ; `ligne: true` montre où va le tir, `ligneTir()`). Même force pour tous, sauf « Sable » (clé `dune`, tout jaune) : son feu ne va qu'à 190 px, mais il tue d'un coup, juste en le touchant (sans dard, c'est voulu), tout dragon, même le Grand Dragon. « Feuille » (vert, `plante: true`) crache des feuilles et peut seul gagner la plante carnivore (7e case) : elle tue les 3 dragons les plus proches. « Changer de dragon » dans la pause ramène au menu.
+- Comptes (scène `Compte`, bouton en haut à gauche du menu) : 5 au plus, **gardés seulement sur l'appareil** (`gaspard-comptes`, `gaspard-joueur` dans `localStorage`), sans mot de passe ni serveur : nom, dragon, meilleur score. Un vrai compte sur Internet demanderait un serveur et l'accord des parents (données d'enfants).
 - Vies : un cœur et un nombre en haut. On gagne 3 vies en arrivant dans chaque niveau (`VIES`) ; celles qui restent sont gardées, 15 au maximum (`VIES_MAX`, demandé le 1/1), et le miel (ou le cœur de la mer) donne +1, ou 20 points si on a déjà 15 vies (`gagnerVie()`).
 - Pouvoirs gardés d'un niveau à l'autre dans `registry.get('sac')`, avec une case par pouvoir en bas (`barrePouvoirs`, touches 1 à 6) : gel, triple venin, dard royal, bombe (dragons devant Gaspard), oxygène ×2 (mer), vol rapide (8 s, dragon ×1,8, pas le décor). Les bulles sont rares (25 à 40 s).
 - Malus : la bulle escargot (`malus()`, toutes les 14 à 26 s) rend le dragon très lent pendant 5 s, dans tous les niveaux. Elle se prend en la touchant, il faut l'éviter.
@@ -32,7 +33,7 @@
 - Les deux `index.html` chargent les scripts avec `?v=` + l'heure : sans ça, la tablette gardait une ancienne version du jeu.
 - Publié par GitHub Pages depuis `main`, racine : https://armandfrigo.github.io/RoyaumeDeFeu/
 - Aucune image ni fichier audio : les dessins sont des SVG écrits en code, et le son est fait avec Web Audio.
-- Meilleur score dans `localStorage` (`gaspard-meilleur-score`), sans serveur.
+- Meilleur score de l'appareil dans `localStorage` (`gaspard-meilleur-score`), sans serveur ; chaque compte a aussi le sien.
 
 ## Fichiers
 - `index.html` : page, balises mobile (plein écran iPhone via « Sur l'écran d'accueil »), charge `son.js` puis `game.js`.
