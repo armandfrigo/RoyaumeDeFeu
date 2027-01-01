@@ -278,6 +278,7 @@ class Menu extends Phaser.Scene {
   create() {
     decor(this);
     const g = nidEtDragon(this);
+    verifierVersion();
     const titre = texte(this, CX, 72, (joueur() ? joueur().nom : 'Gaspard') + (joueur() && gardienne(joueur()) ? ', gardienne' : ', gardien') + ' des œufs', 44, '#ffd21f'); // le joueur est le gardien
     if (titre.width > W - 190) titre.setScale((W - 190) / titre.width);
     const pan = this.add.graphics().setDepth(9);
@@ -368,7 +369,7 @@ function demanderSupprimer(s, nom, suite) {
 class Qui extends Phaser.Scene {
   constructor() { super('qui'); }
   create() {
-    decor(this); Son.changer('Menu');
+    decor(this); Son.changer('Menu'); verifierVersion();
     texte(this, CX, 50, 'Qui es-tu ?', 46, '#ffd21f');
     const moi = joueur(), l = comptes(), teinte = couleurs(l);
     const bouton = (x, y, larg, txt, couleur, action, long) => {
@@ -1277,3 +1278,19 @@ let paysage = innerWidth > innerHeight;
 addEventListener('resize', () => {
   if ((innerWidth > innerHeight) !== paysage && !game.scene.isActive('jeu') && !game.scene.isActive('compte')) location.reload();
 });
+
+// Mise à jour toute seule : si une nouvelle version est en ligne, la page se recharge (jamais pendant une partie ni quand on écrit son nom)
+let version = null, verifieA = 0;
+async function verifierVersion() {
+  if (Date.now() - verifieA < 15000) return;
+  verifieA = Date.now();
+  try {
+    const r = await fetch('game.js?v=' + Date.now(), { method: 'HEAD', cache: 'no-store' }), v = r.ok && (r.headers.get('etag') || r.headers.get('last-modified') || '').replace('W/', '');
+    if (!v) return;
+    if (!version) version = v;
+    else if (v !== version && ['qui', 'menu', 'scores'].some(k => game.scene.isActive(k))) location.reload();
+  } catch { /* pas d'Internet : on continue avec cette version */ }
+}
+verifierVersion();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) verifierVersion(); });
+setInterval(() => { if (!document.hidden && ['qui', 'menu'].some(k => game.scene.isActive(k))) verifierVersion(); }, 60000);
