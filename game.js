@@ -331,6 +331,30 @@ class Menu extends Phaser.Scene {
   }
 }
 
+// Appui court : court() quand on lâche ; appui long (0,6 s) : long()
+function appui(s, zone, court, long) {
+  let minuteur = 0; // la vraie horloge, pas celle du jeu, qui ralentit quand l'image rame
+  const stop = () => { clearTimeout(minuteur); minuteur = 0; };
+  zone.on('pointerdown', () => { stop(); minuteur = setTimeout(() => { minuteur = 0; long(); }, 600); });
+  zone.on('pointerup', () => { if (minuteur) { stop(); court(); } });
+  zone.on('pointerout', stop); s.events.once('shutdown', stop);
+}
+// « Supprimer ce compte ? », avec deux boutons : Annuler et Supprimer
+function demanderSupprimer(s, nom, suite) {
+  const fond = s.add.rectangle(CX, CY, W, H, 0x1a0a00, 0.65).setDepth(20).setInteractive(); // bloque le reste de la page
+  const tout = [fond, s.add.rectangle(CX, 265, 460, 190, 0x2a1400, 0.97).setStrokeStyle(4, 0xffe27a).setDepth(21),
+    texte(s, CX, 212, 'Supprimer le compte ' + nom + ' ?', 24, '#ffd21f').setDepth(22), texte(s, CX, 248, 'Tous ses scores seront effacés', 17, '#ffb080').setDepth(22)];
+  tout[2].setScale(Math.min(1, 430 / tout[2].width));
+  const bouton = (x, txt, couleur, action) => tout.push(
+    s.add.rectangle(x, 310, 195, 52, couleur, 1).setStrokeStyle(3, 0xffe27a).setDepth(22).setInteractive({ useHandCursor: true }).on('pointerdown', action), texte(s, x, 310, txt, 20).setDepth(23));
+  bouton(CX - 108, 'Annuler', 0x1c5a7a, () => tout.forEach(o => o.destroy()));
+  bouton(CX + 108, 'Supprimer', 0xa01c1c, () => {
+    localStorage.setItem(CLE_COMPTES, JSON.stringify(comptes().filter(c => c.nom !== nom)));
+    if (localStorage.getItem(CLE_JOUEUR) === nom) localStorage.removeItem(CLE_JOUEUR);
+    suite();
+  });
+}
+
 // À l'ouverture du jeu : on choisit son utilisateur, ou « Aucun utilisateur » (le compte commun)
 class Qui extends Phaser.Scene {
   constructor() { super('qui'); }
@@ -338,8 +362,9 @@ class Qui extends Phaser.Scene {
     decor(this); Son.changer('Menu');
     texte(this, CX, 50, 'Qui es-tu ?', 46, '#ffd21f');
     const moi = joueur(), l = comptes();
-    const bouton = (x, y, larg, txt, couleur, action) => {
-      this.add.rectangle(x, y, larg, 54, couleur, 0.95).setStrokeStyle(3, 0xffe27a).setDepth(10).setInteractive({ useHandCursor: true }).on('pointerdown', action);
+    const bouton = (x, y, larg, txt, couleur, action, long) => {
+      const zone = this.add.rectangle(x, y, larg, 54, couleur, 0.95).setStrokeStyle(3, 0xffe27a).setDepth(10).setInteractive({ useHandCursor: true });
+      if (long) appui(this, zone, action, long); else zone.on('pointerdown', action);
       texte(this, x, y, txt, 18).setDepth(11);
     };
     const entrer = nom => {
@@ -347,8 +372,8 @@ class Qui extends Phaser.Scene {
       this.scene.start('menu');
     };
     nidEtDragon(this, l.length ? 315 : 270);
-    if (l.length) texte(this, CX, 98, 'Tu as déjà un compte ? Touche ton nom', 20, '#b6ff5c'); // en haut : les comptes
-    l.forEach((c, i) => bouton(CX + (i - (l.length - 1) / 2) * 130, 146, 122, c.nom, moi && moi.nom === c.nom ? 0x1c7a3a : 0x2a1400, () => entrer(c.nom)));
+    if (l.length) texte(this, CX, 98, 'Tu as déjà un compte ? Touche ton nom  (appui long : supprimer)', 20, '#b6ff5c'); // en haut : les comptes
+    l.forEach((c, i) => bouton(CX + (i - (l.length - 1) / 2) * 130, 146, 122, c.nom, moi && moi.nom === c.nom ? 0x1c7a3a : 0x2a1400, () => entrer(c.nom), () => demanderSupprimer(this, c.nom, () => this.scene.restart())));
     bouton(CX - 125, 510, 232, 'Créer un compte', 0x1c7a3a, () => this.scene.start('compte', { de: 'qui' }));
     bouton(CX + 125, 510, 232, 'Aucun utilisateur', 0x1c5a7a, () => entrer(null)); // le compte commun
     if (moi) this.input.keyboard.once('keydown-SPACE', () => entrer(moi.nom));
@@ -367,8 +392,9 @@ class Compte extends Phaser.Scene {
     this.add.graphics().setDepth(9).fillStyle(0x2a1400, 0.55).fillRoundedRect(CX - 250, 362, 500, 138, 18);
     texte(this, CX, 388, 'Écris ton nom (un surnom, c\'est encore mieux)', 20);
     const info = texte(this, CX, 480, 'Ton compte reste sur cet appareil', 16, '#fff3b0');
-    const bouton = (x, y, l, txt, couleur, action, h = 48) => {
-      this.add.rectangle(x, y, l, h, couleur, 0.95).setStrokeStyle(3, 0xffe27a).setDepth(10).setInteractive({ useHandCursor: true }).on('pointerdown', action);
+    const bouton = (x, y, l, txt, couleur, action, h = 48, long) => {
+      const zone = this.add.rectangle(x, y, l, h, couleur, 0.95).setStrokeStyle(3, 0xffe27a).setDepth(10).setInteractive({ useHandCursor: true });
+      if (long) appui(this, zone, action, long); else zone.on('pointerdown', action);
       return texte(this, x, y, txt, 18).setDepth(11);
     };
     // La case pour écrire : une vraie case de la page web, posée sur le jeu (le clavier de la tablette s'ouvre)
@@ -398,18 +424,13 @@ class Compte extends Phaser.Scene {
     bouton(CX + 152, 433, 146, 'Créer', 0x1c7a3a, creer, 46);
     bouton(moi ? CX - 110 : CX, 548, 200, 'Retour', 0x1c5a7a, () => this.scene.start(de));
     if (moi) bouton(CX + 110, 548, 200, 'Aucun utilisateur', 0x1c5a7a, () => { localStorage.removeItem(CLE_JOUEUR); this.scene.start('menu'); });
-    // Les comptes déjà créés : les toucher pour jouer, × deux fois pour les enlever
+    // Les comptes déjà créés : les toucher pour jouer, appui long ou × pour les supprimer
     if (liste.length) texte(this, W - 90, 102, 'Les joueurs', 20, '#fff3b0');
     liste.forEach((c, i) => {
       const y = 140 + i * 46;
-      bouton(W - 106, y, 128, c.nom, c === liste.find(x => moi && x.nom === moi.nom) ? 0x1c7a3a : 0x2a1400, () => entrer(c.nom), 38);
-      let sur = false;
-      const x = bouton(W - 22, y, 32, '×', 0x7a1c1c, () => {
-        if (!sur) { sur = true; x.setText('?'); return info.setText('Encore une fois pour enlever ' + c.nom).setColor('#ffb080'); }
-        localStorage.setItem(CLE_COMPTES, JSON.stringify(comptes().filter(o => o.nom !== c.nom)));
-        if (moi && moi.nom === c.nom) localStorage.removeItem(CLE_JOUEUR);
-        this.scene.restart({ de });
-      }, 38);
+      const supprimer = () => demanderSupprimer(this, c.nom, () => this.scene.restart({ de }));
+      bouton(W - 106, y, 128, c.nom, moi && moi.nom === c.nom ? 0x1c7a3a : 0x2a1400, () => entrer(c.nom), 38, supprimer);
+      bouton(W - 22, y, 32, '×', 0x7a1c1c, supprimer, 38);
     });
   }
 }
@@ -1237,7 +1258,7 @@ class Fin extends Phaser.Scene {
 }
 
 window.game = new Phaser.Game({
-  type: Phaser.AUTO, width: W * Z, height: H * Z, backgroundColor: '#e9c07a',
+  type: Phaser.AUTO, disableContextMenu: true, width: W * Z, height: H * Z, backgroundColor: '#e9c07a',
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
   scene: [Chargement, Qui, Menu, Compte, Scores, Niveau, Jeu, Course, Fin, Pause]
 });
