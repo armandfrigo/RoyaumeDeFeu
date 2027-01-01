@@ -298,11 +298,9 @@ class Menu extends Phaser.Scene {
       garder({ dragon: heros(this) });
       aller(this, n);
     };
-    NIVEAUX.forEach((N, i) => { // un bouton par niveau
-      const x = CX + (i - (NIVEAUX.length - 1) / 2) * 122;
-      this.add.rectangle(x, 566, 114, 50, [V.orange, V.vert, V.turquoise, V.rouge, V.bleu][i], 0.97).setStrokeStyle(3, 0xffe27a).setDepth(10).setInteractive({ useHandCursor: true }).on('pointerdown', () => start(i));
-      texte(this, x, 566, `${i + 1}. ${N.court}`, 18).setDepth(11);
-    });
+    // On ne choisit pas le niveau : l'aventure commence toujours au nid
+    const jouer = this.add.rectangle(CX, 568, 330, 54, V.vert, 0.98).setStrokeStyle(4, 0xffe600).setDepth(10).setInteractive({ useHandCursor: true }).on('pointerdown', () => start(0));
+    this.tweens.add({ targets: [jouer, texte(this, CX, 568, 'Commencer le niveau', 26).setDepth(11)], scale: 1.04, yoyo: true, repeat: -1, duration: 700, ease: 'Sine.inOut' });
     // Choisir son dragon (toucher une case, ou flèches haut et bas)
     for (const [i, txt, page, data] of [[-0.5, 'Classement', 'scores', { page: 'classement' }], [0.5, 'Mon compte', 'scores', { page: 'moi' }]]) {
       const x = CX + i * 172; // en haut, côte à côte
@@ -321,20 +319,19 @@ class Menu extends Phaser.Scene {
       const y = 135 + i * 39;
       this.add.sprite(W - 75, y - 5, h + '0').setScale(0.5 / Z).setDepth(11).play(h);
       texte(this, W - 75, y + 11, HEROS[h].nom, 12).setDepth(12);
-      return this.add.rectangle(W - 75, y, 116, 36, [V.violet, V.turquoise, V.bleu, V.rose, V.vert, V.rouge, V.orange][i % 7], 0.92).setDepth(10).setInteractive({ useHandCursor: true }).on('pointerdown', () => choisir(h));
+      return this.add.rectangle(W - 75, y, 116, 36, [V.bleu, V.turquoise, V.vert, V.rose, V.jaune, V.rouge, V.orange][i % 7], 0.92).setDepth(10).setInteractive({ useHandCursor: true }).on('pointerdown', () => choisir(h));
     });
     const choisir = h => { this.registry.set('heros', h); g.play(h); cases.forEach((c, i) => c.setStrokeStyle(noms[i] === h ? 6 : 2, noms[i] === h ? 0xffe600 : 0xffffff)); };
     const voisin = d => choisir(noms[(noms.indexOf(heros(this)) + d + noms.length) % noms.length]);
     choisir(heros(this));
     this.input.keyboard.on('keydown-UP', () => voisin(-1)); this.input.keyboard.on('keydown-DOWN', () => voisin(1));
     this.input.keyboard.once('keydown-SPACE', () => start(0));
-    ['ONE', 'TWO', 'THREE', 'FOUR', 'FIVE'].forEach((k, i) => this.input.keyboard.once('keydown-' + k, () => start(i)));
   }
 }
 
 // Une couleur vive différente pour chaque compte ; chacun garde la sienne (couleur) même si on en supprime un autre
 // Les couleurs vives de toutes les cases et de tous les boutons (pas de noir ni de marron : demandé)
-const V = { rouge: 0xf0403c, orange: 0xff8a1a, vert: 0x2fb344, turquoise: 0x12b5a0, bleu: 0x2a8cff, violet: 0x8f4dff, rose: 0xe04bc8, jaune: 0xf2b200, fond: 0x5b2fc0 };
+const V = { rouge: 0xf0403c, orange: 0xff8a1a, vert: 0x2fb344, turquoise: 0x12b5a0, bleu: 0x2a8cff, violet: 0x8f4dff, rose: 0xe04bc8, jaune: 0xf2b200, fond: 0x0f7ad1 };
 const VIVES = [0xf0403c, 0xff951a, 0x35b845, 0x2a8cff, 0xe04bc8];
 function couleurs(l) { // { nom: numéro de couleur }
   const pris = new Set(), res = {};
@@ -387,7 +384,7 @@ class Qui extends Phaser.Scene {
     if (l.length) texte(this, CX, 98, 'Tu as déjà un compte ? Touche ton nom  (appui long : supprimer)', 20, '#b6ff5c'); // en haut : les comptes
     l.forEach((c, i) => bouton(CX + (i - (l.length - 1) / 2) * 130, 146, 122, c.nom, VIVES[teinte[c.nom]], () => entrer(c.nom), () => demanderSupprimer(this, c.nom, () => this.scene.restart())));
     bouton(CX - 125, 510, 232, 'Créer un compte', V.vert, () => this.scene.start('compte', { de: 'qui' }));
-    bouton(CX + 125, 510, 232, 'Aucun utilisateur', V.violet, () => entrer(null)); // le compte commun
+    bouton(CX + 125, 510, 232, 'Aucun utilisateur', V.bleu, () => entrer(null)); // le compte commun
     if (moi) this.input.keyboard.once('keydown-SPACE', () => entrer(moi.nom));
   }
 }
@@ -435,7 +432,7 @@ class Compte extends Phaser.Scene {
     champ.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') creer(); }); // M et les flèches écrivent, sans toucher au jeu
     bouton(CX + 152, 433, 146, 'Créer', V.vert, creer, 46);
     bouton(moi ? CX - 110 : CX, 548, 200, 'Retour', V.orange, () => this.scene.start(de));
-    if (moi) bouton(CX + 110, 548, 200, 'Aucun utilisateur', V.violet, () => { localStorage.removeItem(CLE_JOUEUR); this.scene.start('menu'); });
+    if (moi) bouton(CX + 110, 548, 200, 'Aucun utilisateur', V.bleu, () => { localStorage.removeItem(CLE_JOUEUR); this.scene.start('menu'); });
     // Les comptes déjà créés : les toucher pour jouer, appui long ou × pour les supprimer
     if (liste.length) texte(this, W - 90, 102, 'Les joueurs', 20, '#fff3b0');
     liste.forEach((c, i) => {
@@ -466,7 +463,7 @@ class Scores extends Phaser.Scene {
       l.forEach((c, i) => {
         const y = 150 + i * 62, coul = (c.pts && ['#ffd21f', '#e8eef4', '#f0a060'][i]) || '#fff', h = HEROS[c.dragon] ? c.dragon : 'gaspard';
         const rang = l.findIndex(o => o.pts === c.pts) + 1; // même score, même place
-        if (moi && moi.nom === c.nom) this.add.rectangle(CX, y, 596, 54, V.rose, 0.75).setDepth(4);
+        if (moi && moi.nom === c.nom) this.add.rectangle(CX, y, 596, 54, V.vert, 0.95).setDepth(4);
         texte(this, CX - 270, y, c.pts ? rang + (rang === 1 ? 'er' : 'e') : '-', 26, coul);
         this.add.sprite(CX - 195, y, h + '0').setScale(0.9 / Z).setDepth(10).play(h);
         texte(this, CX - 130, y, c.nom, 26).setOrigin(0, 0.5);
@@ -552,7 +549,7 @@ function barrePouvoirs(s, utilisable) {
   if (!s.registry.get('sac')) s.registry.set('sac', SAC_VIDE());
   const cases = ordre(s).map((n, i) => {
     const x = caseX(s, i), y = H - 40;
-    s.add.rectangle(x, y, 64, 64, { gel: V.bleu, triple: V.vert, dard: V.jaune, bombe: V.rouge, oxy: V.turquoise, vite: V.orange, plante: V.violet }[n], 0.75).setStrokeStyle(3, 0xffffff, 0.7).setDepth(10).setInteractive({ useHandCursor: true }).on('pointerdown', () => s.utiliser(n));
+    s.add.rectangle(x, y, 64, 64, { gel: V.bleu, triple: V.vert, dard: V.jaune, bombe: V.rouge, oxy: V.turquoise, vite: V.orange, plante: V.rose }[n], 0.75).setStrokeStyle(3, 0xffffff, 0.7).setDepth(10).setInteractive({ useHandCursor: true }).on('pointerdown', () => s.utiliser(n));
     texte(s, x - 24, y - 24, String(i + 1), 14).setDepth(10.5);
     return { n, img: s.add.image(x, y, 'p_' + n).setScale(0.75 / Z).setDepth(10.2), nb: texte(s, x + 20, y + 21, '', 18).setDepth(10.5) };
   });
