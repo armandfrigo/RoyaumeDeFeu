@@ -518,12 +518,16 @@ const SAC_VIDE = () => ({ gel: 0, triple: 0, dard: 0, bombe: 0, oxy: 0, vite: 0,
 const ordre = s => (HEROS[heros(s)].plante ? [...ORDRE, 'plante'] : ORDRE); // les cases du bas
 const caseX = (s, i) => CX + (i - (ordre(s).length - 1) / 2) * 74; // place des cases en bas
 const ELAN = 1.8; // vitesse multipliée par le vol rapide
-// Récompenses : 250 points sans perdre de vie = une bombe ; 1000 points = super venin (2 coups à chaque fois)
-function serie(s, pts) {
-  const r = s.registry, avant = r.get('serie') || 0, apres = avant + pts;
+// Récompenses : 250 points sans perdre de vie = une bombe ; 1000 = super venin (2 coups à chaque fois).
+// Et tous les 1000 points de score, même en ayant perdu des vies : un éclair (dard royal), qui bat tous les dragons de l'écran
+function serie(s, pts) { // à appeler juste après avoir ajouté pts à s.score
+  const r = s.registry, avant = r.get('serie') || 0, apres = avant + pts, mille = Math.floor(s.score / 1000), dit = [];
   r.set('serie', apres);
-  if (Math.floor(apres / 250) > Math.floor(avant / 250)) { r.get('sac').bombe++; s.annonce('250 points sans perdre de vie : une bombe !'); Son.jouer('record'); }
-  if (avant < 1000 && apres >= 1000) { r.set('super', true); s.annonce('1000 points sans perdre de vie : super venin !'); }
+  if (mille > Math.floor((s.score - pts) / 1000)) { r.get('sac').dard++; dit.push(mille * 1000 + ' points : un éclair qui bat tous les dragons !'); }
+  if (avant < 1000 && apres >= 1000) { r.set('super', true); dit.push('1000 points sans perdre de vie : super venin !'); }
+  if (Math.floor(apres / 250) > Math.floor(avant / 250)) { r.get('sac').bombe++; dit.push('250 points sans perdre de vie : une bombe !'); }
+  if (dit.length) Son.jouer('record');
+  dit.forEach((m, i) => (i ? s.time.delayedCall(i * 2800, () => s.annonce(m)) : s.annonce(m))); // l'un après l'autre
 }
 function perdreVie(s) {
   s.registry.set('serie', 0);
@@ -780,7 +784,7 @@ class Jeu extends Phaser.Scene {
       dr.pv -= (HEROS[heros(this)].degats || 1) * (this.registry.get('super') ? 2 : 1);
       if (dr.pv <= 0) {
         this.fx.feu.explode(dr.roi ? 80 : 25, dr.x, dr.y); this.fx.fumee.explode(10, dr.x, dr.y); this.tuer(dr);
-        if (dr.roi) { this.score += 50; this.annonce('Bravo ! Le Grand Dragon est battu : +50'); }
+        if (dr.roi) { this.score += 50; serie(this, 50); this.annonce('Bravo ! Le Grand Dragon est battu : +50'); }
       } else {
         if (dr.change) dr.play('dragon' + Math.ceil(dr.pv));
         dr.setTintFill(0xffffff); this.time.delayedCall(80, () => dr.active && dr.clearTint());

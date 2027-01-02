@@ -26,7 +26,7 @@
 - Vies : un cœur et un nombre en haut. On gagne 3 vies en arrivant dans chaque niveau (`VIES`) ; celles qui restent sont gardées, 15 au maximum (`VIES_MAX`, demandé le 1/1), et le miel (ou le cœur de la mer) donne +1, ou 20 points si on a déjà 15 vies (`gagnerVie()`).
 - Pouvoirs gardés d'un niveau à l'autre dans `registry.get('sac')`, avec une case par pouvoir en bas (`barrePouvoirs`, touches 1 à 6) : gel, triple venin, dard royal, bombe (dragons devant Gaspard), oxygène ×2 (mer), vol rapide (8 s, dragon ×1,8, pas le décor). Les bulles sont rares (25 à 40 s). Tous marchent dans tous les niveaux, sauf l'oxygène (mer seulement, « Garde-le pour la mer ! »). Un doigt peut voler pendant qu'un autre touche une case (`pointeur()`).
 - Malus : la bulle escargot (`malus()`, toutes les 14 à 26 s) rend le dragon très lent pendant 5 s, dans tous les niveaux. Elle se prend en la touchant, il faut l'éviter.
-- Récompenses (`serie`) : 250 points sans perdre de vie donnent une bombe, et 1000 points donnent le super venin (2 PV par coup, jusqu'à la prochaine vie perdue).
+- Récompenses (`serie`) : tous les 1000 points de score, un éclair (dard royal, bat tous les dragons de l'écran ; demandé le 2/1) ; 250 points sans perdre de vie donnent une bombe, et 1000 points donnent le super venin (2 PV par coup, jusqu'à la prochaine vie perdue).
 - Le pouvoir d'invisibilité a été refusé : ne pas le remettre.
 
 ## Technique
