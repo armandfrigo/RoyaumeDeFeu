@@ -546,6 +546,7 @@ function planter(s, x, y, dragonImg) {
   s.tweens.add({ targets: v, scale: 0, y: y - 8, angle: '+=200', delay: 250, duration: 350, onComplete: () => { v.destroy(); s.fx.vert.explode(14, x, y); } });
   s.tweens.add({ targets: p, scale: 0, delay: 1000, duration: 250, onComplete: () => p.destroy() });
 }
+const attente = s => (HEROS[heros(s)].plante ? 0.35 : 1); // Feuille trouve des bulles de pouvoir presque trois fois plus souvent
 function gagnerPouvoir(s, o) {
   if (o.nom === 'malus') return malus(s, o);
   const sac = s.registry.get('sac') || SAC_VIDE();
@@ -840,8 +841,8 @@ class Jeu extends Phaser.Scene {
       Object.assign(o, { nom: 'malus', vie: 9000 }); this.objets.push(o);
     }
     if (!this.objets.some(o => o.nom !== 'malus') && (this.prochainObjet -= dt) <= 0) { // une bulle magique, assez rare
-      this.prochainObjet = 25000 + Math.random() * 15000;
-      const nom = Phaser.Utils.Array.GetRandom(['dard', 'gel', 'gel', 'gel', 'triple', 'triple', 'vite', 'vite'].concat(HEROS[heros(this)].plante ? ['plante', 'plante', 'plante'] : []));
+      this.prochainObjet = (25000 + Math.random() * 15000) * attente(this);
+      const nom = Phaser.Utils.Array.GetRandom(['dard', 'gel', 'gel', 'gel', 'triple', 'triple', 'vite', 'vite'].concat(HEROS[heros(this)].plante ? ['plante', 'plante', 'plante', 'plante', 'plante', 'plante'] : []));
       let q;
       do q = { x: Phaser.Math.Between(70, W - 70), y: Phaser.Math.Between(80, H - 120) };
       while (Math.hypot(q.x - CX, q.y - CY) < 80 || this.rochers.some(r => Math.hypot(r.x - q.x, r.y - q.y) < 50));
@@ -957,7 +958,7 @@ class Course extends Phaser.Scene {
     this.depart = data;
     const N = this.N = NIVEAUX[data.n], mer = N.cle === 'mer';
     Object.assign(this, { n: data.n, tour: data.tour || 1, score: data.score || 0, vies: arrivee(data.vies), t: 0, dist: 0, invinc: 0, prochain: 200, ralenti: 0,
-      prochainBonus: mer ? 12000 : 5000, prochainAir: 7000, prochainPouvoir: 20000 + Math.random() * 15000, prochainPierre: 2000, oxy: 100, oxyMax: 100, fini: false, obs: [], bonus: [],
+      prochainBonus: mer ? 12000 : 5000, prochainAir: 7000, prochainPouvoir: (20000 + Math.random() * 15000) * attente(this), prochainPierre: 2000, oxy: 100, oxyMax: 100, fini: false, obs: [], bonus: [],
       prochainDragon: 5000, recharge: 0, vite: 0, triple: 0, lent: 0, prochainMalus: 12000, venins: [] });
     this.cameras.main.setZoom(Z).centerOn(CX, CY);
     const f = this.add.graphics();
@@ -1204,8 +1205,8 @@ class Course extends Phaser.Scene {
         const b = this.donner(W + 30, Phaser.Math.Between(110, H - 130), 'p_malus', null); b.nom = 'malus'; b.setScale(0.8 / Z);
       }
       if ((this.prochainPouvoir -= dt) <= 0) {
-        this.prochainPouvoir = 25000 + Math.random() * 15000;
-        const nom = Phaser.Utils.Array.GetRandom((mer ? ['oxy', 'oxy', 'oxy', 'gel', 'gel', 'dard', 'vite'] : ['gel', 'gel', 'gel', 'dard', 'vite']).concat(HEROS[heros(this)].plante ? ['plante', 'plante', 'plante'] : []));
+        this.prochainPouvoir = (25000 + Math.random() * 15000) * attente(this);
+        const nom = Phaser.Utils.Array.GetRandom((mer ? ['oxy', 'oxy', 'oxy', 'gel', 'gel', 'dard', 'vite'] : ['gel', 'gel', 'gel', 'dard', 'vite']).concat(HEROS[heros(this)].plante ? ['plante', 'plante', 'plante', 'plante', 'plante', 'plante'] : []));
         const b = this.donner(W + 30, mer ? H - 110 : Phaser.Math.Between(80, H - 120), 'p_' + nom, null); b.nom = nom; b.setScale(0.8 / Z);
       }
       if (mer && (this.prochainAir -= dt) <= 0) { this.prochainAir = 7000 + Math.random() * 5000; this.donner(W + 30, Phaser.Math.Between(110, H - 150), 'bulleair', () => { this.oxy = Math.min(this.oxyMax, this.oxy + 35); this.bulle(g.x, g.y - 30, '+ air', '#e0f6ff'); }); }
