@@ -323,6 +323,10 @@ class Menu extends Phaser.Scene {
       localStorage.removeItem(CLE_JOUEUR); this.registry.remove('heros'); this.scene.start('qui');
     });
     texte(this, 64, 116, 'Retour', 16).setDepth(11);
+    if (new Date().toDateString() === new Date(2027, 0, 2).toDateString()) { // bouton d'essai, seulement le 2 janvier 2027 (à enlever du code après)
+      this.add.rectangle(64, 166, 108, 44, V.orange, 0.97).setStrokeStyle(3, 0xffe27a).setDepth(10).setInteractive({ useHandCursor: true }).on('pointerdown', () => start(5));
+      texte(this, 64, 166, 'Tester\nl\'espace', 15).setAlign('center').setDepth(11);
+    }
     texte(this, 10, 14, joueur() ? 'Utilisateur :' : '', 13, '#fff3b0').setOrigin(0, 0.5); // en haut à gauche : qui joue
     const qui = texte(this, 10, joueur() ? 34 : 23, joueur() ? joueur().nom : 'Aucun utilisateur', 17, '#b6ff5c').setOrigin(0, 0.5);
     if (qui.width > CX - 182) qui.setScale((CX - 182) / qui.width); // ne pas toucher les boutons
