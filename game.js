@@ -297,7 +297,7 @@ class Menu extends Phaser.Scene {
     pan.fillStyle(V.fond, 0.72); pan.fillRoundedRect(CX - 305, 350, 610, 195, 18);
     texte(this, CX, 448, [
       'Protège les œufs des dragons de feu !',
-      'Flèches : voler       Espace : cracher',
+      'Flèches ou souris : voler       Espace : cracher',
       'Sur tablette : pose ton doigt pour voler et cracher',
       'Miel doré : +1 vie    Bulle magique : un pouvoir (cases en bas, touches 1 à 6)',
       'Attention : le soir et la nuit, les dragons sont plus forts !',
@@ -719,7 +719,7 @@ class Jeu extends Phaser.Scene {
       g.clearTint();
       vx = k.right.isDown - k.left.isDown; vy = k.down.isDown - k.up.isDown;
       if (p.isDown && !p.surBouton) {
-        tir = true;
+        if (p.wasTouch) tir = true; // le doigt tire sans s'arrêter ; à la souris, il faut appuyer sur Espace (demandé)
         const dx = doigtX(p) - g.x, dy = doigtY(p) - g.y, d = Math.hypot(dx, dy);
         if (d > 12) { vx = dx / d; vy = dy / d; }
       }
@@ -1220,7 +1220,7 @@ class Course extends Phaser.Scene {
       this.prochainDragon = 6500 + Math.random() * 3000; this.dragon(W + 50, Phaser.Math.Between(150, H - 200));
     }
     this.recharge -= dt;
-    const tire = k.space.isDown || doigt;
+    const tire = k.space.isDown || (doigt && p.wasTouch); // le doigt tire tout seul, pas la souris (demandé)
     const touche = (o, x, y) => !o.mort && (o.dragon || o.roc) && Math.hypot(o.x - x, (o.dragon || o.roc).y - y) < (o.roc ? o.r + 10 : 32);
     ligneTir(this, 1, 0, tire, (x, y) => this.obs.some(o => touche(o, x, y)));
     if (espace) { // la barre se remplit ; au doigt, il ne tire que si un astéroïde est juste devant lui, pour ne pas la vider pour rien
