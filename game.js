@@ -1124,7 +1124,7 @@ class Course extends Phaser.Scene {
       else { this.lianeBas = !this.lianeBas; this.liane(x, this.lianeBas ? Phaser.Math.Between(300, 350) : Phaser.Math.Between(325, 370), ph, this.lianeBas); }
       this.prochain = 330 + Math.random() * 50;
     } else if (k === 'volcan') { this.volcan(x + 60); this.prochain = 500 + Math.random() * 220; }
-    else if (k === 'espace') { this.asteroide(); this.prochain = 200 + Math.random() * 130; }
+    else if (k === 'espace') { this.asteroide(); this.prochain = 240 + Math.random() * 145; }
     else { // la mer
       const h = Math.random();
       if (h < 0.35) this.dragon(x, Phaser.Math.Between(130, H - 150), true); // des dragons bleus : on les évite ou on les éclate
