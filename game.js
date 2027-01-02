@@ -230,6 +230,8 @@ function dessins() {
   d.volcan = svg(260, 200, `<defs><linearGradient id="v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a4a3a"/><stop offset="1" stop-color="#2a1610"/></linearGradient>${rad('l', ['#fff3a0', '#ff8a00', '#ff2000:0'], 0.5)}</defs>
     <ellipse cx="130" cy="28" rx="60" ry="30" fill="url(#l)"/><path d="M0 200 L100 30 Q130 20 160 30 L260 200Z" fill="url(#v)" stroke="#1a0c08" stroke-width="2"/>
     <path d="M112 30 Q104 80 120 120 Q110 160 128 200 M150 32 Q160 70 148 110" stroke="#ff5a00" stroke-width="7" fill="none" stroke-linecap="round" opacity=".85"/><ellipse cx="130" cy="30" rx="30" ry="7" fill="#ffb000"/>`);
+  for (const [i, c] of [['0', ['#e6d6c6', '#a08a7a', '#54453f']], ['1', ['#dfe6f2', '#8d9ab2', '#3f4a62']]]) // astéroïdes : gris-brun et gris-bleu, pleins de trous
+    d['asteroide' + i] = svg(80, 80, `<defs>${rad('a', c, 0.35)}</defs><path d="${i === '0' ? 'M22 9 L44 4 L62 12 L76 30 L73 50 L62 68 L42 76 L22 70 L7 54 L4 32Z' : 'M30 5 L52 7 L70 20 L75 42 L66 62 L48 75 L28 72 L10 62 L4 40 L12 18Z'}" fill="url(#a)" stroke="#2a2230" stroke-width="2.5" stroke-linejoin="round"/><g fill="${c[2]}" opacity=".65"><ellipse cx="28" cy="28" rx="9" ry="7"/><ellipse cx="54" cy="36" rx="6" ry="5"/><ellipse cx="38" cy="56" rx="10" ry="7"/><circle cx="60" cy="56" r="4"/><circle cx="18" cy="46" r="3.5"/></g><g fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.8"><path d="M20 32 Q27 38 36 31 M49 39 Q54 43 59 39 M29 60 Q38 66 47 60"/></g>`);
   d.algue = svg(40, 160, `<path d="M20 160 Q4 130 18 100 Q32 70 16 40 Q8 20 20 0 Q36 24 28 46 Q20 72 32 100 Q40 130 26 160Z" fill="#3fa84a" stroke="#1a5a22" stroke-width="2"/>`);
   d.bulleair = svg(34, 34, `<circle cx="17" cy="17" r="14" fill="#bff3ff" fill-opacity=".35" stroke="#fff" stroke-width="2.5"/><circle cx="12" cy="12" r="4" fill="#fff" opacity=".85"/>`);
   d.viseur = svg(40, 40, `<g fill="none" stroke-linecap="round"><circle cx="20" cy="20" r="13" stroke="#000" stroke-width="6"/><circle cx="20" cy="20" r="13" stroke="#b6ff5c" stroke-width="3"/>
@@ -945,9 +947,13 @@ const NIVEAUX = [
   { court: 'Arbres', nom: 'La forêt', but: 'Passe entre les arbres sans les toucher !', cle: 'foret', ciel: [0x8fd3ff, 0xe6f7ff], sol: 0x4f8a2b, vit: 0.5, duree: 45 },
   { court: 'Lianes', nom: 'Les lianes', but: 'Passe entre les lianes qui se balancent !', cle: 'lianes', ciel: [0x5fae8a, 0xd8f2c8], sol: 0x3f7a24, vit: 0.3, duree: 45 },
   { court: 'Volcan', nom: 'Le volcan', but: 'Évite la lave et les pierres qui tombent !', cle: 'volcan', ciel: [0x2a0c0c, 0xa8401a], sol: 0x2a1a14, vit: 0.3, duree: 45 },
-  { court: 'Mer', nom: 'La mer', but: 'Remonte à la surface pour respirer !', cle: 'mer', ciel: [0x3aa0d8, 0x0a2a5a], sol: 0xc9b27a, vit: 0.2, duree: 60 }
+  { court: 'Mer', nom: 'La mer', but: 'Remonte à la surface pour respirer !', cle: 'mer', ciel: [0x3aa0d8, 0x0a2a5a], sol: 0xc9b27a, vit: 0.2, duree: 60 },
+  { court: 'Espace', nom: 'L\'espace', but: 'Passe entre les astéroïdes, ou tire dessus !', cle: 'espace', ciel: [0x0b1a5c, 0x1c4fa0], vit: 0.25, duree: 50 }
 ];
-const TABLETTE = 1.15; // au doigt, c'est plus facile qu'aux flèches : les niveaux 2 à 5 vont un peu plus vite
+// Dans l'espace, chaque tir vide un peu la barre (venin, feu... selon le dragon), et elle se remplit toute seule
+const ENERGIE = { max: 100, tir: 20, retour: 0.018 }; // 5 tirs d'affilée ; vide, elle se remplit en 5,5 s
+const JAUGE = { venin: ['Venin', 0x9dff2e], flamme: ['Feu', 0xff8a1a], glacon: ['Glace', 0x9fe4ff], feuillette: ['Feuilles', 0x6fd03a], goutte: ['Eau', 0x35c8f0] };
+const TABLETTE = 1.15; // au doigt, c'est plus facile qu'aux flèches : les niveaux 2 à 6 vont un peu plus vite
 const VIES = 3, VIES_MAX = 15; // vies ajoutées en arrivant dans un niveau ; celles qui restent sont gardées, jusqu'à 15 en tout
 const arrivee = vies => Math.min(VIES_MAX, VIES + (vies || 0));
 function gagnerVie(s, x, y) {
@@ -983,14 +989,19 @@ class Course extends Phaser.Scene {
     const N = this.N = NIVEAUX[data.n], mer = N.cle === 'mer';
     Object.assign(this, { n: data.n, tour: data.tour || 1, score: data.score || 0, vies: arrivee(data.vies), t: 0, dist: 0, invinc: 0, prochain: 200, ralenti: 0,
       prochainBonus: mer ? 12000 : 5000, prochainAir: 7000, prochainPouvoir: (20000 + Math.random() * 15000) * attente(this), prochainPierre: 2000, oxy: 100, oxyMax: 100, fini: false, obs: [], bonus: [],
-      prochainDragon: 5000, recharge: 0, vite: 0, triple: 0, lent: 0, prochainMalus: 12000, venins: [] });
+      prochainDragon: 5000, recharge: 0, vite: 0, triple: 0, lent: 0, prochainMalus: 12000, venins: [], energie: ENERGIE.max });
+    const espace = N.cle === 'espace';
     this.cameras.main.setZoom(Z).centerOn(CX, CY);
     const f = this.add.graphics();
     f.fillGradientStyle(N.ciel[0], N.ciel[0], N.ciel[1], N.ciel[1], 1).fillRect(0, 0, W, H);
     if (mer) { f.fillStyle(0xbfe9ff).fillRect(0, 0, W, 46).fillStyle(0xffffff, 0.7).fillRect(0, 44, W, 4); f.fillStyle(N.sol).fillRect(0, H - 26, W, 26); }
-    else f.fillStyle(N.sol).fillRect(0, H - 20, W, 20);
+    else if (espace) { // des étoiles, et deux planètes pâles au loin (pour ne pas les prendre pour des astéroïdes)
+      for (let i = 0; i < 130; i++) f.fillStyle([0xffffff, 0xfff0b0, 0xaee4ff][i % 3], 0.3 + Math.random() * 0.6).fillCircle(Math.random() * W, Math.random() * H, 0.7 + Math.random() * 1.3);
+      f.fillStyle(0xff9a4a, 0.35).fillCircle(W * 0.78, 165, 46).fillStyle(0xffc27a, 0.2).fillCircle(W * 0.78 - 12, 153, 26).lineStyle(7, 0xffe2a0, 0.3).strokeEllipse(W * 0.78, 168, 150, 26);
+      f.fillStyle(0x2fc0a8, 0.35).fillCircle(W * 0.28, H - 190, 26).fillStyle(0x8ff0d8, 0.2).fillCircle(W * 0.28 - 7, H - 197, 13);
+    } else f.fillStyle(N.sol).fillRect(0, H - 20, W, 20);
     if (N.cle === 'volcan') this.add.image(W * 0.75, H, 'etincelle').setScale(70 / Z).setTint(0xff4000).setAlpha(0.35).setBlendMode('ADD');
-    const deco = { lianes: [[0x6b8e23, 0xa8c66c], 'NORMAL', { min: -20, max: 40 }], foret: [[0x6b8e23, 0xa8c66c], 'NORMAL', { min: -20, max: 40 }], volcan: [[0xff6a00, 0xffc000], 'ADD', { min: -70, max: -10 }], mer: [[0xe0f6ff], 'NORMAL', { min: -60, max: -20 }] }[N.cle];
+    const deco = { lianes: [[0x6b8e23, 0xa8c66c], 'NORMAL', { min: -20, max: 40 }], foret: [[0x6b8e23, 0xa8c66c], 'NORMAL', { min: -20, max: 40 }], volcan: [[0xff6a00, 0xffc000], 'ADD', { min: -70, max: -10 }], mer: [[0xe0f6ff], 'NORMAL', { min: -60, max: -20 }], espace: [[0xffffff, 0xaee4ff], 'ADD', 0] }[N.cle];
     this.add.particles(W + 10, 0, 'etincelle', { y: { min: 50, max: H }, speedX: { min: -520, max: -300 }, speedY: deco[2], lifespan: 3500,
       scale: { min: 0.3 / Z, max: 0.9 / Z }, alpha: 0.6, tint: deco[0], blendMode: deco[1], frequency: 70 }).setDepth(3);
     this.lianes = this.add.graphics().setDepth(5); this.visee = null; this.anneau = this.add.graphics().setDepth(10.3);
@@ -1010,11 +1021,12 @@ class Course extends Phaser.Scene {
     this.input.keyboard.on('keydown-P', () => this.mettrePause()); this.input.keyboard.on('keydown-ESC', () => this.mettrePause());
     this.btnSon = texte(this, W - 12, H - 12, '', 16).setOrigin(1, 1).setInteractive({ useHandCursor: true }).on('pointerdown', () => Son.basculer());
     if (mer) { this.barreAir = this.add.graphics().setDepth(10); this.txtAir = texte(this, CX - 128, 64, 'Air', 16).setOrigin(1, 0.5); }
+    if (espace) { this.barreTir = this.add.graphics().setDepth(10); texte(this, CX - 128, 64, JAUGE[HEROS[heros(this)].tir][0], 16).setOrigin(1, 0.5); }
     this.viseur = this.add.image(-50, -50, 'viseur').setScale(1 / Z).setDepth(11);
     this.majBarre = barrePouvoirs(this, n => (n !== 'oxy' || mer) && n !== 'vague');
     for (const q of this.input.manager.pointers) q.surBouton = false; // on oublie le bouton touché dans le menu
     this.input.on('pointerdown', (q, dessous) => { q.surBouton = dessous.length > 0 || this.surBarre(q); });
-    Son.changer(N.cle === 'volcan' ? 'Soir' : mer ? 'Nuit' : 'Midi');
+    Son.changer(N.cle === 'volcan' ? 'Soir' : mer || espace ? 'Nuit' : 'Midi');
     this.annonce(but(this, N));
     this.majHud();
   }
@@ -1064,6 +1076,14 @@ class Course extends Phaser.Scene {
     const o = this.objet(x, [img], o => [{ x: o.x, y: img.y, r }]);
     o.maj = (o, dt) => { o.x += vx * dt; vy += grav * dt; img.y += vy * dt; img.rotation += dt * 0.003; if (img.y > H + 40) o.mort = true; };
   }
+  asteroide() { // il fonce vers l'endroit où est le dragon, depuis la droite, le haut ou le bas
+    const g = this.g, h = Math.random(), r = Phaser.Utils.Array.GetRandom([17, 17, 24, 24, 34]), x = h < 0.6 ? W + 50 : Phaser.Math.Between(W * 0.55, W), y = h < 0.6 ? Phaser.Math.Between(30, H - 60) : h < 0.8 ? -50 : H + 50;
+    const a = Math.atan2(g.y + Phaser.Math.Between(-70, 70) - y, g.x + Phaser.Math.Between(-30, 90) - x), vit = 0.25 + Math.random() * 0.13, tour = (Math.random() - 0.5) * 0.004;
+    const img = this.add.image(x, y, 'asteroide' + (Math.random() < 0.5 ? 0 : 1)).setScale(r / 37 / Z).setDepth(6);
+    const o = this.objet(x, [img], o => [{ x: o.x, y: img.y, r: r - 3 }]);
+    Object.assign(o, { roc: img, r, pv: r > 30 ? 2 : 1, libre: true }); // libre : il ne suit pas le décor
+    o.maj = (o, dt) => { const q = vit * this.allure * dt; o.x += Math.cos(a) * q; img.y += Math.sin(a) * q; img.rotation += tour * dt; if (img.y < -90 || img.y > H + 90) o.mort = true; };
+  }
   algue(x, h) {
     const img = this.add.image(x, H - 22, 'algue').setOrigin(0.5, 1).setScale(1 / Z, h / 160 / Z).setDepth(5);
     this.objet(x, [img], o => { const c = []; for (let y = H - 22 - h + 12; y < H - 22; y += 24) c.push({ x: o.x, y, r: 12 }); return c; });
@@ -1100,6 +1120,7 @@ class Course extends Phaser.Scene {
       else { this.lianeBas = !this.lianeBas; this.liane(x, this.lianeBas ? Phaser.Math.Between(300, 350) : Phaser.Math.Between(325, 370), ph, this.lianeBas); }
       this.prochain = 330 + Math.random() * 50;
     } else if (k === 'volcan') { this.volcan(x + 60); this.prochain = 500 + Math.random() * 220; }
+    else if (k === 'espace') { this.asteroide(); this.prochain = 95 + Math.random() * 75; }
     else { // la mer
       const h = Math.random();
       if (h < 0.35) this.dragon(x, Phaser.Math.Between(130, H - 150), true); // des dragons bleus : on les évite ou on les éclate
@@ -1117,11 +1138,12 @@ class Course extends Phaser.Scene {
       this.time.delayedCall(1200, () => this.scene.start('fin', { score: this.score, titre: 'Perdu : ' + this.N.nom.toLowerCase(), detail: 'niveau ' + (this.n + 1), n: this.n }));
     }
   }
-  plantes() { // une plante sous les 3 dragons les plus proches, devant Gaspard
-    const proies = this.obs.filter(o => o.dragon && !o.mort && o.x > this.g.x - 20 && o.x < W).sort((a, b) => a.x - b.x).slice(0, 3);
+  plantes() { // une plante sous les 3 dragons (ou astéroïdes) les plus proches, devant Gaspard
+    const proies = this.obs.filter(o => (o.dragon || o.roc) && !o.mort && o.x > this.g.x - 20 && o.x < W).sort((a, b) => a.x - b.x).slice(0, 3);
     for (const o of proies) {
-      planter(this, o.x, o.dragon.y, o.dragon);
-      this.score += 10; serie(this, 10); this.bulle(o.x, o.dragon.y - 40, '+10', '#b6ff5c'); o.mort = true;
+      const q = o.dragon || o.roc;
+      planter(this, o.x, q.y, q);
+      this.score += 10; serie(this, 10); this.bulle(o.x, q.y - 40, '+10', '#b6ff5c'); o.mort = true;
     }
     if (proies.length) { Son.jouer('battu'); this.majHud(); }
     return proies.length;
@@ -1147,7 +1169,8 @@ class Course extends Phaser.Scene {
     this.t += dt;
     const N = this.N, g = this.g, k = this.touches, p = pointeur(this), mer = N.cle === 'mer', marin = HEROS[heros(this)].marin; // marin : respire sous l'eau
     this.ralenti = Math.max(0, this.ralenti - dt); this.invinc -= dt;
-    const v = N.vit * (p.wasTouch ? TABLETTE : 1) * (1 + 0.15 * (this.tour - 1)) * (1 + this.t * 0.000008) * (this.ralenti > 0 ? 0.45 : 1);
+    const v = N.vit * (p.wasTouch ? TABLETTE : 1) * (1 + 0.15 * (this.tour - 1)) * (1 + this.t * 0.000008) * (this.ralenti > 0 ? 0.45 : 1), espace = N.cle === 'espace';
+    this.allure = v / N.vit;
     // Gaspard
     let vx = k.right.isDown - k.left.isDown, vy = k.down.isDown - k.up.isDown;
     if (p.isDown && p.surBouton && p.getDistance() > 60 && !this.surBarre(p)) p.surBouton = false; // le doigt a glissé hors du bouton : on le suit
@@ -1182,23 +1205,33 @@ class Course extends Phaser.Scene {
       this.projectile(Phaser.Math.Between(W * 0.25, W), -30, 'rocher', 0.8, 0, 0.22 + Math.random() * 0.12, 0, 22);
     }
     for (const o of this.obs) {
-      o.x -= v * dt; if (o.maj) o.maj(o, dt);
+      if (!o.libre) o.x -= v * dt;
+      if (o.maj) o.maj(o, dt);
       for (const q of o.parts) q.x = o.x + q.dx;
       if (o.x < -220) o.mort = true;
       if (o.mort) o.parts.forEach(q => q.destroy());
     }
     // Quelques dragons, et le venin de Gaspard (il passe à travers le décor)
-    if (!this.fini && !mer && (this.prochainDragon -= dt) <= 0 && this.prochain > 80 && this.prochain < 200) { // entre deux obstacles
+    if (!this.fini && !mer && !espace && (this.prochainDragon -= dt) <= 0 && this.prochain > 80 && this.prochain < 200) { // entre deux obstacles
       this.prochainDragon = 6500 + Math.random() * 3000; this.dragon(W + 50, Phaser.Math.Between(150, H - 200));
     }
     this.recharge -= dt;
     const tire = k.space.isDown || doigt;
-    ligneTir(this, 1, 0, tire, (x, y) => this.obs.some(o => o.dragon && !o.mort && Math.hypot(o.x - x, o.dragon.y - y) < 32));
-    if (this.recharge <= 0 && tire) this.cracher();
+    const touche = (o, x, y) => !o.mort && (o.dragon || o.roc) && Math.hypot(o.x - x, (o.dragon || o.roc).y - y) < (o.roc ? o.r + 10 : 32);
+    ligneTir(this, 1, 0, tire, (x, y) => this.obs.some(o => touche(o, x, y)));
+    if (espace) { // la barre se remplit ; au doigt, il ne tire que si un astéroïde est juste devant lui, pour ne pas la vider pour rien
+      this.energie = Math.min(ENERGIE.max, this.energie + ENERGIE.retour * dt);
+      const devant = k.space.isDown || this.obs.some(o => o.roc && o.x > g.x && o.x - g.x < Math.min(500, (HEROS[heros(this)].portee || 500) + o.r + 40) && Math.abs(o.roc.y - g.y) < o.r + 12);
+      if (this.recharge <= 0 && tire && devant && this.energie >= ENERGIE.tir) { this.energie -= ENERGIE.tir; this.cracher(); }
+      this.barreTir.clear().fillStyle(0xffffff, 0.3).fillRoundedRect(CX - 120, 56, 240, 16, 6)
+        .fillStyle(this.energie < ENERGIE.tir ? 0xff5050 : JAUGE[HEROS[heros(this)].tir][1]).fillRoundedRect(CX - 120, 56, Math.max(4, 2.4 * this.energie), 16, 6);
+    } else if (this.recharge <= 0 && tire) this.cracher();
     for (const b of this.venins) {
       b.x += b.vx * dt; b.y += b.vy * dt;
-      const o = this.obs.find(o => o.dragon && !o.mort && Math.hypot(o.x - b.x, o.dragon.y - b.y) < 32);
-      if (o) {
+      const o = this.obs.find(o => touche(o, b.x, b.y));
+      if (o && o.roc && (o.pv -= (HEROS[heros(this)].degats || 1) * (this.registry.get('super') ? 2 : 1)) > 0) { o.roc.setTint(0xffa080); this.fx.fumee.explode(8, b.x, b.y); Son.jouer('touche'); } // un gros : il faut deux tirs
+      else if (o) {
+        if (o.roc) this.fx.fumee.explode(14, o.x, b.y);
         o.mort = true; o.parts.forEach(q => q.destroy()); this.fx.feu.explode(20, o.x, b.y); Son.jouer('battu');
         this.score += 10; serie(this, 10); this.bulle(o.x, b.y - 22, '+10', '#ffd21f'); this.majHud();
       }
