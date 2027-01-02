@@ -1080,8 +1080,8 @@ class Course extends Phaser.Scene {
     const o = this.objet(x, [img], o => [{ x: o.x, y: img.y, r }]);
     o.maj = (o, dt) => { o.x += vx * dt; vy += grav * dt; img.y += vy * dt; img.rotation += dt * 0.003; if (img.y > H + 40) o.mort = true; };
   }
-  asteroide() { // il fonce vers l'endroit où est le dragon, depuis la droite, le haut ou le bas
-    const g = this.g, h = Math.random(), r = Phaser.Utils.Array.GetRandom([17, 17, 24, 24, 34]), x = h < 0.6 ? W + 50 : Phaser.Math.Between(W * 0.55, W), y = h < 0.6 ? Phaser.Math.Between(30, H - 60) : h < 0.8 ? -50 : H + 50;
+  asteroide() { // il fonce vers l'endroit où est le dragon, depuis la droite ou le haut (pas le bas : c'était trop dur)
+    const g = this.g, h = Math.random(), r = Phaser.Utils.Array.GetRandom([17, 17, 24, 24, 34]), x = h < 0.7 ? W + 50 : Phaser.Math.Between(W * 0.55, W), y = h < 0.7 ? Phaser.Math.Between(30, H - 60) : -50;
     const a = Math.atan2(g.y + Phaser.Math.Between(-70, 70) - y, g.x + Phaser.Math.Between(-30, 90) - x), vit = 0.25 + Math.random() * 0.13, tour = (Math.random() - 0.5) * 0.004;
     const img = this.add.image(x, y, 'asteroide' + (Math.random() < 0.5 ? 0 : 1)).setScale(r / 37 / Z).setDepth(6);
     const o = this.objet(x, [img], o => [{ x: o.x, y: img.y, r: r - 3 }]);
@@ -1124,7 +1124,7 @@ class Course extends Phaser.Scene {
       else { this.lianeBas = !this.lianeBas; this.liane(x, this.lianeBas ? Phaser.Math.Between(300, 350) : Phaser.Math.Between(325, 370), ph, this.lianeBas); }
       this.prochain = 330 + Math.random() * 50;
     } else if (k === 'volcan') { this.volcan(x + 60); this.prochain = 500 + Math.random() * 220; }
-    else if (k === 'espace') { this.asteroide(); this.prochain = 95 + Math.random() * 75; }
+    else if (k === 'espace') { this.asteroide(); this.prochain = 200 + Math.random() * 130; }
     else { // la mer
       const h = Math.random();
       if (h < 0.35) this.dragon(x, Phaser.Math.Between(130, H - 150), true); // des dragons bleus : on les évite ou on les éclate
