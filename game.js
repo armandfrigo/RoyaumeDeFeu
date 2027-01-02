@@ -66,7 +66,9 @@ const HEROS = {
   // Sable : il tue d'un coup le dragon qu'il touche
   dune: { nom: 'Sable', tir: 'flamme', fx: 'feu', corps: ['#fff6a8', '#ffdc3a', '#e0a81a'], tete: ['#fffac8', '#ffe358', '#eab52a'], ailes: ['#f2bd22', '#fff0a0'], bord: '#8a6208', noir: '#d9a012', portee: PORTEE, contact: true },
   // Feuille : crache des feuilles, et lui seul peut gagner le pouvoir « plante carnivore »
-  feuille: { nom: 'Feuille', portee: PORTEE, tir: 'feuillette', fx: 'vert', corps: ['#d8f59a', '#6fbf3a', '#2f7a1e'], tete: ['#e4f9b0', '#82cc48', '#3a8a26'], ailes: ['#3f9a2c', '#b4e46a'], bord: '#1f5212', noir: '#2f7420', plante: true }
+  feuille: { nom: 'Feuille', portee: PORTEE, tir: 'feuillette', fx: 'vert', corps: ['#d8f59a', '#6fbf3a', '#2f7a1e'], tete: ['#e4f9b0', '#82cc48', '#3a8a26'], ailes: ['#3f9a2c', '#b4e46a'], bord: '#1f5212', noir: '#2f7420', plante: true },
+  // Mer : ne manque jamais d'air sous l'eau, et gagne une grande vague tous les 500 points (à lancer au nid, avec sa case)
+  mer: { nom: 'Mer', portee: PORTEE, tir: 'goutte', fx: 'glace', corps: ['#c8fff0', '#1fc8b4', '#0a6f86'], tete: ['#dcfff6', '#35d6c0', '#0f8796'], ailes: ['#0c8fa8', '#8ff5dc'], bord: '#06495a', noir: '#0b6076', marin: true }
 };
 // Le tir s'éteint au bout de sa portée : vrai quand il a fini sa course
 function eteint(s, v, dt) {
@@ -95,16 +97,16 @@ const heros = s => s.registry.get('heros') || (joueur() && HEROS[joueur().dragon
 function gaspard(f, h = 'gaspard') { // la guêpe est rayée du bout de la queue jusqu'au cou, les autres ont des écailles sur le dos
   const C = HEROS[h];
   const corps = C.plante ? 'M10 35 Q18 30 24 27 Q36 17 50 24 Q56 27 61 34 Q56 41 50 44 Q36 51 24 41 Q18 37 10 35Z' : 'M4 36 Q12 25 22 30 Q30 22 42 24 Q52 24 58 29 L58 39 Q52 44 42 44 Q30 46 22 38 Q13 32 4 36Z';
-  const aile = C.plante ? `<path d="M42 30 Q20 24 24 1 Q48 6 47 28Z" fill="url(#a)" stroke="${C.noir}" stroke-width="1.3" stroke-linejoin="round"/><path d="M43 29 Q36 16 26 4 M40 23 L30 22 M36.5 16 L27 14 M40 22 L43 14 M36 15 L37 8" stroke="${C.noir}" stroke-width="1" fill="none"/>` : `<path d="M31 29 L20 3 Q28 10 33 7 Q39 13 47 10 Q50 21 46 29Z" fill="url(#a)" stroke="${C.noir}" stroke-width="1.4" stroke-linejoin="round"/><path d="M33 28 L33 7 M41 28 L47 10" stroke="${C.noir}" stroke-width="1.1"/>`;
+  const aile = C.marin ? `<path d="M29 29 Q14 18 12 5 Q20 8 23 3 Q28 9 34 4 Q37 11 45 9 Q51 20 46 29Z" fill="url(#a)" stroke="${C.noir}" stroke-width="1.4" stroke-linejoin="round"/><path d="M33 28 Q22 18 13 7 M36 28 Q29 16 23 5 M39 28 Q36 16 34 6 M43 28 Q45 18 45 11" stroke="${C.noir}" stroke-width="1" fill="none"/>` : C.plante ? `<path d="M42 30 Q20 24 24 1 Q48 6 47 28Z" fill="url(#a)" stroke="${C.noir}" stroke-width="1.3" stroke-linejoin="round"/><path d="M43 29 Q36 16 26 4 M40 23 L30 22 M36.5 16 L27 14 M40 22 L43 14 M36 15 L37 8" stroke="${C.noir}" stroke-width="1" fill="none"/>` : `<path d="M31 29 L20 3 Q28 10 33 7 Q39 13 47 10 Q50 21 46 29Z" fill="url(#a)" stroke="${C.noir}" stroke-width="1.4" stroke-linejoin="round"/><path d="M33 28 L33 7 M41 28 L47 10" stroke="${C.noir}" stroke-width="1.1"/>`;
   const rayures = C.plante ? `<path d="M10 35 Q36 33 60 34 M24 34 L32 24 M24 34 L32 44 M34 34 L43 22 M34 34 L43 46 M44 34 L52 26 M44 34 L52 42" stroke-width="1.4"/>` : h !== 'gaspard' ? `<path d="${[14, 21, 28, 35, 42, 49].map(x => `M${x} 30.5 L${x + 6} 34 L${x} 37.5Z`).join(' ')}" fill="${C.noir}" stroke="none"/>` : [8, 15, 22, 30, 38, 46, 54].map((x, i) => `<path d="M${x} 16 Q${x + 5} 34 ${x} 52" stroke-width="${i < 2 ? 3 : 4}"/>`).join('');
   return svg(84, 68, `<defs>${rad('c', C.corps)}${rad('t', C.tete)}
   <linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.ailes[0]}"/><stop offset="1" stop-color="${C.ailes[1]}"/></linearGradient>
   <clipPath id="k"><path d="${corps}"/></clipPath></defs>
   <g transform="translate(0 34) scale(1 ${f ? 0.55 : 1}) translate(0 -34)">${aile}<g transform="matrix(1 0 0 -1 0 68)">${aile}</g></g>
-  ${C.plante ? '<path d="M12 35 Q8 34 6 36" stroke="#2f7420" stroke-width="2.5" fill="none"/><path d="M10 34 Q4 24 0 27 Q-1 36 10 36Z M10 36 Q8 45 2 45 Q0 38 10 35Z" fill="#8fd14f" stroke="#2f7420"/>' : `<path d="M8 30 L0 37 L10 40Z" fill="${C.noir}" stroke="${C.noir}" stroke-linejoin="round"/>`}
+  ${C.plante ? '<path d="M12 35 Q8 34 6 36" stroke="#2f7420" stroke-width="2.5" fill="none"/><path d="M10 34 Q4 24 0 27 Q-1 36 10 36Z M10 36 Q8 45 2 45 Q0 38 10 35Z" fill="#8fd14f" stroke="#2f7420"/>' : C.marin ? `<path d="M10 35 Q6 24 0 21 Q3 30 2 35 Q3 41 0 49 Q7 46 10 36Z" fill="${C.ailes[1]}" stroke="${C.noir}" stroke-width="1.3" stroke-linejoin="round"/>` : `<path d="M8 30 L0 37 L10 40Z" fill="${C.noir}" stroke="${C.noir}" stroke-linejoin="round"/>`}
   <path d="${corps}" fill="url(#c)"/><g clip-path="url(#k)" stroke="${C.noir}" fill="none">${rayures}</g>
   <path d="${corps}" fill="none" stroke="${C.bord}" stroke-width="1.2"/>
-  <path d="${C.cornes ? 'M58 28 Q50 20 38 17 Q52 12 66 25Z M58 40 Q50 48 38 51 Q52 56 66 43Z' : 'M59 27 L49 19 L65 25Z M59 41 L49 49 L65 43Z'}" fill="${C.noir}" stroke="${C.noir}" stroke-width=".8" stroke-linejoin="round"/>
+  <path d="${C.marin ? 'M60 27 Q54 15 44 16 Q50 20 47 23 Q53 23 54 29Z M60 41 Q54 53 44 52 Q50 48 47 45 Q53 45 54 39Z' : C.cornes ? 'M58 28 Q50 20 38 17 Q52 12 66 25Z M58 40 Q50 48 38 51 Q52 56 66 43Z' : 'M59 27 L49 19 L65 25Z M59 41 L49 49 L65 43Z'}" fill="${C.noir}" stroke="${C.noir}" stroke-width=".8" stroke-linejoin="round"/>
   <path d="M56 34 Q56 24 65 24 Q71 25 75 28.5 Q82 29 82 34 Q82 39 75 39.5 Q71 43 65 44 Q56 44 56 34Z" fill="url(#t)" stroke="${C.bord}" stroke-width="1.2"/>
   <circle cx="67" cy="28.8" r="3.3" fill="${C.oeil || '#111'}"/><circle cx="67" cy="39.2" r="3.3" fill="${C.oeil || '#111'}"/>
   <circle cx="68" cy="27.9" r="1.2" fill="#fff"/><circle cx="68" cy="38.3" r="1.2" fill="#fff"/>
@@ -176,6 +178,7 @@ function dessins() {
   const d = {
     fond: fond(), nid: nid(), buissons: buissons(), 
     glacon: svg(26, 26, `<defs>${rad('g', ['#ffffff', '#a8e4ff', '#2f8fe0'])}</defs><circle cx="13" cy="13" r="11" fill="url(#g)" stroke="#1c5fa8" stroke-width="1.5"/><path d="M13 5V21M6 9L20 17M20 9L6 17" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`),
+    goutte: svg(30, 22, `<defs>${rad('g', ['#ffffff', '#6fe8ff', '#0f86c8'])}</defs><path d="M1 11 Q12 9 17 3 A9 9 0 1 1 17 19 Q12 13 1 11Z" fill="url(#g)" stroke="#0a4f80" stroke-width="1.5"/><circle cx="23" cy="8" r="2" fill="#fff"/>`),
     feuillette: svg(30, 18, `<path d="M1 9 Q12 -3 29 9 Q12 21 1 9Z" fill="#8fe04a" stroke="#1f5212" stroke-width="1.5"/><path d="M1 9 H24 M9 9 L14 5 M9 9 L14 13 M16 9 L20 6 M16 9 L20 12" stroke="#1f5212" stroke-width="1" fill="none"/>`),
     couronne: svg(36, 28, `<path d="M3 24 L1 6 L11 14 L18 2 L25 14 L35 6 L33 24Z" fill="#ffd21f" stroke="#8a5000" stroke-width="2" stroke-linejoin="round"/><circle cx="18" cy="18" r="3" fill="#e0202a"/><circle cx="9" cy="19" r="2" fill="#2f9dff"/><circle cx="27" cy="19" r="2" fill="#3fbf4a"/>`),
     flamme: svg(40, 24, `<defs>${rad('f', ['#fff6c0', '#ffb000', '#ff3000'])}</defs><path d="M1 12 Q10 9 8 4 Q17 6 22 2 A10 10 0 0 1 22 22 Q17 18 8 20 Q10 15 1 12Z" fill="url(#f)" stroke="#8a0010" stroke-width="1.5" stroke-linejoin="round"/>`),
@@ -209,6 +212,7 @@ function dessins() {
   const bouche = `<path d="M15 46 Q2 20 26 12 Q40 10 48 26 L30 34Z" fill="#7a2fa0" stroke="#35104a" stroke-width="2.5"/><path d="M15 46 Q30 62 48 50 Q56 42 50 32 L30 34Z" fill="#9a45c4" stroke="#35104a" stroke-width="2.5"/><path d="M48 26 L30 34 L50 32Z" fill="#ff5a86"/><path d="M46 27 L45 32 L41 29 L39 33 L36 31 M49 32 L46 29" stroke="#fff" stroke-width="2" fill="none"/><g fill="#c8ff5a"><circle cx="22" cy="24" r="3"/><circle cx="33" cy="19" r="2.5"/><circle cx="24" cy="48" r="2.5"/><circle cx="36" cy="51" r="3"/></g>`; // la gueule de la plante carnivore
   d.p_plante = rond('#d4f59a', '#2f7a1e', `<g transform="translate(6 4)">${bouche}</g>`);
   d.plante = svg(100, 120, `<path d="M50 120 Q40 95 48 66" stroke="#1f5212" stroke-width="11" fill="none"/><path d="M50 120 Q40 95 48 66" stroke="#6fbf3a" stroke-width="7" fill="none"/><path d="M48 110 Q20 112 8 92 Q34 88 48 110Z M50 112 Q78 114 94 96 Q68 88 50 112Z" fill="#6fbf3a" stroke="#1f5212" stroke-width="2"/><g transform="translate(4 -8) scale(1.45)">${bouche}</g>`);
+  d.p_vague = rond('#b8f4ff', '#0f78b8', `<path d="M9 50 Q20 48 24 34 Q30 14 46 17 Q60 21 58 34 Q52 25 45 29 Q38 36 46 46 Q54 52 63 49 Q54 64 36 64 Q18 64 9 50Z" fill="#1f9fe0" stroke="#08406a" stroke-width="2.5" stroke-linejoin="round"/><path d="M26 42 Q32 21 46 22 Q54 24 56 29 M24 52 Q34 58 46 55" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round"/>`);
   d.p_malus = rond('#8a7a9a', '#2a1a3a', '<path d="M14 54 H54 Q62 54 60 44 L57 34" stroke="#c8d88a" stroke-width="8" fill="none" stroke-linecap="round"/><circle cx="33" cy="39" r="15" fill="#b0703a" stroke="#4a2a10" stroke-width="2.5"/><path d="M33 39 Q38 36 38 41 Q35 47 28 43 Q24 34 33 30 Q43 30 44 41" stroke="#4a2a10" stroke-width="2.5" fill="none"/><path d="M55 34 L52 25 M59 34 L62 25" stroke="#c8d88a" stroke-width="2.5" stroke-linecap="round"/>');
   d.p_vite = rond('#fff0a0', '#e0701a', '<path d="M14 20 L34 36 L14 52 M36 20 L56 36 L36 52" stroke="#7a3000" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 20 L34 36 L14 52 M36 20 L56 36 L36 52" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>');
   d.p_oxy = rond('#bff3ff', '#1f8fb8', `<g fill="#fff" fill-opacity=".5" stroke="#fff" stroke-width="2"><circle cx="20" cy="22" r="6"/><circle cx="54" cy="52" r="5"/></g><text x="36" y="47" font-size="26" font-weight="bold" text-anchor="middle" fill="#fff" stroke="#0a4a6a" stroke-width="1.5" font-family="Arial">x2</text>`);
@@ -512,11 +516,13 @@ const POUVOIRS = {
   gel: { nom: 'Gel', couleur: 0x7fd8ff, duree: 4000 }, triple: { nom: 'Triple venin', couleur: 0xb6ff5c, duree: 8000 },
   dard: { nom: 'Dard royal' }, bombe: { nom: 'Bombe' }, oxy: { nom: 'Oxygène x2' },
   plante: { nom: 'Plante carnivore' }, // seulement pour le dragon Feuille
+  vague: { nom: 'Grande vague' }, // seulement pour le dragon Mer, au nid
   vite: { nom: 'Vol rapide', couleur: 0xffd21f, duree: 8000 } // seul le dragon va plus vite, pas le décor
 };
 const ORDRE = ['gel', 'triple', 'dard', 'bombe', 'oxy', 'vite'];
-const SAC_VIDE = () => ({ gel: 0, triple: 0, dard: 0, bombe: 0, oxy: 0, vite: 0, plante: 0 });
-const ordre = s => (HEROS[heros(s)].plante ? [...ORDRE, 'plante'] : ORDRE); // les cases du bas
+const SAC_VIDE = () => ({ gel: 0, triple: 0, dard: 0, bombe: 0, oxy: 0, vite: 0, plante: 0, vague: 0 });
+const ordre = s => { const h = HEROS[heros(s)]; return h.plante ? [...ORDRE, 'plante'] : h.marin ? ORDRE.map(n => (n === 'oxy' ? 'vague' : n)) : ORDRE; }; // les cases du bas (Mer n'a pas besoin d'oxygène : la vague prend sa place)
+const but = (s, N) => (N.cle === 'mer' && HEROS[heros(s)].marin ? 'Tu respires sous l\'eau : nage où tu veux !' : N.but); // le but du niveau
 const caseX = (s, i) => CX + (i - (ordre(s).length - 1) / 2) * 74; // place des cases en bas
 const ELAN = 1.8; // vitesse multipliée par le vol rapide
 // Récompenses : 250 points sans perdre de vie = une bombe ; 1000 = super venin (2 coups à chaque fois).
@@ -525,6 +531,8 @@ function serie(s, pts) { // à appeler juste après avoir ajouté pts à s.score
   const r = s.registry, avant = r.get('serie') || 0, apres = avant + pts, mille = Math.floor(s.score / 1000), dit = [];
   r.set('serie', apres);
   if (mille > Math.floor((s.score - pts) / 1000)) { r.get('sac').dard++; dit.push(mille * 1000 + ' points : un éclair qui bat tous les dragons !'); }
+  const vagues = HEROS[heros(s)].marin ? Math.floor(s.score / 500) - Math.floor((s.score - pts) / 500) : 0;
+  if (vagues > 0) { r.get('sac').vague += vagues; dit.push(Math.floor(s.score / 500) * 500 + ' points : une grande vague pour le nid !'); }
   if (avant < 1000 && apres >= 1000) { r.set('super', true); dit.push('1000 points sans perdre de vie : super venin !'); }
   if (Math.floor(apres / 250) > Math.floor(avant / 250)) { r.get('sac').bombe++; dit.push('250 points sans perdre de vie : une bombe !'); }
   if (dit.length) Son.jouer('record');
@@ -561,7 +569,7 @@ function barrePouvoirs(s, utilisable) {
   if (!s.registry.get('sac')) s.registry.set('sac', SAC_VIDE());
   const cases = ordre(s).map((n, i) => {
     const x = caseX(s, i), y = H - 40;
-    s.add.rectangle(x, y, 64, 64, { gel: V.bleu, triple: V.vert, dard: V.jaune, bombe: V.rouge, oxy: V.turquoise, vite: V.orange, plante: V.rose }[n], 0.75).setStrokeStyle(3, 0xffffff, 0.7).setDepth(10).setInteractive({ useHandCursor: true }).on('pointerdown', () => s.utiliser(n));
+    s.add.rectangle(x, y, 64, 64, { gel: V.bleu, triple: V.vert, dard: V.jaune, bombe: V.rouge, oxy: V.turquoise, vite: V.orange, plante: V.rose, vague: V.turquoise }[n], 0.75).setStrokeStyle(3, 0xffffff, 0.7).setDepth(10).setInteractive({ useHandCursor: true }).on('pointerdown', () => s.utiliser(n));
     texte(s, x - 24, y - 24, String(i + 1), 14).setDepth(10.5);
     return { n, img: s.add.image(x, y, 'p_' + n).setScale(0.75 / Z).setDepth(10.2), nb: texte(s, x + 20, y + 21, '', 18).setDepth(10.5) };
   });
@@ -866,6 +874,7 @@ class Jeu extends Phaser.Scene {
     if (!sac[n] || !this.scene.isActive()) return;
     if (n === 'oxy') return this.annonce('Garde-le pour la mer !');
     if (n === 'plante' && !this.plantes()) return; // aucun dragon : on garde le pouvoir
+    if (n === 'vague' && !this.vague()) return; // aucun dragon : on garde la vague
     if (n === 'bombe') this.bombe();
     sac[n]--;
     if (n === 'gel') { this.gel = POUVOIRS.gel.duree; Son.jouer('gel'); for (const d of this.dragons) this.fx[HEROS[heros(this)].fx].explode(10, d.x, d.y); }
@@ -882,6 +891,20 @@ class Jeu extends Phaser.Scene {
     }
     if (proies.length) { Son.jouer('battu'); this.majHud(); }
     return proies.length;
+  }
+  vague() { // repousse tous les dragons jusqu'au bord du terrain, sans les battre
+    const l = this.dragons.filter(d => d.active && d.x > 0 && d.x < W && d.y > 0 && d.y < H);
+    if (!l.length) return 0;
+    Son.jouer('vague');
+    const e = this.add.graphics({ x: CX, y: CY }).setDepth(9.2).setScale(0.05);
+    for (const [q, c, a, t] of [[700, 0x0f78c8, 0.5, 90], [745, 0x35c8f0, 0.7, 40], [770, 0xffffff, 0.9, 14]]) e.lineStyle(t, c, a).strokeCircle(0, 0, q);
+    this.tweens.add({ targets: e, scale: 1, duration: 900, onComplete: () => e.destroy() });
+    for (const d of l) {
+      const a = Math.atan2(d.y - CY, d.x - CX), c = Math.cos(a), n = Math.sin(a), q = Math.min((CX - 25) / (Math.abs(c) || 1e-6), (CY - 25) / (Math.abs(n) || 1e-6));
+      this.fx.glace.explode(14, d.x, d.y); d.rotation = a + Math.PI; d.setFlipY(d.x > CX);
+      this.tweens.add({ targets: d, x: CX + c * q, y: CY + n * q, duration: 900, ease: 'Sine.out', onUpdate: () => d.active && d.ombre.setPosition(d.x + 14, d.y + 22) });
+    }
+    return l.length;
   }
   bombe() { // bat tous les dragons qui sont devant Gaspard
     const g = this.g, a = this.dir.angle();
@@ -941,7 +964,7 @@ class Niveau extends Phaser.Scene {
     const N = NIVEAUX[n];
     texte(this, CX, 140, `Niveau ${n + 1}` + (tour > 1 ? `  ·  tour ${tour}` : ''), 30, '#fff3b0');
     texte(this, CX, 225, N.nom, 70, '#ffd21f');
-    texte(this, CX, 330, N.but, 26);
+    texte(this, CX, 330, but(this, N), 26);
     texte(this, CX, 380, (vies >= VIES_MAX ? `Tu as ${VIES_MAX} vies, c'est le maximum !` : vies ? `Tu gagnes ${arrivee(vies) - vies} vie${arrivee(vies) - vies > 1 ? 's' : ''} : tu en as ${arrivee(vies)} !` : `Tu as ${VIES} vies.`) + (n ? ' Chaque chose touchée en enlève une.' : ''), 22);
     if (score) texte(this, CX, 430, 'Points : ' + score, 24);
     const debut = Date.now(), start = () => { if (Date.now() - debut > 600) this.scene.start(n ? 'course' : 'jeu', { n, score, tour, vies }); };
@@ -988,11 +1011,11 @@ class Course extends Phaser.Scene {
     this.btnSon = texte(this, W - 12, H - 12, '', 16).setOrigin(1, 1).setInteractive({ useHandCursor: true }).on('pointerdown', () => Son.basculer());
     if (mer) { this.barreAir = this.add.graphics().setDepth(10); this.txtAir = texte(this, CX - 128, 64, 'Air', 16).setOrigin(1, 0.5); }
     this.viseur = this.add.image(-50, -50, 'viseur').setScale(1 / Z).setDepth(11);
-    this.majBarre = barrePouvoirs(this, n => n !== 'oxy' || mer);
+    this.majBarre = barrePouvoirs(this, n => (n !== 'oxy' || mer) && n !== 'vague');
     for (const q of this.input.manager.pointers) q.surBouton = false; // on oublie le bouton touché dans le menu
     this.input.on('pointerdown', (q, dessous) => { q.surBouton = dessous.length > 0 || this.surBarre(q); });
     Son.changer(N.cle === 'volcan' ? 'Soir' : mer ? 'Nuit' : 'Midi');
-    this.annonce(N.but);
+    this.annonce(but(this, N));
     this.majHud();
   }
   surBarre(q) { return doigtY(q) > H - 85 && Math.abs(doigtX(q) - CX) < ordre(this).length * 37 + 15; } // viser une case de pouvoir n'envoie pas le dragon au fond
@@ -1107,6 +1130,7 @@ class Course extends Phaser.Scene {
     const sac = this.registry.get('sac'), mer = this.N.cle === 'mer';
     if (!sac[n] || this.vies <= 0 || !this.scene.isActive()) return;
     if (n === 'oxy' && !mer) return this.annonce('Garde-le pour la mer !');
+    if (n === 'vague') return this.annonce('Garde ta vague pour le nid !');
     if (n === 'triple') { this.triple = POUVOIRS.triple.duree; Son.jouer('record'); this.annonce('Triple venin !'); }
     if (n === 'plante' && !this.plantes()) return; // aucun dragon : on garde le pouvoir
     sac[n]--;
@@ -1121,7 +1145,7 @@ class Course extends Phaser.Scene {
   update(_, dt) {
     if (this.vies <= 0) return;
     this.t += dt;
-    const N = this.N, g = this.g, k = this.touches, p = pointeur(this), mer = N.cle === 'mer';
+    const N = this.N, g = this.g, k = this.touches, p = pointeur(this), mer = N.cle === 'mer', marin = HEROS[heros(this)].marin; // marin : respire sous l'eau
     this.ralenti = Math.max(0, this.ralenti - dt); this.invinc -= dt;
     const v = N.vit * (p.wasTouch ? TABLETTE : 1) * (1 + 0.15 * (this.tour - 1)) * (1 + this.t * 0.000008) * (this.ralenti > 0 ? 0.45 : 1);
     // Gaspard
@@ -1207,10 +1231,10 @@ class Course extends Phaser.Scene {
       }
       if ((this.prochainPouvoir -= dt) <= 0) {
         this.prochainPouvoir = (25000 + Math.random() * 15000) * attente(this);
-        const nom = Phaser.Utils.Array.GetRandom((mer ? ['oxy', 'oxy', 'oxy', 'gel', 'gel', 'dard', 'vite'] : ['gel', 'gel', 'gel', 'dard', 'vite']).concat(HEROS[heros(this)].plante ? ['plante', 'plante', 'plante', 'plante', 'plante', 'plante'] : []));
+        const nom = Phaser.Utils.Array.GetRandom((mer && !marin ? ['oxy', 'oxy', 'oxy', 'gel', 'gel', 'dard', 'vite'] : ['gel', 'gel', 'gel', 'dard', 'vite']).concat(HEROS[heros(this)].plante ? ['plante', 'plante', 'plante', 'plante', 'plante', 'plante'] : []));
         const b = this.donner(W + 30, mer ? H - 110 : Phaser.Math.Between(80, H - 120), 'p_' + nom, null); b.nom = nom; b.setScale(0.8 / Z);
       }
-      if (mer && (this.prochainAir -= dt) <= 0) { this.prochainAir = 7000 + Math.random() * 5000; this.donner(W + 30, Phaser.Math.Between(110, H - 150), 'bulleair', () => { this.oxy = Math.min(this.oxyMax, this.oxy + 35); this.bulle(g.x, g.y - 30, '+ air', '#e0f6ff'); }); }
+      if (mer && !marin && (this.prochainAir -= dt) <= 0) { this.prochainAir = 7000 + Math.random() * 5000; this.donner(W + 30, Phaser.Math.Between(110, H - 150), 'bulleair', () => { this.oxy = Math.min(this.oxyMax, this.oxy + 35); this.bulle(g.x, g.y - 30, '+ air', '#e0f6ff'); }); }
     }
     for (const b of this.bonus) {
       b.x -= v * dt;
@@ -1224,7 +1248,8 @@ class Course extends Phaser.Scene {
     this.majBarre(); anneaux(this, { gel: this.ralenti, triple: this.triple, vite: this.vite });
     // La mer : l'air diminue, il faut remonter à la surface
     if (mer) {
-      if (g.y < 70) { this.oxy = Math.min(this.oxyMax, this.oxy + 0.06 * dt); if (Math.random() < 0.2) this.fx.air.explode(1, g.x + 20, g.y); }
+      if (marin) this.oxy = this.oxyMax; // son air ne baisse jamais
+      else if (g.y < 70) { this.oxy = Math.min(this.oxyMax, this.oxy + 0.06 * dt); if (Math.random() < 0.2) this.fx.air.explode(1, g.x + 20, g.y); }
       else this.oxy -= 0.0065 * dt;
       if (this.oxy <= 0) { this.oxy = this.oxyMax / 2; this.aie('Plus d\'air !'); }
       if (this.oxy < 30 && !this.alerte) { this.alerte = true; this.annonce('Remonte respirer !'); }
