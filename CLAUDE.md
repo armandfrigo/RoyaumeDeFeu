@@ -32,7 +32,8 @@
 ## Technique
 - HTML + JavaScript, **sans étape de build** ni npm. Phaser 3.80.1 chargé depuis jsDelivr dans `index.html`.
 - Les deux `index.html` chargent les scripts avec `?v=` + l'heure : sans ça, la tablette gardait une ancienne version du jeu.
-- `verifierVersion()` (fin de `game.js`) recharge la page toute seule quand une nouvelle version est en ligne, au menu seulement.
+- `verifierVersion()` (fin de `game.js`) recharge la page toute seule quand une nouvelle version est en ligne, au menu seulement. Elle revient ensuite au menu, pas à la page des comptes.
+- « La page du début » (ses mots), c'est le `Menu`, où on choisit son dragon, et pas la page des comptes (`Qui`).
 - Publié par GitHub Pages depuis `main`, racine : https://armandfrigo.github.io/RoyaumeDeFeu/
 - Aucune image ni fichier audio : les dessins sont des SVG écrits en code, et le son est fait avec Web Audio.
 - Meilleur score de l'appareil dans `localStorage` (`gaspard-meilleur-score`), sans serveur ; chaque compte a aussi le sien.

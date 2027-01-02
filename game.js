@@ -255,7 +255,10 @@ class Chargement extends Phaser.Scene {
         for (const h of Object.keys(HEROS)) this.anims.create({ key: h, frames: [{ key: h + '0' }, { key: h + '1' }], frameRate: 14, repeat: -1 });
         for (const k of Object.keys(AUTRES)) this.anims.create({ key: k, frames: [{ key: k + '_0' }, { key: k + '_1' }], frameRate: k === 'roi' ? 4 : 9, repeat: -1 });
         for (const i of [1, 2, 3]) this.anims.create({ key: 'dragon' + i, frames: [{ key: `dragon${i}_0` }, { key: `dragon${i}_1` }], frameRate: 7, repeat: -1 });
-        this.scene.start('qui');
+        // Après une mise à jour toute seule, on retrouve la page du début (celle des dragons) et son dragon, sans redemander qui on est
+        const dragonAvant = sessionStorage.getItem('gaspard-maj'); sessionStorage.removeItem('gaspard-maj');
+        if (HEROS[dragonAvant]) this.registry.set('heros', dragonAvant);
+        this.scene.start(HEROS[dragonAvant] ? 'menu' : 'qui');
       };
       img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(code);
     }
@@ -1271,12 +1274,13 @@ class Fin extends Phaser.Scene {
       this.time.addEvent({ delay: 500, repeat: 8, callback: () => or.explode(30, Phaser.Math.Between(150, W - 150), Phaser.Math.Between(150, 350)) });
     }
     const re = texte(this, CX, 525, 'Espace ou touche l\'écran pour revenir au début', 26, '#b6ff5c').setAlpha(0);
-    this.time.delayedCall(1000, () => {
+    const attente = setTimeout(() => { // la vraie horloge : celle du jeu ralentit quand l'appareil rame
       this.tweens.add({ targets: re, alpha: { from: 1, to: 0.35 }, yoyo: true, repeat: -1, duration: 650 });
       const go = () => this.scene.start('menu'); // on recommence à la page du début
       this.input.keyboard.once('keydown-SPACE', go);
       this.input.once('pointerdown', go);
-    });
+    }, 1000);
+    this.events.once('shutdown', () => clearTimeout(attente));
   }
 }
 
@@ -1301,7 +1305,10 @@ async function verifierVersion() {
     const r = await fetch('game.js?v=' + Date.now(), { method: 'HEAD', cache: 'no-store' }), v = r.ok && (r.headers.get('etag') || r.headers.get('last-modified') || '').replace('W/', '');
     if (!v) return;
     if (!version) version = v;
-    else if (v !== version && ['qui', 'menu', 'scores'].some(k => game.scene.isActive(k))) location.reload();
+    else if (v !== version && ['qui', 'menu', 'scores'].some(k => game.scene.isActive(k))) {
+      if (!game.scene.isActive('qui')) sessionStorage.setItem('gaspard-maj', heros(game.scene.getScene('menu')));
+      location.reload();
+    }
   } catch { /* pas d'Internet : on continue avec cette version */ }
 }
 verifierVersion();
