@@ -20,7 +20,8 @@ const auFeminin = nom => {
 };
 const gardienne = c => (c.genre ? c.genre === 'f' : auFeminin(c.nom));
 const CLE_SCORES = 'gaspard-scores'; // les scores faits sans compte
-const mesScores = () => { if (joueur()) return joueur().scores || []; try { const l = JSON.parse(localStorage.getItem(CLE_SCORES)); return Array.isArray(l) ? l : []; } catch { return []; } };
+const scoresCommuns = () => { try { const l = JSON.parse(localStorage.getItem(CLE_SCORES)); return Array.isArray(l) ? l : []; } catch { return []; } };
+const mesScores = () => (joueur() ? joueur().scores || [] : scoresCommuns());
 // Le classement repart de zéro chaque lundi à minuit (les records de « Mon compte » restent)
 const lundi = (avant = 0) => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7 - 7 * avant); return d.getTime(); }; // avant = 1 : le lundi de la semaine d'avant
 const scoreSemaine = (c, avant = 0) => { // le meilleur score de cette semaine, ou de la semaine d'avant
@@ -46,6 +47,7 @@ function texte(s, x, y, txt, taille = 24, couleur = '#fff') {
 }
 
 // Où est le doigt (ou la souris). Ne pas utiliser pointer.worldX : les scènes jamais ouvertes le faussent (position doublée)
+const pointeur = s => ((s.input.manager && s.input.manager.pointers) || []).find(q => q.isDown && !q.surBouton) || s.input.activePointer; // le doigt qui fait voler (un autre doigt peut toucher les pouvoirs)
 const doigtX = p => p.x / Z, doigtY = p => p.y / Z;
 
 // ---------- Dessins (en SVG, aucune image à télécharger) ----------
@@ -458,14 +460,15 @@ class Scores extends Phaser.Scene {
     bouton(CX, 'Retour', () => this.scene.start('menu'));
     if (page === 'classement') {
       texte(this, CX, 58, 'Classement de la semaine', 44, '#ffd21f');
-      const l = comptes().map(c => ({ ...c, pts: scoreSemaine(c) })).sort((a, b) => b.pts - a.pts), moi = joueur();
+      const tous = [...comptes(), { nom: 'Aucun utilisateur', dragon: 'gaspard', commun: true, scores: scoresCommuns() }]; // le compte commun est dedans aussi
+      const l = tous.map(c => ({ ...c, pts: scoreSemaine(c) })).filter(c => !c.commun || c.pts || scoreSemaine(c, 1) || !joueur()).sort((a, b) => b.pts - a.pts), moi = joueur();
       if (!l.length) texte(this, CX, 290, 'Pas encore de joueur : crée un compte !', 24);
       l.forEach((c, i) => {
-        const y = 150 + i * 62, coul = (c.pts && ['#ffd21f', '#e8eef4', '#f0a060'][i]) || '#fff', h = HEROS[c.dragon] ? c.dragon : 'gaspard';
+        const y = 150 + i * (l.length > 5 ? 52 : 62), coul = (c.pts && ['#ffd21f', '#e8eef4', '#f0a060'][i]) || '#fff', h = HEROS[c.dragon] ? c.dragon : 'gaspard';
         const rang = l.findIndex(o => o.pts === c.pts) + 1; // même score, même place
-        if (moi && moi.nom === c.nom) this.add.rectangle(CX, y, 596, 54, V.vert, 0.95).setDepth(4);
+        if (moi ? moi.nom === c.nom : c.commun) this.add.rectangle(CX, y, 596, l.length > 5 ? 46 : 54, V.vert, 0.95).setDepth(4);
         texte(this, CX - 270, y, c.pts ? rang + (rang === 1 ? 'er' : 'e') : '-', 26, coul);
-        this.add.sprite(CX - 195, y, h + '0').setScale(0.9 / Z).setDepth(10).play(h);
+        this.add.sprite(CX - 195, y, h + '0').setScale((l.length > 5 ? 0.72 : 0.9) / Z).setDepth(10).play(h);
         texte(this, CX - 130, y, c.nom, 26).setOrigin(0, 0.5);
         texte(this, CX + 285, y, c.pts + ' points', 26, coul).setOrigin(1, 0.5);
       });
@@ -563,6 +566,12 @@ const JOUR = 80;
 const NID = { ecart: 2100, vit: 0.016, feu: 5000 }; // réglages du nid : temps entre deux dragons, leur vitesse, temps entre deux flammes
 const PHASES = [['Matin', 0], ['Midi', 20], ['Soir', 40], ['Nuit', 55]];
 const LUMIERE = [[0, 0xff9a40, 0.22], [12, 0xffffff, 0], [38, 0xffffff, 0], [46, 0xff6a20, 0.25], [55, 0x101a50, 0.55], [76, 0x101a50, 0.55], [80, 0xff9a40, 0.22]];
+
+function anneaux(s, restes) { // le temps qui reste, autour des cases
+  s.anneau.clear();
+  for (const [n, reste] of Object.entries(restes)) if (reste > 0)
+    s.anneau.lineStyle(6, POUVOIRS[n].couleur, 1).beginPath().arc(caseX(s, ORDRE.indexOf(n)), H - 40, 40, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, reste / POUVOIRS[n].duree)).strokePath();
+}
 
 class Jeu extends Phaser.Scene {
   constructor() { super('jeu'); }
@@ -668,7 +677,7 @@ class Jeu extends Phaser.Scene {
   }
   update(_, dt) {
     this.t += dt;
-    const sec = this.t / 1000, g = this.g, k = this.touches, p = this.input.activePointer, tj = sec % JOUR;
+    const sec = this.t / 1000, g = this.g, k = this.touches, p = pointeur(this), tj = sec % JOUR;
     const loin = o => o.x < -20 || o.x > W + 20 || o.y < -20 || o.y > H + 20;
     const rocher = o => this.rochers.find(r => Math.hypot(r.x - o.x, r.y - o.y) < r.r);
     if (this.t >= this.finT) return aller(this, 1, this.score, this.tour, this.vies); // journée finie : niveau suivant
@@ -840,15 +849,13 @@ class Jeu extends Phaser.Scene {
       else if (Math.hypot(o.x - this.g.x, o.y - this.g.y) < 44) gagnerPouvoir(this, o);
     }
     this.gel = Math.max(0, this.gel - dt); this.triple = Math.max(0, this.triple - dt); this.vite = Math.max(0, this.vite - dt);
-    this.majBarre(); this.anneau.clear();
-    for (const [n, reste] of [['gel', this.gel], ['triple', this.triple], ['vite', this.vite]]) if (reste > 0) { // le temps qui reste, autour de la case
-      const x = caseX(this, ORDRE.indexOf(n));
-      this.anneau.lineStyle(6, POUVOIRS[n].couleur, 1).beginPath().arc(x, H - 40, 40, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * reste / POUVOIRS[n].duree).strokePath();
-    }
+    this.majBarre();
+    anneaux(this, { gel: this.gel, triple: this.triple, vite: this.vite });
   }
   utiliser(n) {
     const sac = this.registry.get('sac');
-    if (!sac[n] || n === 'oxy' || !this.scene.isActive()) return;
+    if (!sac[n] || !this.scene.isActive()) return;
+    if (n === 'oxy') return this.annonce('Garde-le pour la mer !');
     if (n === 'plante' && !this.plantes()) return; // aucun dragon : on garde le pouvoir
     if (n === 'bombe') this.bombe();
     sac[n]--;
@@ -944,7 +951,7 @@ class Course extends Phaser.Scene {
     const N = this.N = NIVEAUX[data.n], mer = N.cle === 'mer';
     Object.assign(this, { n: data.n, tour: data.tour || 1, score: data.score || 0, vies: arrivee(data.vies), t: 0, dist: 0, invinc: 0, prochain: 200, ralenti: 0,
       prochainBonus: mer ? 12000 : 5000, prochainAir: 7000, prochainPouvoir: 20000 + Math.random() * 15000, prochainPierre: 2000, oxy: 100, oxyMax: 100, fini: false, obs: [], bonus: [],
-      prochainDragon: 7000, recharge: 0, vite: 0, lent: 0, prochainMalus: 12000, venins: [] });
+      prochainDragon: 5000, recharge: 0, vite: 0, triple: 0, lent: 0, prochainMalus: 12000, venins: [] });
     this.cameras.main.setZoom(Z).centerOn(CX, CY);
     const f = this.add.graphics();
     f.fillGradientStyle(N.ciel[0], N.ciel[0], N.ciel[1], N.ciel[1], 1).fillRect(0, 0, W, H);
@@ -954,7 +961,7 @@ class Course extends Phaser.Scene {
     const deco = { lianes: [[0x6b8e23, 0xa8c66c], 'NORMAL', { min: -20, max: 40 }], foret: [[0x6b8e23, 0xa8c66c], 'NORMAL', { min: -20, max: 40 }], volcan: [[0xff6a00, 0xffc000], 'ADD', { min: -70, max: -10 }], mer: [[0xe0f6ff], 'NORMAL', { min: -60, max: -20 }] }[N.cle];
     this.add.particles(W + 10, 0, 'etincelle', { y: { min: 50, max: H }, speedX: { min: -520, max: -300 }, speedY: deco[2], lifespan: 3500,
       scale: { min: 0.3 / Z, max: 0.9 / Z }, alpha: 0.6, tint: deco[0], blendMode: deco[1], frequency: 70 }).setDepth(3);
-    this.lianes = this.add.graphics().setDepth(5); this.visee = null;
+    this.lianes = this.add.graphics().setDepth(5); this.visee = null; this.anneau = this.add.graphics().setDepth(10.3);
     this.g = this.add.sprite(140, CY, heros(this) + '0').setScale(1 / Z).setDepth(8).play(heros(this));
     this.touches = this.input.keyboard.createCursorKeys();
     const fx = (tint, add = true) => this.add.particles(0, 0, 'etincelle', { speed: { min: 40, max: 200 }, lifespan: { min: 300, max: 700 },
@@ -972,7 +979,7 @@ class Course extends Phaser.Scene {
     this.btnSon = texte(this, W - 12, H - 12, '', 16).setOrigin(1, 1).setInteractive({ useHandCursor: true }).on('pointerdown', () => Son.basculer());
     if (mer) { this.barreAir = this.add.graphics().setDepth(10); this.txtAir = texte(this, CX - 128, 64, 'Air', 16).setOrigin(1, 0.5); }
     this.viseur = this.add.image(-50, -50, 'viseur').setScale(1 / Z).setDepth(11);
-    this.majBarre = barrePouvoirs(this, n => ['gel', 'dard', 'bombe', 'vite', 'plante'].includes(n) || (n === 'oxy' && mer));
+    this.majBarre = barrePouvoirs(this, n => n !== 'oxy' || mer);
     for (const q of this.input.manager.pointers) q.surBouton = false; // on oublie le bouton touché dans le menu
     this.input.on('pointerdown', (q, dessous) => { q.surBouton = dessous.length > 0 || this.surBarre(q); });
     Son.changer(N.cle === 'volcan' ? 'Soir' : mer ? 'Nuit' : 'Midi');
@@ -1039,11 +1046,13 @@ class Course extends Phaser.Scene {
     if (!this.dragonDit) { this.dragonDit = true; this.annonce('Un dragon ! Crache !'); }
   }
   cracher() { // toujours droit devant : il faut être à la hauteur du dragon
-    const g = this.g, a = 0;
+    const g = this.g;
     this.recharge = 300;
-    const v = this.add.image(g.x + Math.cos(a) * 32, g.y + Math.sin(a) * 32, HEROS[heros(this)].tir).setRotation(a).setScale(1 / Z).setDepth(9);
-    v.vx = Math.cos(a) * 0.6; v.vy = Math.sin(a) * 0.6; this.venins.push(v);
-    if (this.registry.get('super')) v.setTint(0xffd21f).setScale(1.4 / Z);
+    for (const a of this.triple > 0 ? [-0.22, 0, 0.22] : [0]) { // triple venin : 3 à la fois
+      const v = this.add.image(g.x + Math.cos(a) * 32, g.y + Math.sin(a) * 32, HEROS[heros(this)].tir).setRotation(a).setScale(1 / Z).setDepth(9);
+      v.vx = Math.cos(a) * 0.6; v.vy = Math.sin(a) * 0.6; this.venins.push(v);
+      if (this.registry.get('super')) v.setTint(0xffd21f).setScale(1.4 / Z);
+    }
     Son.jouer('venin');
   }
   creer() {
@@ -1062,7 +1071,7 @@ class Course extends Phaser.Scene {
     else { // la mer
       const h = Math.random();
       if (h < 0.35) this.dragon(x, Phaser.Math.Between(130, H - 150), true); // des dragons bleus : on les évite ou on les éclate
-      else if (h < 0.65) this.dragon(x, Phaser.Math.Between(100, H - 130));
+      else if (h < 0.75) this.dragon(x, Phaser.Math.Between(100, H - 130));
       else this.algue(x, Phaser.Math.Between(90, 230));
       this.prochain = 190 + Math.random() * 110;
     }
@@ -1087,7 +1096,9 @@ class Course extends Phaser.Scene {
   }
   utiliser(n) {
     const sac = this.registry.get('sac'), mer = this.N.cle === 'mer';
-    if (!sac[n] || this.vies <= 0 || !this.scene.isActive() || n === 'triple' || (n === 'oxy' && !mer)) return;
+    if (!sac[n] || this.vies <= 0 || !this.scene.isActive()) return;
+    if (n === 'oxy' && !mer) return this.annonce('Garde-le pour la mer !');
+    if (n === 'triple') { this.triple = POUVOIRS.triple.duree; Son.jouer('record'); this.annonce('Triple venin !'); }
     if (n === 'plante' && !this.plantes()) return; // aucun dragon : on garde le pouvoir
     sac[n]--;
     if (n === 'gel') { this.ralenti = 5000; Son.jouer('gel'); this.annonce('Gel : tout va lentement !'); }
@@ -1101,14 +1112,14 @@ class Course extends Phaser.Scene {
   update(_, dt) {
     if (this.vies <= 0) return;
     this.t += dt;
-    const N = this.N, g = this.g, k = this.touches, p = this.input.activePointer, mer = N.cle === 'mer';
+    const N = this.N, g = this.g, k = this.touches, p = pointeur(this), mer = N.cle === 'mer';
     this.ralenti = Math.max(0, this.ralenti - dt); this.invinc -= dt;
     const v = N.vit * (p.wasTouch ? TABLETTE : 1) * (1 + 0.15 * (this.tour - 1)) * (1 + this.t * 0.000008) * (this.ralenti > 0 ? 0.45 : 1);
     // Gaspard
     let vx = k.right.isDown - k.left.isDown, vy = k.down.isDown - k.up.isDown;
     if (p.isDown && p.surBouton && p.getDistance() > 60 && !this.surBarre(p)) p.surBouton = false; // le doigt a glissé hors du bouton : on le suit
     const doigt = p.isDown && !p.surBouton;
-    this.vite = Math.max(0, this.vite - dt); this.lent = Math.max(0, this.lent - dt);
+    this.vite = Math.max(0, this.vite - dt); this.lent = Math.max(0, this.lent - dt); this.triple = Math.max(0, this.triple - dt);
     let sp = (mer ? 0.21 : 0.26) * elan(this);
     if (doigt) { // Gaspard reste collé au doigt (ou à la souris)
       const dx = doigtX(p) - g.x, dy = doigtY(p) - g.y, d = Math.hypot(dx, dy);
@@ -1145,7 +1156,7 @@ class Course extends Phaser.Scene {
     }
     // Quelques dragons, et le venin de Gaspard (il passe à travers le décor)
     if (!this.fini && !mer && (this.prochainDragon -= dt) <= 0 && this.prochain > 80 && this.prochain < 200) { // entre deux obstacles
-      this.prochainDragon = 11000 + Math.random() * 4000; this.dragon(W + 50, Phaser.Math.Between(150, H - 200));
+      this.prochainDragon = 6500 + Math.random() * 3000; this.dragon(W + 50, Phaser.Math.Between(150, H - 200));
     }
     this.recharge -= dt;
     const tire = k.space.isDown || doigt;
@@ -1201,7 +1212,7 @@ class Course extends Phaser.Scene {
       }
     }
     this.bonus = this.bonus.filter(b => b.active);
-    this.majBarre();
+    this.majBarre(); anneaux(this, { gel: this.ralenti, triple: this.triple, vite: this.vite });
     // La mer : l'air diminue, il faut remonter à la surface
     if (mer) {
       if (g.y < 70) { this.oxy = Math.min(this.oxyMax, this.oxy + 0.06 * dt); if (Math.random() < 0.2) this.fx.air.explode(1, g.x + 20, g.y); }
@@ -1220,6 +1231,9 @@ class Course extends Phaser.Scene {
 class Pause extends Phaser.Scene {
   constructor() { super('pause'); }
   create({ de }) {
+    const quitter = () => { // le score d'une partie qu'on arrête compte aussi
+      const s = this.scene.get(de); if (s.score > 0) { noterScore(s.score); if (s.score > (+localStorage.getItem(CLE) || 0)) localStorage.setItem(CLE, s.score); }
+    };
     this.cameras.main.setZoom(Z).centerOn(CX, CY);
     const musique = Son.ambiance; Son.changer('Silence');
     this.add.rectangle(CX, CY, W, H, 0x1a0a00, 0.55);
@@ -1231,7 +1245,7 @@ class Pause extends Phaser.Scene {
     const continuer = () => { this.scene.get(de).input.keyboard.resetKeys(); Son.changer(musique); this.scene.resume(de); this.scene.stop(); };
     bouton(300, 'Continuer', continuer);
     bouton(380, 'Recommencer', () => { const d = this.scene.get(de).depart; this.scene.stop(de); this.scene.start(de, d); });
-    bouton(460, 'Page du début', () => { this.scene.stop(de); this.scene.start('menu'); });
+    bouton(460, 'Page du début', () => { quitter(); this.scene.stop(de); this.scene.start('menu'); });
     texte(this, CX, 530, 'Touche P ou Échap pour continuer', 18);
     this.input.keyboard.once('keydown-P', continuer); this.input.keyboard.once('keydown-ESC', continuer);
   }
@@ -1267,7 +1281,7 @@ class Fin extends Phaser.Scene {
 }
 
 window.game = new Phaser.Game({
-  type: Phaser.AUTO, disableContextMenu: true, width: W * Z, height: H * Z, backgroundColor: '#e9c07a',
+  type: Phaser.AUTO, disableContextMenu: true, input: { activePointers: 3 }, width: W * Z, height: H * Z, backgroundColor: '#e9c07a',
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
   scene: [Chargement, Qui, Menu, Compte, Scores, Niveau, Jeu, Course, Fin, Pause]
 });
