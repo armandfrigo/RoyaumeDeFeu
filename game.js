@@ -56,18 +56,19 @@ const rad = (id, stops, c = 0.4) => `<radialGradient id="${id}" cx="${c}" cy="${
   stops.map((s, i) => { const [col, op = 1] = s.split(':'); return `<stop offset="${i / (stops.length - 1)}" stop-color="${col}" stop-opacity="${op}"/>`; }).join('') + '</radialGradient>';
 
 // Les dragons qu'on peut choisir : même force, seuls les couleurs et le crachat (tir) changent
+const PORTEE = 190; // le tir des dragons s'éteint après cette distance, comme celui de Sable ; seuls Boue et Rouge tirent sans limite (demandé)
 const HEROS = {
-  gaspard: { nom: 'Guêpe', tir: 'venin', fx: 'vert', corps: ['#fff8b0', '#ffd21f', '#d98e00'], tete: ['#fffbd0', '#ffd21f', '#e0a000'], ailes: ['#ffb300', '#ffe680'], bord: '#6b4300', noir: '#1a1a1a' },
+  gaspard: { nom: 'Guêpe', portee: PORTEE, tir: 'venin', fx: 'vert', corps: ['#fff8b0', '#ffd21f', '#d98e00'], tete: ['#fffbd0', '#ffd21f', '#e0a000'], ailes: ['#ffb300', '#ffe680'], bord: '#6b4300', noir: '#1a1a1a' },
   rouge: { nom: 'Rouge', tir: 'flamme', fx: 'feu', corps: ['#ff9a80', '#e0202a', '#8a0010'], tete: ['#ffb09a', '#e8303a', '#a00c1a'], ailes: ['#a00c1a', '#ff7a4a'], bord: '#4a0008', noir: '#3a0006', vitesse: 1.5 }, // il vole moitié plus vite que les autres
   boue: { nom: 'Boue', tir: 'flamme', fx: 'feu', corps: ['#ffc48a', '#c8691f', '#6e3410'], tete: ['#ffd09c', '#d67a2c', '#86421a'], ailes: ['#7a3a12', '#f0944a'], bord: '#3a1a08', noir: '#4a2209', ignifuge: true }, // les flammes ne lui font rien
-  glace: { nom: 'Glace', tir: 'glacon', fx: 'glace', corps: ['#ffffff', '#c4ecff', '#6fb8e8'], tete: ['#ffffff', '#d6f3ff', '#86c6ee'], ailes: ['#7cc4f2', '#f0fbff'], bord: '#2a6a9a', noir: '#3d8fc9', cornes: true, degats: 1.5, gelDouble: true }, // il gagne les gels par deux ; chaque boule de glace enlève une vie et demie
-  ombre: { nom: 'Nuit', tir: 'flamme', fx: 'feu', corps: ['#8a4fc4', '#43206e', '#140820'], tete: ['#9a5fd4', '#54298a', '#1c0b30'], ailes: ['#1c0b30', '#8a3fd0'], bord: '#0c0414', noir: '#12061e', oeil: '#ffd21f', ligne: true },
-  // Sable : son feu ne va pas loin (portee), mais il tue d'un coup le dragon qu'il touche
-  dune: { nom: 'Sable', tir: 'flamme', fx: 'feu', corps: ['#fff6a8', '#ffdc3a', '#e0a81a'], tete: ['#fffac8', '#ffe358', '#eab52a'], ailes: ['#f2bd22', '#fff0a0'], bord: '#8a6208', noir: '#d9a012', portee: 190, contact: true },
+  glace: { nom: 'Glace', portee: PORTEE, tir: 'glacon', fx: 'glace', corps: ['#ffffff', '#c4ecff', '#6fb8e8'], tete: ['#ffffff', '#d6f3ff', '#86c6ee'], ailes: ['#7cc4f2', '#f0fbff'], bord: '#2a6a9a', noir: '#3d8fc9', cornes: true, degats: 1.5, gelDouble: true }, // il gagne les gels par deux ; chaque boule de glace enlève une vie et demie
+  ombre: { nom: 'Nuit', portee: PORTEE, tir: 'flamme', fx: 'feu', corps: ['#8a4fc4', '#43206e', '#140820'], tete: ['#9a5fd4', '#54298a', '#1c0b30'], ailes: ['#1c0b30', '#8a3fd0'], bord: '#0c0414', noir: '#12061e', oeil: '#ffd21f', ligne: true },
+  // Sable : il tue d'un coup le dragon qu'il touche
+  dune: { nom: 'Sable', tir: 'flamme', fx: 'feu', corps: ['#fff6a8', '#ffdc3a', '#e0a81a'], tete: ['#fffac8', '#ffe358', '#eab52a'], ailes: ['#f2bd22', '#fff0a0'], bord: '#8a6208', noir: '#d9a012', portee: PORTEE, contact: true },
   // Feuille : crache des feuilles, et lui seul peut gagner le pouvoir « plante carnivore »
-  feuille: { nom: 'Feuille', tir: 'feuillette', fx: 'vert', corps: ['#d8f59a', '#6fbf3a', '#2f7a1e'], tete: ['#e4f9b0', '#82cc48', '#3a8a26'], ailes: ['#3f9a2c', '#b4e46a'], bord: '#1f5212', noir: '#2f7420', plante: true }
+  feuille: { nom: 'Feuille', portee: PORTEE, tir: 'feuillette', fx: 'vert', corps: ['#d8f59a', '#6fbf3a', '#2f7a1e'], tete: ['#e4f9b0', '#82cc48', '#3a8a26'], ailes: ['#3f9a2c', '#b4e46a'], bord: '#1f5212', noir: '#2f7420', plante: true }
 };
-// Le feu de Sable s'éteint vite : vrai quand la flamme a fini sa course
+// Le tir s'éteint au bout de sa portée : vrai quand il a fini sa course
 function eteint(s, v, dt) {
   const p = HEROS[heros(s)].portee;
   if (!p) return false;
@@ -81,7 +82,7 @@ function ligneTir(s, vx, vy, tire, touche) {
   if (!HEROS[heros(s)].ligne) return;
   const n = Math.hypot(vx, vy), ux = vx / n, uy = vy / n;
   let d = 46, x, y, fin = false;
-  for (; d < 1400; d += 6) {
+  for (; d < (HEROS[heros(s)].portee || 1400); d += 6) {
     x = s.g.x + ux * d; y = s.g.y + uy * d;
     if (x < 0 || x > W || y < 0 || y > H) break;
     if ((fin = touche(x, y))) break;
