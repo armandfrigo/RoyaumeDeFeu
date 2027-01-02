@@ -11,6 +11,15 @@ function garder(quoi) { // note le dragon ou le meilleur score du joueur
   const l = comptes(), c = l.find(c => c.nom === localStorage.getItem(CLE_JOUEUR));
   if (c) { Object.assign(c, quoi); localStorage.setItem(CLE_COMPTES, JSON.stringify(l)); }
 }
+// Le 2 janvier 2027 : tous les points à zéro, une seule fois sur chaque appareil (demandé). Les comptes restent ; une copie des anciens points est gardée, au cas où
+try {
+  const copie = 'gaspard-avant-zero';
+  if (!localStorage.getItem(copie)) {
+    localStorage.setItem(copie, JSON.stringify({ meilleur: localStorage.getItem(CLE), comptes: localStorage.getItem(CLE_COMPTES), scores: localStorage.getItem('gaspard-scores') }));
+    localStorage.removeItem(CLE); localStorage.removeItem('gaspard-scores');
+    if (comptes().length) localStorage.setItem(CLE_COMPTES, JSON.stringify(comptes().map(({ semaine, precedente, ...c }) => ({ ...c, meilleur: 0, scores: [] }))));
+  }
+} catch { /* pas de mémoire sur cet appareil */ }
 // « gardienne » si le prénom est féminin : une liste, puis la fin du mot. Ça peut se tromper : on le corrige dans « Mon compte »
 const FILLES = new Set('agathe alice alix ambre anais apolline astrid aude axelle beatrice brune camille capucine carole cecile celeste charlene charlotte chloe claire clarisse clemence cleo colombe constance daphne diane edith eleonore elisabeth elise eloise emy esther eve flore florence france gwenaelle helene heloise hermione ines iris isis jade jane jeanne joyce judith juliette laure laurence lily lise lola lou louise lucile lucy maelys margaux margot marguerite marion marthe mathilde maud maylis megane mary monique morgane myriam nolwenn noemie oceane odile olympe ophelie penelope prune rachel romane rose roxane ruth salome sarah segolene sibylle solene soline solveig suzanne swann sybille tess thais victoire violette yasmine zelie zoe manon lilou lison ninon marie maryam nour hanae maeve mya lea mia'.split(' '));
 const GARCONS = new Set('luca noa noah sacha andrea elie jeremie zacharie ismael mustafa moussa issa mika joshua nikola ilya isaia barnabe zakaria yahya garcia attila goliath elia costa papa charlie eddie freddie jackie willie antoine etienne timothee amedee nikita'.split(' '));
@@ -323,10 +332,6 @@ class Menu extends Phaser.Scene {
       localStorage.removeItem(CLE_JOUEUR); this.registry.remove('heros'); this.scene.start('qui');
     });
     texte(this, 64, 116, 'Retour', 16).setDepth(11);
-    if (new Date().toDateString() === new Date(2027, 0, 2).toDateString()) { // bouton d'essai, seulement le 2 janvier 2027 (à enlever du code après)
-      this.add.rectangle(64, 166, 108, 44, V.orange, 0.97).setStrokeStyle(3, 0xffe27a).setDepth(10).setInteractive({ useHandCursor: true }).on('pointerdown', () => start(5));
-      texte(this, 64, 166, 'Tester\nl\'espace', 15).setAlign('center').setDepth(11);
-    }
     texte(this, 10, 14, joueur() ? 'Utilisateur :' : '', 13, '#fff3b0').setOrigin(0, 0.5); // en haut à gauche : qui joue
     const qui = texte(this, 10, joueur() ? 34 : 23, joueur() ? joueur().nom : 'Aucun utilisateur', 17, '#b6ff5c').setOrigin(0, 0.5);
     if (qui.width > CX - 182) qui.setScale((CX - 182) / qui.width); // ne pas toucher les boutons
