@@ -1,4 +1,4 @@
-// Gaspard, gardien des œufs
+// Gaspar, gardien des œufs
 // La largeur s'adapte à l'écran (paysage de téléphone, écran large) pour remplir tout l'écran
 const H = 600, CY = H / 2, W = Math.round(Math.min(1300, Math.max(800, H * innerWidth / innerHeight))), CX = W / 2;
 const Z = 2; // finesse de l'image : tout est dessiné 2 fois plus grand
@@ -291,7 +291,7 @@ class Menu extends Phaser.Scene {
     decor(this);
     const g = nidEtDragon(this);
     verifierVersion();
-    const titre = texte(this, CX, 72, (joueur() ? joueur().nom : 'Gaspard') + (joueur() && gardienne(joueur()) ? ', gardienne' : ', gardien') + ' des œufs', 44, '#ffd21f'); // le joueur est le gardien
+    const titre = texte(this, CX, 72, (joueur() ? joueur().nom : 'Gaspar') + (joueur() && gardienne(joueur()) ? ', gardienne' : ', gardien') + ' des œufs', 44, '#ffd21f'); // le joueur est le gardien
     if (titre.width > W - 190) titre.setScale((W - 190) / titre.width);
     const pan = this.add.graphics().setDepth(9);
     pan.fillStyle(V.fond, 0.72); pan.fillRoundedRect(CX - 305, 350, 610, 195, 18);
@@ -603,7 +603,7 @@ class Jeu extends Phaser.Scene {
     decor(this);
     this.add.image(CX, CY, 'nid').setScale(1 / Z).setDepth(2);
     this.add.image(CX, CY, 'buissons').setScale(1 / Z).setDepth(3);
-    // Les rochers : ils arrêtent Gaspard, le venin et le feu
+    // Les rochers : ils arrêtent Gaspar, le venin et le feu
     this.rochers = [];
     for (const cote of [-1, 1]) for (const haut of [true, false]) { // deux de chaque côté : une en haut, une en bas
       const x = CX + cote * Phaser.Math.Between(180, CX - 80), y = haut ? Phaser.Math.Between(100, 240) : Phaser.Math.Between(360, 490);
@@ -645,7 +645,7 @@ class Jeu extends Phaser.Scene {
     // Les pouvoirs gagnés : une case par pouvoir, en bas
     this.majBarre = barrePouvoirs(this, n => n !== 'oxy');
     this.anneau = this.add.graphics().setDepth(10.3); this.visee = null;
-    this.input.on('pointerdown', (q, dessous) => { q.surBouton = dessous.length > 0; }); // un doigt sur un bouton ne fait pas voler Gaspard
+    this.input.on('pointerdown', (q, dessous) => { q.surBouton = dessous.length > 0; }); // un doigt sur un bouton ne fait pas voler Gaspar
     this.majHud();
   }
   mettrePause() {
@@ -712,7 +712,7 @@ class Jeu extends Phaser.Scene {
     this.viseur.setPosition(doigtX(p), doigtY(p)).setVisible(p.wasTouch === false || p.isDown);
     const vent = this.tempete > 0 ? 0.07 : 0;
     if (this.tempete > 0 && (this.tempete -= dt) <= 0) this.sable.stop();
-    // Gaspard bouge
+    // Gaspar bouge
     let vx = 0, vy = 0, tir = k.space.isDown;
     if (this.bloque > 0) { this.bloque -= dt; g.setTint(0xff8080); tir = false; }
     else {
@@ -731,7 +731,7 @@ class Jeu extends Phaser.Scene {
       g.rotation = this.dir.angle(); g.setFlipY(this.dir.x < 0);
     }
     g.x = Phaser.Math.Clamp(g.x + vent * dt, 20, W - 20); g.y = Phaser.Math.Clamp(g.y, 20, H - 20);
-    for (const r of this.rochers) { // Gaspard ne traverse pas les rochers
+    for (const r of this.rochers) { // Gaspar ne traverse pas les rochers
       const dx = g.x - r.x, dy = g.y - r.y, d = Math.hypot(dx, dy) || 1, min = r.r + 14;
       if (d < min) { g.x = r.x + dx / d * min; g.y = r.y + dy / d * min; }
     }
@@ -807,7 +807,7 @@ class Jeu extends Phaser.Scene {
       }
       this.majHud();
     }
-    // Le feu bloque Gaspard une seconde (le venin ne lui fait rien !)
+    // Le feu bloque Gaspar une seconde (le venin ne lui fait rien !)
     for (const f of this.feux) {
       f.x += (f.vx + vent) * dt; f.y += f.vy * dt; f.rotation += dt * 0.01;
       if (loin(f)) f.destroy();
@@ -912,7 +912,7 @@ class Jeu extends Phaser.Scene {
     }
     return l.length;
   }
-  bombe() { // bat tous les dragons qui sont devant Gaspard
+  bombe() { // bat tous les dragons qui sont devant Gaspar
     const g = this.g, a = this.dir.angle();
     Son.jouer('battu'); this.cameras.main.shake(300, 0.015);
     const e = this.add.graphics().setDepth(9.2).setBlendMode('ADD');
@@ -1142,7 +1142,7 @@ class Course extends Phaser.Scene {
       this.time.delayedCall(1200, () => this.scene.start('fin', { score: this.score, titre: 'Perdu : ' + this.N.nom.toLowerCase(), detail: 'niveau ' + (this.n + 1), n: this.n }));
     }
   }
-  plantes() { // une plante sous les 3 dragons (ou astéroïdes) les plus proches, devant Gaspard
+  plantes() { // une plante sous les 3 dragons (ou astéroïdes) les plus proches, devant Gaspar
     const proies = this.obs.filter(o => (o.dragon || o.roc) && !o.mort && o.x > this.g.x - 20 && o.x < W).sort((a, b) => a.x - b.x).slice(0, 3);
     for (const o of proies) {
       const q = o.dragon || o.roc;
@@ -1163,7 +1163,7 @@ class Course extends Phaser.Scene {
     if (n === 'gel') { this.ralenti = 5000; Son.jouer('gel'); this.annonce('Gel : tout va lentement !'); }
     if (n === 'vite') { this.vite = POUVOIRS.vite.duree; Son.jouer('record'); this.annonce('Vol rapide !'); }
     if (n === 'oxy') { this.oxyMax = 200; this.oxy = 200; Son.jouer('miel'); this.annonce('Deux fois plus d\'air !'); }
-    if (n === 'dard' || n === 'bombe') { // tout ce qui est devant Gaspard (dard : tout l'écran) disparaît
+    if (n === 'dard' || n === 'bombe') { // tout ce qui est devant Gaspar (dard : tout l'écran) disparaît
       Son.jouer(n === 'dard' ? 'eclair' : 'battu'); this.cameras.main.flash(300, 255, 200, 80);
       for (const o of this.obs) if (o.x < W + 60 && (n === 'dard' || o.x > this.g.x)) { o.mort = true; this.fx.feu.explode(20, o.x, Phaser.Math.Clamp(o.cercles(o)[0] ? o.cercles(o)[0].y : CY, 40, H - 40)); }
     }
@@ -1175,13 +1175,13 @@ class Course extends Phaser.Scene {
     this.ralenti = Math.max(0, this.ralenti - dt); this.invinc -= dt;
     const v = N.vit * (p.wasTouch ? TABLETTE : 1) * (1 + 0.15 * (this.tour - 1)) * (1 + this.t * 0.000008) * (this.ralenti > 0 ? 0.45 : 1), espace = N.cle === 'espace';
     this.allure = v / N.vit;
-    // Gaspard
+    // Gaspar
     let vx = k.right.isDown - k.left.isDown, vy = k.down.isDown - k.up.isDown;
     if (p.isDown && p.surBouton && p.getDistance() > 60 && !this.surBarre(p)) p.surBouton = false; // le doigt a glissé hors du bouton : on le suit
     const doigt = p.isDown && !p.surBouton;
     this.vite = Math.max(0, this.vite - dt); this.lent = Math.max(0, this.lent - dt); this.triple = Math.max(0, this.triple - dt);
     let sp = (mer ? 0.21 : 0.26) * elan(this);
-    if (doigt) { // Gaspard reste collé au doigt (ou à la souris)
+    if (doigt) { // Gaspar reste collé au doigt (ou à la souris)
       const dx = doigtX(p) - g.x, dy = doigtY(p) - g.y, d = Math.hypot(dx, dy);
       vx = d ? dx / d : 0; vy = d ? dy / d : 0; sp = Math.min((this.lent > 0 ? 0.13 : 0.9) * (this.vite > 0 ? ELAN : 1) * (HEROS[heros(this)].vitesse || 1), d / dt); // un peu moins vite que le doigt
     }
@@ -1215,7 +1215,7 @@ class Course extends Phaser.Scene {
       if (o.x < -220) o.mort = true;
       if (o.mort) o.parts.forEach(q => q.destroy());
     }
-    // Quelques dragons, et le venin de Gaspard (il passe à travers le décor)
+    // Quelques dragons, et le venin de Gaspar (il passe à travers le décor)
     if (!this.fini && !mer && !espace && (this.prochainDragon -= dt) <= 0 && this.prochain > 80 && this.prochain < 200) { // entre deux obstacles
       this.prochainDragon = 6500 + Math.random() * 3000; this.dragon(W + 50, Phaser.Math.Between(150, H - 200));
     }
