@@ -955,7 +955,7 @@ const NIVEAUX = [
   { court: 'Espace', nom: 'L\'espace', but: 'Passe entre les astéroïdes, ou tire dessus !', cle: 'espace', ciel: [0x0b1a5c, 0x1c4fa0], vit: 0.25, duree: 50 }
 ];
 // Dans l'espace, chaque tir vide un peu la barre (venin, feu... selon le dragon), et elle se remplit toute seule
-const ENERGIE = { max: 100, tir: 20, retour: 0.018 }; // 5 tirs d'affilée ; vide, elle se remplit en 5,5 s
+const ENERGIE = { max: 100, tir: 20, retour: 0.01 }; // 5 tirs d'affilée, puis un tir remonte toutes les 2 secondes (demandé)
 const JAUGE = { venin: ['Venin', 0x9dff2e], flamme: ['Feu', 0xff8a1a], glacon: ['Glace', 0x9fe4ff], feuillette: ['Feuilles', 0x6fd03a], goutte: ['Eau', 0x35c8f0] };
 const TABLETTE = 1.15; // au doigt, c'est plus facile qu'aux flèches : les niveaux 2 à 6 vont un peu plus vite
 const VIES = 3, VIES_MAX = 15; // vies ajoutées en arrivant dans un niveau ; celles qui restent sont gardées, jusqu'à 15 en tout
