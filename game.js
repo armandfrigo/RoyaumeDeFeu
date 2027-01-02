@@ -1082,7 +1082,7 @@ class Course extends Phaser.Scene {
   }
   asteroide() { // il fonce vers l'endroit où est le dragon, depuis la droite ou le haut (pas le bas : c'était trop dur)
     const g = this.g, h = Math.random(), r = Phaser.Utils.Array.GetRandom([17, 17, 24, 24, 34]), x = h < 0.7 ? W + 50 : Phaser.Math.Between(W * 0.55, W), y = h < 0.7 ? Phaser.Math.Between(30, H - 60) : -50;
-    const a = Math.atan2(g.y + Phaser.Math.Between(-70, 70) - y, g.x + Phaser.Math.Between(-30, 90) - x), vit = 0.25 + Math.random() * 0.13, tour = (Math.random() - 0.5) * 0.004;
+    const a = Math.atan2(g.y + Phaser.Math.Between(-70, 70) - y, g.x + Phaser.Math.Between(-30, 90) - x), vit = 0.17 + Math.random() * 0.09, tour = (Math.random() - 0.5) * 0.004;
     const img = this.add.image(x, y, 'asteroide' + (Math.random() < 0.5 ? 0 : 1)).setScale(r / 37 / Z).setDepth(6);
     const o = this.objet(x, [img], o => [{ x: o.x, y: img.y, r: r - 3 }]);
     Object.assign(o, { roc: img, r, pv: r > 30 ? 2 : 1, libre: true }); // libre : il ne suit pas le décor
